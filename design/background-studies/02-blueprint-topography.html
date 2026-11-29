@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>02 · Topografía Blueprint — estudio de fondo</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #0b0e15; color: #e0e2ec;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-size: 14px; line-height: 1.6; overflow-x: hidden;
+  }
+  a { color: #39bae6; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid #39bae6; outline-offset: 2px; }
+
+  /* ---------- Cabecera del artboard ---------- */
+  .ab-header { background: #10141c; border-bottom: 1px solid #1b1f29; }
+  .ab-header-inner {
+    max-width: 1200px; margin: 0 auto; padding: 18px 32px;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+  }
+  .ab-header h1 { font-size: 21px; margin: 0; letter-spacing: .02em; font-weight: 700; }
+  .ab-sub { margin: 5px 0 0; font-size: 12.5px; color: #879299; }
+  .badge-dir {
+    font-size: 11px; letter-spacing: .12em; color: #39bae6; white-space: nowrap;
+    border: 1px solid rgba(57,186,230,.35); background: rgba(57,186,230,.08);
+    padding: 5px 10px; border-radius: 4px;
+  }
+
+  /* ---------- Motor del fondo (blueprint topográfico) ---------- */
+  .bp-stage { position: relative; min-height: 70vh; overflow: hidden; background: #0b0e15; isolation: isolate; }
+  .bp-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+
+  .bp-grid { position: absolute; inset: 0; }
+  .bp-grid-fine {
+    background-image:
+      repeating-linear-gradient(0deg,  rgba(57,186,230,.055) 0 1px, transparent 1px 16px),
+      repeating-linear-gradient(90deg, rgba(57,186,230,.055) 0 1px, transparent 1px 16px);
+  }
+  .bp-grid-coarse {
+    background-image:
+      repeating-linear-gradient(0deg,  rgba(57,186,230,.11) 0 1px, transparent 1px 80px),
+      repeating-linear-gradient(90deg, rgba(57,186,230,.11) 0 1px, transparent 1px 80px);
+  }
+
+  .bp-contours { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .bp-ticks span {
+    position: absolute; font-size: 10.5px; letter-spacing: .16em; color: #879299;
+    background: rgba(11,14,21,.78); border: 1px solid rgba(27,31,41,.9);
+    padding: 3px 8px; border-radius: 3px; white-space: nowrap;
+  }
+  .t-tl { top: 16px; left: 16px; }
+  .t-tr { top: 16px; right: 16px; }
+  .t-ml { top: 46%; left: 16px; }
+  .t-bl { bottom: 16px; left: 16px; }
+  .t-br { bottom: 16px; right: 16px; }
+
+  /* Barrido de escaneo: solo transform, 14 s, sin saltos visibles (entra/sale por los bordes) */
+  .bp-beam {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 42%;
+    transform: translate3d(95%, 0, 0);
+    will-change: transform;
+    animation: bp-sweep 14s linear infinite;
+  }
+  .bp-beam-band {
+    position: absolute; inset: -25% -20%; transform: skewX(-15deg);
+    background:
+      linear-gradient(90deg, rgba(106,213,255,0) 48.6%, rgba(106,213,255,.20) 50%, rgba(106,213,255,0) 51.4%),
+      linear-gradient(90deg, rgba(57,186,230,0) 0%, rgba(57,186,230,.05) 32%, rgba(106,213,255,.13) 50%, rgba(57,186,230,.05) 68%, rgba(57,186,230,0) 100%);
+  }
+  @keyframes bp-sweep {
+    from { transform: translate3d(-110%, 0, 0); }
+    to   { transform: translate3d(240%, 0, 0); }
+  }
+
+  /* ---------- Secciones ---------- */
+  main { display: block; }
+  .stage-sec { display: block; }
+  .stage-sec + .stage-sec, .section-demo > .bp-stage { border-top: 1px solid #1b1f29; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+
+  .panel-title {
+    display: flex; align-items: center; gap: 12px; font-size: 12px; letter-spacing: .18em;
+    text-transform: uppercase; color: #879299; margin: 0 0 20px;
+  }
+  .panel-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #1b1f29, transparent); }
+  .panel-title .idx { color: #39bae6; }
+
+  /* ---------- Demo: contenido real sobre el fondo ---------- */
+  .demo-scrim {
+    position: relative; z-index: 2; min-height: 70vh; display: flex; flex-direction: column;
+    background: radial-gradient(130% 100% at 18% 25%, rgba(11,14,21,.94) 0%, rgba(11,14,21,.88) 45%, rgba(11,14,21,.80) 100%);
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  }
+  .statusbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    padding: 11px 32px; font-size: 12px;
+    background: rgba(11,14,21,.92); border-bottom: 1px solid #1b1f29;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .brand { font-weight: 700; letter-spacing: .12em; color: #e0e2ec; white-space: nowrap; }
+  .brand .kaomoji { color: #39bae6; letter-spacing: 0; }
+  .sep { color: #879299; }
+  .navlinks { display: flex; gap: 16px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
+  .navlinks a { color: #879299; }
+  .navlinks a:hover { color: #39bae6; text-decoration: none; }
+  .live { color: #7edc73; font-size: 11px; letter-spacing: .1em; white-space: nowrap; }
+  .live .dot { animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+  .demo-body { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 44px 32px 56px; }
+  .demo-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 34px; align-items: start; }
+
+  .hero-h1 {
+    font-size: clamp(30px, 4.6vw, 54px); line-height: 1.12; font-weight: 700;
+    letter-spacing: -1px; margin: 10px 0 16px; color: #e0e2ec;
+    text-shadow: 0 1px 14px rgba(11,14,21,.7);
+  }
+  .cursor {
+    display: inline-block; width: .55ch; height: .9em; margin-left: .15ch;
+    background: #39bae6; box-shadow: 0 0 10px #39bae6;
+    vertical-align: -.08em; animation: blink 1s step-start infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .lede { color: #e0e2ec; font-size: 14.5px; max-width: 58ch; margin: 0 0 24px; text-shadow: 0 1px 12px rgba(11,14,21,.7); }
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; font: inherit; font-size: 13px; padding: 11px 20px; border-radius: 4px;
+    cursor: pointer; color: #e0e2ec; background: rgba(16,20,28,.85); border: 1px solid #1b1f29;
+    transition: border-color .2s, color .2s, transform .2s;
+  }
+  .btn:hover { border-color: #39bae6; color: #39bae6; text-decoration: none; transform: translateY(-2px); }
+  .btn-primary { background: rgba(57,186,230,.12); border-color: #39bae6; color: #39bae6; }
+  .btn-primary:hover { background: rgba(57,186,230,.20); }
+
+  .wu-card {
+    background: rgba(16,20,28,.90); border: 1px solid #1b1f29; border-radius: 8px; overflow: hidden;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    transition: border-color .2s, transform .2s;
+  }
+  .wu-card:hover { border-color: #39bae6; transform: translateY(-2px); }
+  .wu-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 9px 14px; font-size: 11px; letter-spacing: .08em; color: #879299;
+    background: rgba(11,14,21,.55); border-bottom: 1px solid #1b1f29;
+  }
+  .wu-head .nuevo { color: #7edc73; }
+  .wu-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; }
+  .wu-title { display: block; font-size: 16px; font-weight: 700; color: #e0e2ec; }
+  .wu-meta { display: block; font-size: 12px; color: #879299; margin-top: 3px; }
+  .wu-desc { display: block; font-size: 12.5px; color: #879299; margin-top: 7px; max-width: 44ch; }
+  .badge {
+    font-size: 10.5px; letter-spacing: .1em; padding: 4px 10px; border-radius: 3px;
+    border: 1px solid rgba(230,180,80,.4); background: rgba(230,180,80,.08); color: #e6b450; white-space: nowrap;
+  }
+
+  /* ---------- Ficha técnica ---------- */
+  .ficha { padding: 48px 0 64px; }
+  .ficha table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ficha caption {
+    text-align: left; padding: 0 0 14px; font-size: 11px; letter-spacing: .14em;
+    text-transform: uppercase; color: #879299;
+  }
+  .ficha th {
+    text-align: left; vertical-align: top; width: 210px; padding: 15px 18px; font-weight: 600;
+    color: #39bae6; letter-spacing: .06em; background: rgba(16,20,28,.7); border-bottom: 1px solid #1b1f29;
+  }
+  .ficha td { padding: 15px 18px; color: #e0e2ec; border-bottom: 1px solid #1b1f29; vertical-align: top; }
+  .ficha tr:last-child th, .ficha tr:last-child td { border-bottom: 0; }
+  .ficha code { color: #6ad5ff; font: inherit; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1000px) {
+    .ab-header-inner { padding: 16px 24px; }
+    .wrap { padding: 0 24px; }
+    .demo-body { padding: 36px 24px 48px; }
+    .statusbar { padding: 10px 24px; }
+    .demo-grid { grid-template-columns: 1fr; gap: 26px; }
+    .hero-h1 { letter-spacing: -.5px; }
+  }
+  @media (max-width: 700px) {
+    .statusbar { justify-content: flex-start; }
+    .statusbar .sep { display: none; }
+    .navlinks { order: 3; width: 100%; gap: 12px; }
+    .bp-grid-fine { opacity: .7; }
+    .t-ml { display: none; }
+    .wu-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .wu-desc { max-width: none; }
+    .ficha table, .ficha tbody, .ficha tr, .ficha th, .ficha td { display: block; width: auto; }
+    .ficha th { border-bottom: 0; padding-bottom: 2px; }
+    .ficha td { padding-top: 4px; }
+    .ficha tr { border-bottom: 1px solid #1b1f29; padding-bottom: 12px; }
+    .ficha tr:last-child { border-bottom: 0; }
+  }
+
+  /* ---------- Fallback: sin movimiento, fondo intacto ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .bp-beam { transform: translate3d(95%, 0, 0); } /* banda quieta, cruzando el centro-derecha */
+    .cursor { opacity: 1; }
+    .live .dot { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Fuente única de los contornos topográficos (referencia interna, sin recursos externos) -->
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <g id="bp-contours-src" fill="none" stroke="#39bae6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M776.6 430.0C778.7 433.1 780.7 436.7 781.4 440.1C782.0 443.5 781.8 447.2 780.5 450.4C779.2 453.6 776.6 456.7 773.7 459.3C770.7 461.8 766.7 463.9 762.9 465.6C759.1 467.3 754.7 468.5 750.8 469.6C747.0 470.8 743.1 471.6 739.6 472.5C736.1 473.5 732.9 474.4 729.6 475.4C726.4 476.4 723.4 477.5 720.2 478.5C717.0 479.5 713.8 480.6 710.4 481.2C707.0 481.9 703.5 482.5 700.0 482.7C696.5 482.9 692.9 482.8 689.3 482.5C685.8 482.2 682.3 481.6 678.7 481.1C675.2 480.5 671.6 479.8 667.9 479.1C664.2 478.4 660.4 477.7 656.5 476.7C652.6 475.8 648.4 474.8 644.6 473.2C640.7 471.7 636.7 469.9 633.6 467.6C630.5 465.3 627.6 462.5 625.9 459.4C624.2 456.4 623.4 452.8 623.4 449.4C623.5 446.0 624.8 442.3 626.3 439.1C627.9 435.9 630.5 432.8 632.6 430.0C634.7 427.2 637.3 424.9 639.1 422.5C641.0 420.1 642.5 418.1 643.5 415.7C644.6 413.3 644.9 411.0 645.4 408.3C645.8 405.6 645.8 402.6 646.4 399.6C647.0 396.6 647.6 393.2 649.0 390.2C650.4 387.2 652.4 384.1 655.0 381.7C657.5 379.2 660.8 377.0 664.3 375.3C667.7 373.6 671.8 372.5 675.7 371.7C679.6 370.9 683.8 370.5 687.9 370.3C691.9 370.1 696.0 370.2 700.0 370.4C704.0 370.6 708.0 370.9 711.9 371.6C715.7 372.2 719.6 373.0 723.2 374.3C726.8 375.5 730.3 377.1 733.3 379.0C736.3 381.0 738.9 383.4 741.1 385.9C743.3 388.3 744.9 391.2 746.4 393.8C747.9 396.4 748.8 399.2 750.1 401.6C751.4 404.0 752.5 406.3 754.2 408.4C755.9 410.6 758.0 412.5 760.4 414.7C762.8 416.9 765.9 419.0 768.6 421.5C771.3 424.1 774.5 426.9 776.6 430.0Z" stroke-opacity="0.14" stroke-width="1"/>
+      <path d="M846.2 430.0C848.4 435.8 849.3 442.4 848.2 448.3C847.0 454.2 843.6 460.3 839.2 465.3C834.9 470.3 828.3 474.8 822.0 478.5C815.7 482.2 808.1 484.9 801.5 487.5C794.9 490.1 788.2 491.9 782.3 494.2C776.4 496.4 771.2 498.4 766.0 500.9C760.9 503.4 756.5 506.2 751.6 509.0C746.7 511.7 741.9 515.0 736.5 517.6C731.1 520.2 725.3 522.8 719.2 524.7C713.1 526.5 706.5 527.8 700.0 528.5C693.5 529.1 686.7 529.0 680.0 528.7C673.3 528.4 666.6 527.4 659.8 526.4C653.1 525.4 646.4 524.1 639.6 522.5C632.7 521.0 625.7 519.3 619.0 517.0C612.3 514.6 605.3 511.9 599.5 508.4C593.6 504.9 587.9 500.6 583.9 495.8C579.9 491.0 577.0 485.2 575.6 479.4C574.2 473.7 574.6 467.3 575.7 461.5C576.8 455.7 579.8 449.8 582.2 444.6C584.6 439.3 588.1 434.6 590.2 430.0C592.4 425.4 594.4 421.5 595.3 417.1C596.2 412.7 596.0 408.5 595.8 403.6C595.5 398.7 594.1 393.4 593.9 387.8C593.7 382.3 593.2 376.0 594.4 370.2C595.6 364.3 597.7 358.1 601.3 353.0C604.8 347.8 609.9 343.0 615.6 339.4C621.3 335.7 628.4 333.0 635.4 331.1C642.3 329.1 650.1 328.3 657.4 327.7C664.7 327.1 672.1 327.3 679.2 327.4C686.3 327.6 693.2 328.1 700.0 328.8C706.8 329.4 713.5 330.2 720.0 331.5C726.5 332.8 733.0 334.3 739.0 336.5C744.9 338.7 750.7 341.5 755.8 344.6C760.9 347.8 765.4 351.6 769.5 355.4C773.6 359.2 776.9 363.4 780.5 367.2C784.1 371.0 787.2 374.8 791.0 378.4C794.9 382.0 799.0 385.2 803.7 388.8C808.4 392.4 814.0 395.7 819.2 399.8C824.4 403.9 830.5 408.3 835.0 413.3C839.5 418.4 844.1 424.2 846.2 430.0Z" stroke-opacity="0.14" stroke-width="1"/>
+      <path d="M916.7 430.0C916.3 438.6 913.1 447.8 908.3 455.7C903.6 463.7 895.7 471.2 888.1 477.7C880.4 484.1 870.7 489.4 862.2 494.5C853.8 499.5 845.0 503.4 837.4 507.9C829.9 512.3 823.2 516.4 816.8 521.1C810.5 525.9 805.3 531.1 799.3 536.6C793.2 542.0 787.6 548.2 780.7 553.6C773.9 559.1 766.4 564.9 758.0 569.3C749.7 573.8 740.2 577.7 730.5 580.2C720.8 582.8 710.3 584.2 700.0 584.7C689.7 585.2 679.1 584.4 668.9 583.3C658.6 582.2 648.4 580.2 638.4 577.9C628.4 575.7 618.4 573.0 608.7 569.7C599.1 566.4 589.4 562.8 580.6 558.1C571.9 553.5 563.3 548.2 556.4 542.0C549.6 535.8 543.6 528.5 539.4 521.0C535.3 513.5 533.0 504.9 531.8 496.9C530.5 488.8 531.4 480.3 532.0 472.6C532.7 464.8 534.7 457.4 535.5 450.3C536.3 443.2 537.1 436.8 536.7 430.0C536.3 423.2 534.7 416.7 533.0 409.4C531.3 402.0 528.2 394.3 526.7 386.1C525.1 377.8 523.1 368.7 523.7 359.9C524.2 351.2 525.9 341.7 530.0 333.7C534.1 325.6 540.5 317.7 548.1 311.6C555.8 305.4 565.9 300.4 575.9 296.8C585.9 293.1 597.4 291.1 608.2 289.5C619.0 288.0 630.1 287.8 640.6 287.4C651.1 287.1 661.2 287.3 671.1 287.5C681.0 287.6 690.5 287.8 700.0 288.3C709.5 288.8 719.0 289.2 728.3 290.5C737.6 291.8 747.0 293.5 755.8 296.0C764.6 298.6 773.2 301.9 781.3 305.6C789.3 309.3 796.7 313.9 804.0 318.3C811.3 322.8 818.0 327.7 825.1 332.4C832.3 337.1 839.3 341.8 846.9 346.8C854.4 351.8 862.6 356.6 870.3 362.3C878.1 368.0 886.7 374.0 893.4 381.0C900.2 387.9 907.0 395.8 910.8 404.0C914.7 412.1 917.1 421.4 916.7 430.0Z" stroke-opacity="0.2" stroke-width="1.4"/>
+      <path d="M981.0 430.0C977.3 441.2 969.9 452.5 962.0 462.4C954.2 472.3 943.4 481.1 933.9 489.3C924.4 497.5 913.9 504.3 905.1 511.5C896.3 518.7 888.4 525.2 881.2 532.7C874.0 540.2 868.4 548.0 862.0 556.4C855.6 564.8 850.0 574.2 842.6 583.1C835.1 592.0 827.2 601.7 817.3 609.6C807.5 617.6 796.0 625.3 783.7 630.8C771.3 636.4 757.2 640.5 743.2 642.9C729.3 645.3 714.3 645.7 700.0 645.2C685.7 644.7 671.3 642.5 657.4 639.9C643.5 637.4 629.9 633.8 616.7 629.9C603.6 625.9 590.6 621.5 578.4 616.1C566.2 610.8 554.1 604.9 543.6 597.9C533.0 591.0 523.0 583.0 515.0 574.3C506.9 565.7 500.4 555.8 495.4 546.0C490.4 536.2 487.5 525.5 484.9 515.5C482.4 505.4 481.7 495.4 479.9 485.8C478.2 476.2 477.1 467.1 474.6 457.8C472.1 448.5 468.7 439.7 465.0 430.0C461.3 420.3 456.0 410.3 452.4 399.4C448.7 388.6 444.3 376.7 443.1 364.9C442.0 353.1 441.9 340.2 445.3 328.8C448.8 317.3 455.1 305.6 463.7 296.1C472.4 286.6 484.5 278.2 497.1 271.8C509.7 265.3 525.0 260.9 539.3 257.5C553.6 254.0 568.9 252.6 583.1 251.0C597.2 249.4 611.0 249.0 624.2 248.1C637.4 247.1 649.9 246.3 662.5 245.4C675.1 244.5 687.4 243.2 700.0 242.7C712.6 242.2 725.4 241.7 738.1 242.4C750.8 243.1 763.8 244.6 776.2 247.1C788.6 249.6 800.9 253.3 812.7 257.5C824.5 261.7 835.7 267.0 846.9 272.3C858.1 277.7 868.9 283.5 879.8 289.7C890.8 295.9 902.0 302.2 912.8 309.4C923.6 316.6 935.1 324.1 944.7 332.8C954.3 341.4 964.1 351.0 970.7 361.4C977.3 371.8 982.5 383.4 984.3 394.9C986.0 406.3 984.7 418.8 981.0 430.0Z" stroke-opacity="0.14" stroke-width="1"/>
+      <path d="M1037.2 430.0C1031.0 443.6 1021.1 456.6 1012.2 468.6C1003.3 480.6 992.5 491.1 983.7 501.9C974.9 512.6 966.5 522.3 959.3 533.1C952.1 543.8 946.7 554.6 940.7 566.4C934.6 578.2 929.9 591.1 922.7 603.7C915.6 616.4 908.1 630.3 897.7 642.3C887.4 654.3 874.9 666.5 860.6 675.8C846.2 685.1 829.1 693.0 811.7 698.1C794.3 703.3 774.8 705.8 756.2 706.8C737.6 707.7 718.3 706.0 700.0 703.7C681.7 701.4 663.8 697.4 646.6 693.2C629.3 689.0 612.6 684.0 596.5 678.6C580.3 673.1 564.4 667.2 549.6 660.3C534.7 653.4 520.1 645.7 507.2 637.0C494.3 628.2 482.3 618.3 472.1 607.8C461.9 597.3 453.5 585.5 446.0 573.9C438.6 562.4 433.1 550.2 427.4 538.4C421.6 526.6 417.0 514.9 411.4 503.1C405.7 491.4 399.8 480.1 393.4 467.9C387.1 455.7 379.4 443.4 373.2 430.0C367.0 416.6 359.9 402.2 356.4 387.6C352.9 372.9 350.3 356.8 352.2 341.8C354.1 326.9 359.1 311.2 367.7 297.9C376.2 284.6 389.2 272.0 403.5 262.0C417.7 251.9 435.9 243.9 453.2 237.5C470.5 231.1 489.8 227.1 507.5 223.3C525.1 219.4 542.6 217.3 559.1 214.3C575.6 211.4 591.0 208.7 606.5 205.5C622.0 202.4 636.7 198.5 652.3 195.2C667.9 191.9 683.6 188.0 700.0 185.8C716.4 183.5 733.5 181.6 750.4 181.7C767.4 181.7 784.9 183.1 801.6 186.0C818.4 188.9 835.0 193.5 851.0 198.8C867.0 204.2 882.4 210.9 897.5 218.0C912.6 225.1 927.3 233.0 941.6 241.5C955.9 250.1 970.3 259.2 983.2 269.5C996.1 279.8 1009.0 291.0 1019.0 303.2C1028.9 315.5 1037.8 329.2 1042.9 343.1C1047.9 357.0 1050.2 372.4 1049.2 386.9C1048.3 401.3 1043.4 416.4 1037.2 430.0Z" stroke-opacity="0.1" stroke-width="1"/>
+      <path d="M1092.1 430.0C1085.5 446.0 1076.3 460.9 1068.9 475.6C1061.5 490.3 1053.9 503.7 1047.8 518.2C1041.8 532.6 1037.4 546.7 1032.6 562.2C1027.7 577.6 1024.7 594.1 1018.9 610.7C1013.1 627.4 1007.3 645.6 997.6 662.1C987.9 678.6 975.8 695.8 960.5 709.7C945.2 723.5 926.2 736.2 905.9 745.2C885.7 754.2 862.0 760.3 839.0 763.8C816.1 767.2 791.4 767.1 768.2 766.0C745.1 764.9 722.0 761.0 700.0 757.2C678.0 753.3 657.0 748.2 636.4 743.0C615.9 737.9 596.0 732.5 576.6 726.3C557.1 720.1 537.9 713.8 519.7 706.0C501.5 698.2 483.6 689.6 467.4 679.7C451.2 669.8 436.0 658.5 422.4 646.6C408.7 634.6 396.8 621.4 385.5 608.3C374.1 595.1 364.3 581.3 354.1 567.5C343.9 553.6 334.2 539.8 324.2 525.2C314.2 510.7 303.5 496.0 294.1 480.1C284.8 464.3 274.6 447.5 268.1 430.0C261.5 412.5 255.7 393.4 255.1 375.0C254.4 356.6 256.9 337.0 264.2 319.5C271.4 302.1 283.7 284.8 298.4 270.4C313.1 255.9 332.8 243.4 352.3 232.9C371.7 222.5 394.3 214.8 414.9 207.6C435.6 200.4 456.7 195.6 476.2 189.7C495.7 183.9 513.8 178.8 531.8 172.6C549.9 166.4 566.5 159.4 584.4 152.5C602.3 145.6 620.1 137.5 639.3 131.2C658.6 124.8 679.0 118.3 700.0 114.4C721.0 110.6 743.5 108.1 765.3 108.2C787.2 108.3 809.8 110.9 831.2 115.1C852.6 119.2 873.7 125.9 893.8 133.3C913.9 140.8 933.2 149.9 951.7 159.7C970.3 169.5 988.3 180.3 1005.0 192.1C1021.7 203.9 1038.2 216.5 1052.1 230.5C1066.0 244.4 1079.0 259.6 1088.3 275.7C1097.6 291.7 1104.6 309.3 1107.9 326.6C1111.2 343.9 1110.6 362.4 1108.0 379.6C1105.4 396.8 1098.6 414.0 1092.1 430.0Z" stroke-opacity="0.2" stroke-width="1.4"/>
+      <path d="M1157.5 430.0C1153.5 448.8 1148.3 466.5 1144.7 484.9C1141.1 503.4 1138.7 521.2 1136.0 540.5C1133.4 559.8 1132.7 579.8 1129.0 600.5C1125.3 621.2 1122.1 643.6 1114.1 664.6C1106.0 685.7 1095.6 708.0 1080.6 726.8C1065.5 745.7 1045.9 763.8 1023.8 777.6C1001.6 791.3 974.6 802.1 947.7 809.3C920.9 816.4 890.9 819.3 862.7 820.6C834.5 821.8 805.6 819.2 778.5 816.7C751.4 814.3 725.4 809.7 700.0 805.7C674.6 801.7 650.5 797.4 626.3 792.9C602.1 788.4 578.3 784.2 554.7 778.7C531.1 773.1 507.4 767.4 484.7 759.6C462.0 751.8 439.5 742.7 418.7 732.0C397.9 721.2 378.2 708.6 359.9 695.2C341.7 681.8 325.1 666.9 309.0 651.6C292.9 636.3 278.2 620.2 263.6 603.4C249.0 586.7 234.6 569.6 221.5 551.3C208.4 533.0 194.9 513.8 184.9 493.6C174.9 473.4 165.5 451.7 161.5 430.0C157.5 408.3 156.4 385.0 161.0 363.4C165.5 341.8 175.4 319.7 188.8 300.4C202.2 281.2 221.6 263.2 241.6 247.8C261.5 232.4 285.8 219.7 308.3 208.0C330.7 196.3 354.6 187.3 376.3 177.5C398.0 167.7 418.4 159.1 438.3 149.1C458.2 139.0 476.1 128.3 495.6 117.1C515.0 105.8 533.7 93.0 554.9 81.7C576.1 70.4 598.5 58.2 622.7 49.4C646.9 40.6 673.4 32.8 700.0 28.8C726.6 24.8 755.0 23.7 782.1 25.6C809.2 27.4 836.7 32.9 862.5 39.8C888.3 46.8 913.3 56.8 936.9 67.4C960.5 78.0 982.9 90.4 1004.2 103.5C1025.4 116.5 1045.8 130.7 1064.2 145.9C1082.7 161.2 1100.3 177.5 1114.8 194.9C1129.3 212.4 1142.0 231.4 1151.0 250.8C1160.0 270.1 1165.8 291.0 1168.7 311.2C1171.7 331.4 1170.5 352.3 1168.6 372.1C1166.8 391.9 1161.5 411.2 1157.5 430.0Z" stroke-opacity="0.1" stroke-width="1"/>
+      <path d="M1246.2 430.0C1246.7 452.5 1247.1 474.5 1247.6 497.6C1248.0 520.8 1249.9 544.5 1249.0 569.1C1248.1 593.8 1247.8 620.0 1242.1 645.5C1236.5 670.9 1228.8 698.0 1215.1 721.9C1201.4 745.8 1182.8 769.7 1160.0 788.8C1137.3 807.9 1108.5 824.5 1078.7 836.6C1049.0 848.7 1014.6 856.3 981.8 861.4C949.0 866.4 914.4 866.8 882.1 867.1C849.8 867.4 818.3 864.7 787.9 863.1C757.6 861.5 729.0 859.2 700.0 857.5C671.0 855.8 643.0 854.8 614.2 852.7C585.3 850.7 556.2 849.1 527.1 845.0C498.1 840.8 468.3 835.8 440.1 827.9C411.8 820.0 383.6 809.9 357.5 797.7C331.5 785.5 306.8 770.6 283.7 754.7C260.7 738.8 239.6 720.9 219.4 702.3C199.3 683.8 180.5 664.1 163.1 643.4C145.6 622.7 128.7 601.1 114.7 578.3C100.8 555.5 87.6 531.4 79.5 506.7C71.4 481.9 65.8 455.5 66.2 430.0C66.7 404.5 72.0 377.9 82.1 353.7C92.2 329.4 108.6 305.7 126.7 284.7C144.8 263.7 168.5 244.9 190.8 227.6C213.1 210.3 238.0 195.8 260.5 180.9C282.9 166.0 304.9 152.8 325.7 138.0C346.4 123.2 365.1 108.1 385.2 92.0C405.2 75.9 424.0 58.0 446.1 41.3C468.1 24.6 491.2 6.3 517.5 -8.2C543.7 -22.8 572.9 -36.8 603.4 -46.0C633.8 -55.1 667.4 -61.2 700.0 -62.9C732.6 -64.6 766.8 -61.7 798.8 -56.3C830.7 -50.9 862.3 -41.1 891.8 -30.4C921.3 -19.7 949.2 -6.1 975.8 7.8C1002.3 21.7 1027.4 37.0 1051.1 53.0C1074.9 69.0 1097.6 85.8 1118.1 103.9C1138.6 121.9 1158.0 141.1 1174.1 161.3C1190.1 181.6 1204.0 203.4 1214.5 225.5C1224.9 247.6 1231.9 271.1 1237.0 293.9C1242.1 316.8 1243.4 340.0 1245.0 362.7C1246.5 385.4 1245.8 407.5 1246.2 430.0Z" stroke-opacity="0.1" stroke-width="1"/>
+    </g>
+  </defs>
+</svg>
+
+<header class="ab-header">
+  <div class="ab-header-inner">
+    <div>
+      <h1>02 · Topografía Blueprint</h1>
+      <p class="ab-sub">Blueprint vivo: retícula de 16/80 px, contornos topográficos y un barrido de escaneo de 14 s sobre contenido real.</p>
+    </div>
+    <span class="badge-dir">// FONDO — DIRECCIÓN 2/4</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- 1) Escenario del fondo, solo fondo, decorativo -->
+  <section class="stage-sec" aria-hidden="true">
+    <div class="bp-stage">
+      <div class="bp-bg">
+        <div class="bp-grid bp-grid-fine"></div>
+        <div class="bp-grid bp-grid-coarse"></div>
+        <svg class="bp-contours" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><use href="#bp-contours-src"/></svg>
+        <div class="bp-ticks">
+          <span class="t-tl">GRID.07</span>
+          <span class="t-tr">43.2N</span>
+          <span class="t-ml">12.4W</span>
+          <span class="t-bl">ELEV +112</span>
+          <span class="t-br">SEC B-3</span>
+        </div>
+        <div class="bp-beam"><span class="bp-beam-band"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2) Demo: el mismo fondo con contenido real encima -->
+  <section class="section-demo" aria-labelledby="demo-h">
+    <div class="bp-stage">
+      <div class="bp-bg" aria-hidden="true">
+        <div class="bp-grid bp-grid-fine"></div>
+        <div class="bp-grid bp-grid-coarse"></div>
+        <svg class="bp-contours" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false"><use href="#bp-contours-src"/></svg>
+        <div class="bp-ticks">
+          <span class="t-tl">GRID.07</span>
+          <span class="t-tr">43.2N</span>
+          <span class="t-ml">12.4W</span>
+          <span class="t-bl">ELEV +112</span>
+          <span class="t-br">SEC B-3</span>
+        </div>
+        <div class="bp-beam"><span class="bp-beam-band"></span></div>
+      </div>
+
+      <div class="demo-scrim">
+        <nav class="statusbar" aria-label="Navegación principal">
+          <span class="brand"><span class="kaomoji" aria-hidden="true">×͜×</span> STARKHACK</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <ul class="navlinks">
+            <li><a href="#">Home</a></li>
+            <li><a href="#">Writeups</a></li>
+            <li><a href="#">Projects</a></li>
+            <li><a href="#">Certifications</a></li>
+            <li><a href="#">About</a></li>
+          </ul>
+          <span class="sep" aria-hidden="true">·</span>
+          <span class="live"><span class="dot" aria-hidden="true">●</span> STARK • ONLINE</span>
+        </nav>
+
+        <div class="demo-body">
+          <p class="panel-title" id="demo-h"><span class="idx">[DEMO]</span> contenido real sobre el fondo</p>
+          <div class="demo-grid">
+            <div>
+              <h2 class="hero-h1">stark rompe cajas y construye herramientas<span class="cursor" aria-hidden="true"></span></h2>
+              <p class="lede">Portfolio de stark — pentester en formación y desarrollador frontend. Escribo writeups de las máquinas que rompo, automatizo lo que me cansa de hacer a mano y documento cada hallazgo.</p>
+              <div class="cta-row">
+                <a class="btn btn-primary" href="#ficha">ver writeups</a>
+              </div>
+            </div>
+
+            <article class="wu-card" aria-label="Writeup destacado">
+              <div class="wu-head">
+                <span>./writeups --ultimo</span>
+                <span class="nuevo">NUEVO</span>
+              </div>
+              <div class="wu-row">
+                <div>
+                  <span class="wu-title">Jackpot</span>
+                  <span class="wu-meta">2026-11-08 · TryHackMe</span>
+                  <span class="wu-desc">Cajero CEN/XFS expuesto: del session code al flag evadiendo el monitor de anomalías.</span>
+                </div>
+                <span class="badge">Medium</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3) Ficha técnica -->
+  <section class="ficha" id="ficha" aria-labelledby="ficha-h">
+    <div class="wrap">
+      <h2 class="panel-title" id="ficha-h"><span class="idx">[FICHA]</span> ficha técnica</h2>
+      <table>
+        <caption>02 · Topografía Blueprint — especificación del fondo</caption>
+        <tbody>
+          <tr>
+            <th scope="row">Técnica</th>
+            <td><code>repeating-linear-gradient</code> doble (retícula fina 16 px + gruesa 80 px, cian α .055/.11) + contornos topográficos en SVG en línea (8 anillos concéntricos ondulados, <code>stroke #39bae6</code> α .10–.20, anillos de índice a 1.4 px) + ticks de coordenadas con chip de fondo + banda de escaneo en gradiente.</td>
+          </tr>
+          <tr>
+            <th scope="row">Movimiento</th>
+            <td>Barrido <code>bp-sweep</code>: 14 s, <code>linear</code>, bucle infinito. <code>translate3d(-110% → 240%)</code> sobre una banda diagonal (<code>skewX(-15deg)</code>), entra y sale por los bordes sin salto visible. Cursor 1 s <code>step-start</code>; punto de estado 2 s ease-in-out.</td>
+          </tr>
+          <tr>
+            <th scope="row">Fallback reduced-motion</th>
+            <td><code>prefers-reduced-motion: reduce</code> anula toda animación: la banda queda quieta cruzando el centro-derecha, cursor y punto sólidos, sin parpadeos. Retícula, contornos, ticks y scrim permanecen — el fondo sigue compuesto y legible.</td>
+          </tr>
+          <tr>
+            <th scope="row">Rendimiento</th>
+            <td>Solo <code>transform: translate3d</code> en la banda (<code>will-change: transform</code>); capas estáticas rasterizan una vez (gradientes y SVG). Sin filtros animados, sin <code>background-position</code> en movimiento; el <code>backdrop-filter</code> del scrim y la card es fijo.</td>
+          </tr>
+          <tr>
+            <th scope="row">Cuándo usarlo</th>
+            <td>Home y directorio de writeups cuando se busca identidad blueprint viva sin volumen cromático: aporta precisión técnica y respalda texto largo con el scrim. Buen candidato a reemplazar el grid actual de <code>src/index.css</code>.</td>
+          </tr>
+          <tr>
+            <th scope="row">Riesgos</th>
+            <td>El barrido puede distraer en lecturas largas (mitigado: 14 s y α pico .20). Los ticks decorativos deben ir <code>aria-hidden</code> para no leerse como contenido. La retícula fina puede producir moiré en ≤700 px (α reducida a .7 en ese punto).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

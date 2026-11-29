@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>01 · Terminal Fósforo — dirección de rediseño</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: #0b0e15; color: #e0e2ec;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 14px; line-height: 1.6; overflow-x: hidden;
+  }
+  a { color: #39bae6; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid #39bae6; outline-offset: 2px; }
+
+  /* CRT: scanlines + viñeta + flicker sutil (transform/opacity, no layout) */
+  .crt::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px);
+    opacity: .5;
+  }
+  .crt::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 49;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(11,14,21,.75) 100%);
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+
+  /* Nav como barra de estado de un multiplexor */
+  .statusbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(11,14,21,.92); border-bottom: 1px solid #1b1f29;
+    backdrop-filter: blur(6px);
+  }
+  .statusbar .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 32px; max-width: 1200px; margin: 0 auto; font-size: 12px; }
+  .brand { font-weight: 700; letter-spacing: .12em; color: #e0e2ec; }
+  .brand b { color: #39bae6; }
+  .navlinks { display: flex; gap: 18px; flex-wrap: wrap; }
+  .navlinks a { color: #879299; }
+  .navlinks a:hover { color: #39bae6; text-decoration: none; }
+  .navlinks a::before { content: "./"; color: #879299; }
+  .live { color: #7edc73; font-size: 11px; letter-spacing: .1em; display: inline-flex; gap: 6px; align-items: center; }
+  .live i { width: 6px; height: 6px; border-radius: 50%; background: #7edc73; box-shadow: 0 0 6px #7edc73; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+
+  /* Hero: sesión de terminal viva */
+  .hero { padding: 56px 0 32px; }
+  .session-line { font-size: 12px; color: #879299; margin-bottom: 20px; }
+  .session-line .ok { color: #7edc73; }
+  h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1.12; margin: 0 0 18px; letter-spacing: -1px; font-weight: 700; }
+  h1 .cursor { display: inline-block; width: .55ch; height: 1em; background: #39bae6; vertical-align: text-bottom; box-shadow: 0 0 10px #39bae6; animation: blink 1s step-start infinite; }
+  @keyframes blink { 50% { opacity: 0 } }
+  .lede { max-width: 620px; color: #bdc8cf; font-size: 15px; margin-bottom: 28px; }
+  .lede b { color: #e0e2ec; }
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn {
+    font: inherit; font-size: 13px; padding: 11px 20px; border-radius: 4px; cursor: pointer;
+    background: #0d1017; border: 1px solid #242936; color: #e0e2ec; transition: border-color .2s, color .2s, transform .2s;
+  }
+  .btn:hover { border-color: #39bae6; color: #39bae6; transform: translateY(-2px); }
+  .btn-primary { background: rgba(57,186,230,.12); border-color: #39bae6; color: #39bae6; }
+  .btn-primary:hover { background: rgba(57,186,230,.2); }
+
+  /* Telemetría lateral viva */
+  .hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: start; }
+  .telemetry { background: #10141c; border: 1px solid #1b1f29; border-radius: 8px; overflow: hidden; }
+  .telemetry header { background: #141821; border-bottom: 1px solid #1b1f29; padding: 8px 14px; font-size: 11px; color: #879299; display: flex; justify-content: space-between; }
+  .telemetry .body { padding: 16px; font-size: 12.5px; }
+  .kv { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #1b1f29; }
+  .kv:last-child { border-bottom: 0; }
+  .kv .k { color: #879299; }
+  .kv .v { color: #bdc8cf; }
+  .kv .v.hi { color: #39bae6; }
+  .kv .v.ok { color: #7edc73; }
+  .bars { display: flex; gap: 3px; margin-top: 12px; }
+  .bars span { height: 22px; flex: 1; background: #1b1f29; border-radius: 1px; }
+  .bars span.on { background: linear-gradient(180deg, #39bae6, rgba(57,186,230,.3)); }
+
+  /* Secciones como paneles tmux */
+  section { margin-top: 56px; }
+  .panel-title { display: flex; align-items: center; gap: 12px; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: #879299; margin-bottom: 18px; }
+  .panel-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #1b1f29, transparent); }
+  .panel-title .idx { color: #39bae6; }
+
+  /* Writeups: filas de log con hash de commit */
+  .logrow {
+    display: grid; grid-template-columns: 110px 1fr auto; gap: 18px; align-items: center;
+    padding: 16px 18px; background: #10141c; border: 1px solid #1b1f29; border-radius: 6px;
+    margin-bottom: 10px; transition: border-color .2s, transform .2s;
+  }
+  .logrow:hover { border-color: #39bae6; transform: translateX(4px); }
+  .logrow .date { font-size: 11px; color: #879299; }
+  .logrow .title { font-weight: 700; font-size: 15px; color: #e0e2ec; }
+  .logrow .desc { font-size: 12.5px; color: #879299; margin-top: 2px; }
+  .logrow .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .tag { font-size: 10.5px; color: #6ad5ff; background: rgba(57,186,230,.08); border: 1px solid rgba(57,186,230,.25); padding: 2px 8px; border-radius: 3px; }
+  .badge { font-size: 10.5px; letter-spacing: .08em; padding: 3px 9px; border-radius: 3px; border: 1px solid; white-space: nowrap; }
+  .badge.med { color: #e6b450; border-color: rgba(230,180,80,.4); background: rgba(230,180,80,.08); }
+  .badge.easy { color: #7edc73; border-color: rgba(126,220,115,.4); background: rgba(126,220,115,.08); }
+  .badge.hard { color: #f07178; border-color: rgba(240,113,120,.4); background: rgba(240,113,120,.08); }
+  .plat { font-size: 11px; color: #879299; display: block; margin-top: 6px; }
+  .plat::before { content: "▸ "; color: #879299; }
+
+  /* Facetas: matriz de módulos */
+  .facets { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .facet { background: #10141c; border: 1px solid #1b1f29; border-radius: 6px; padding: 16px; transition: border-color .2s, transform .2s; }
+  .facet:hover { border-color: #242936; transform: translateY(-3px); }
+  .facet .code { font-size: 10.5px; letter-spacing: .14em; color: #39bae6; }
+  .facet h3 { font-size: 14px; margin: 8px 0 6px; color: #e0e2ec; }
+  .facet p { font-size: 12px; color: #879299; margin: 0; }
+
+  /* Gustos: la personalidad — parches de intereses */
+  .patches { display: flex; flex-wrap: wrap; gap: 10px; }
+  .patch {
+    font-size: 12px; padding: 8px 14px; border-radius: 999px; border: 1px dashed #242936;
+    color: #bdc8cf; background: #10141c; transition: border-color .2s, color .2s;
+  }
+  .patch:hover { border-color: #39bae6; color: #39bae6; }
+  .patch::before { content: "◆ "; color: #e6b450; font-size: 10px; }
+
+  footer { margin-top: 64px; border-top: 1px solid #1b1f29; padding: 24px 0 48px; font-size: 12px; color: #879299; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 860px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .logrow { grid-template-columns: 1fr; gap: 6px; }
+    .navlinks { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body class="crt">
+
+<div class="statusbar">
+  <div class="row">
+    <span class="brand">STARK<b>HACK</b></span>
+    <nav class="navlinks" aria-label="Principal">
+      <a href="#writeups">writeups</a>
+      <a href="#proyectos">proyectos</a>
+      <a href="#facetas">facetas</a>
+      <a href="#gustos">gustos</a>
+    </nav>
+    <span class="live"><i></i>LINK UP · 14ms</span>
+  </div>
+</div>
+
+<div class="wrap">
+<main>
+
+  <div class="hero">
+    <div class="session-line">[ sesión <span class="ok">establecida</span> ] · uid 1000(stark) · tty/0 · 2026-11-28</div>
+    <div class="hero-grid">
+      <div>
+        <h1>stark rompe<br>cajas y construye<br>herramientas<span class="cursor"></span></h1>
+        <p class="lede">Portfolio de <b>stark</b> — pentester en formación y desarrollador. Escribo <b>writeups</b> de máquinas que rompo, automatizo lo que me cansa de hacer a mano y documento todo lo que aprendo.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#writeups">ver writeups</a>
+          <a class="btn" href="#proyectos">explorar proyectos</a>
+          <a class="btn" href="#gustos">conocer mis gustos</a>
+        </div>
+      </div>
+      <aside class="telemetry" aria-label="Telemetría del perfil">
+        <header><span>./perfil --estado</span><span class="live"><i></i>LIVE</span></header>
+        <div class="body">
+          <div class="kv"><span class="k">rol</span><span class="v hi">ethical hacking · frontend</span></div>
+          <div class="kv"><span class="k">writeups</span><span class="v">19 publicados</span></div>
+          <div class="kv"><span class="k">plataformas</span><span class="v">TryHackMe · HackMyVM</span></div>
+          <div class="kv"><span class="k">certificados</span><span class="v">7</span></div>
+          <div class="kv"><span class="k">estado</span><span class="v ok">disponible para colaborar</span></div>
+          <div class="bars" aria-hidden="true">
+            <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span>
+            <span class="on"></span><span class="on"></span><span></span><span></span>
+          </div>
+          <div style="font-size:10.5px;color:#879299;margin-top:6px">uptime aprendizaje: 82%</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <section id="writeups">
+    <div class="panel-title"><span class="idx">[01]</span> últimas intrusiones — log de writeups</div>
+    <a class="logrow" href="#" style="text-decoration:none">
+      <span class="date">2026-11-08</span>
+      <span>
+        <span class="title">Jackpot</span>
+        <span class="desc">Cajero CEN/XFS expuesto: del session code al flag evadiendo el monitor de anomalías.</span>
+        <span class="tags"><span class="tag">Business Logic</span><span class="tag">Exposed Service</span><span class="tag">Access Control Bypass</span></span>
+      </span>
+      <span style="text-align:right"><span class="badge med">MEDIUM</span><span class="plat">TryHackMe</span></span>
+    </a>
+    <a class="logrow" href="#" style="text-decoration:none">
+      <span class="date">2026-11-02</span>
+      <span>
+        <span class="title">Mr Robot</span>
+        <span class="desc">WordPress + intruder: enumeración de usuario, brute force y reverse shell vía editor de temas.</span>
+        <span class="tags"><span class="tag">CMS Exploitation</span><span class="tag">Brute Force</span><span class="tag">Privilege Escalation</span></span>
+      </span>
+      <span style="text-align:right"><span class="badge med">MEDIUM</span><span class="plat">TryHackMe</span></span>
+    </a>
+    <a class="logrow" href="#" style="text-decoration:none">
+      <span class="date">2026-10-19</span>
+      <span>
+        <span class="title">Influencer</span>
+        <span class="desc">FTP anónimo, esteganografía en fotos y privesc por sudoers mal configurados.</span>
+        <span class="tags"><span class="tag">Steganography</span><span class="tag">Credential Exposure</span><span class="tag">Misconfiguration</span></span>
+      </span>
+      <span style="text-align:right"><span class="badge med">MEDIUM</span><span class="plat">HackMyVM</span></span>
+    </a>
+    <p style="font-size:12.5px;color:#879299;margin-top:14px">→ <a href="#">19 writeups en total · ver el directorio completo</a></p>
+  </section>
+
+  <section id="proyectos">
+    <div class="panel-title"><span class="idx">[02]</span> proyectos — cosas que construí</div>
+    <div class="facets">
+      <div class="facet"><span class="code">REPO_01</span><h3>Docker Hack Environment</h3><p>Entorno de práctica reproducible en un compose: victims y tooling listos con un <code>up</code>.</p></div>
+      <div class="facet"><span class="code">REPO_02</span><h3>VirtualBox → VMware</h3><p>Script de migración de máquinas entre hipervisores sin reconfigurar nada a mano.</p></div>
+      <div class="facet"><span class="code">REPO_03</span><h3>Colección de herramientas</h3><p>Scripts propios de scanning y web que uso en cada enumeración.</p></div>
+      <div class="facet"><span class="code">REPO_04</span><h3>Entorno dotfiles</h3><p>Mi setup de terminal y shell reproducible desde cero en cualquier distro.</p></div>
+    </div>
+  </section>
+
+  <section id="facetas">
+    <div class="panel-title"><span class="idx">[03]</span> facetas — cinco caras del mismo stack</div>
+    <div class="facets">
+      <div class="facet"><span class="code">FACET_01</span><h3>Frontend</h3><p>Interfaces reactivas, accesibles y con detalle visual.</p></div>
+      <div class="facet"><span class="code">FACET_02</span><h3>Ethical Hacking</h3><p>Enumeration, explotación y privesc en máquinas y CTFs.</p></div>
+      <div class="facet"><span class="code">FACET_03</span><h3>Automation</h3><p>Lo que se hace dos veces, en script.</p></div>
+      <div class="facet"><span class="code">FACET_04</span><h3>Networks</h3><p>Traffic, topología y el por qué de cada paquete.</p></div>
+      <div class="facet"><span class="code">FACET_05</span><h3>OS &amp; Sysadmin</h3><p>Linux a fondo: permisos, servicios, kernel.</p></div>
+    </div>
+  </section>
+
+  <section id="gustos">
+    <div class="panel-title"><span class="idx">[04]</span> gustos — lo que me da vida fuera del terminal</div>
+    <div class="patches">
+      <span class="patch">Máquinas CTF los viernes</span>
+      <span class="patch">Música synthwave mientras hackeo</span>
+      <span class="patch">Arch Linux riceada</span>
+      <span class="patch">Café negro, sin azúcar</span>
+      <span class="patch">Pelis de hackers (el realismo da igual)</span>
+      <span class="patch">Teclados mecánicos</span>
+      <span class="patch">Series de ciencia ficción</span>
+      <span class="patch">Retro gaming</span>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 STARKHACK · hecho a mano, sin plantillas</span>
+    <span>whoami --verbose · <a href="#">github</a> · <a href="#">contacto</a></span>
+  </footer>
+
+</main>
+</div>
+</body>
+</html>

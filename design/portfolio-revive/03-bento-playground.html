@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>03 · Bento Playground — dirección de rediseño</title>
+<style>
+  :root {
+    color-scheme: dark;
+    /* tokens de design/system.md */
+    --bg: #0b0e15;
+    --surface: #10141c;
+    --elevated: #141821;
+    --border: #1b1f29;
+    --border-strong: #242936;
+    --text: #e0e2ec;
+    --text-2: #bdc8cf;
+    --muted: #879299;
+    --accent: #39bae6;
+    --accent-soft: #6ad5ff;
+    --success: #7edc73;
+    --warning: #e6b450;
+    --danger: #f07178;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 15px; line-height: 1.6;
+    overflow-x: hidden;
+  }
+  .mono { font-family: var(--mono); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .skip {
+    position: absolute; left: 16px; top: -64px; z-index: 60;
+    background: var(--accent); color: var(--bg);
+    font-family: var(--mono); font-size: 13px; font-weight: 700;
+    padding: 10px 16px; border-radius: 0 0 4px 4px; transition: top .15s;
+  }
+  .skip:focus { top: 0; text-decoration: none; }
+
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 0 32px; }
+
+  /* ── Barra superior ─────────────────────────────── */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(11,14,21,.92); border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(6px);
+  }
+  .topbar-inner {
+    max-width: 1360px; margin: 0 auto; padding: 12px 32px;
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  }
+  .brand { font-family: var(--mono); font-weight: 700; letter-spacing: .12em; font-size: 15px; }
+  .brand b { color: var(--accent); }
+  nav.main { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+  nav.main a {
+    color: var(--muted); font-family: var(--mono); font-size: 12.5px;
+    padding: 9px 12px; border-radius: 4px; min-height: 36px;
+    display: inline-flex; align-items: center;
+    transition: color .2s, background .2s;
+  }
+  nav.main a:hover { color: var(--accent); background: rgba(57,186,230,.08); text-decoration: none; }
+  .live {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
+    color: var(--success); background: rgba(126,220,115,.08);
+    border: 1px solid rgba(126,220,115,.35); padding: 7px 13px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .live i {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--success);
+    box-shadow: 0 0 6px var(--success); animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+
+  /* ── Bento ──────────────────────────────────────── */
+  main { padding-top: 28px; }
+  .block { margin-top: 44px; }
+  .block-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 16px;
+  }
+  .block-head h2 { margin: 0; font-size: 22px; letter-spacing: -.4px; font-weight: 700; }
+  .block-head .idx { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-right: 10px; letter-spacing: .1em; }
+  .block-head .side { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  .bento { display: grid; gap: 16px; grid-template-columns: repeat(4, 1fr); }
+  .hero { grid-template-areas: "profile profile status status" "profile profile metrics metrics"; }
+  .row-w { grid-template-areas: "jackpot jackpot mrrobot influencer" "wave wave wave wave"; }
+  .row-p { grid-template-areas: "docker vmware tools dotfiles"; }
+  .row-f { grid-template-areas: "facets facets tastes tastes"; }
+
+  .tile {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 22px; position: relative; min-width: 0;
+    transition: border-color .2s, transform .2s;
+  }
+  .tile::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    border-radius: 8px 8px 0 0; pointer-events: none; opacity: 0;
+    background: linear-gradient(90deg, rgba(57,186,230,.3), transparent);
+    transition: opacity .2s;
+  }
+  .tile:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+  .tile:hover::before { opacity: 1; }
+  .tile-label {
+    margin: 0; font-family: var(--mono); font-size: 11.5px; font-weight: 500;
+    letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .tile-label .tick { color: var(--accent); }
+
+  /* ── Tile perfil ────────────────────────────────── */
+  .profile { grid-area: profile; display: flex; flex-direction: column; }
+  .avatar-row { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .avatar { flex: none; border-radius: 8px; }
+  .who .name { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: .06em; }
+  .who .role { font-family: var(--mono); font-size: 11.5px; color: var(--muted); letter-spacing: .08em; }
+  h1 {
+    margin: 0 0 14px; font-size: clamp(28px, 3.2vw, 40px);
+    line-height: 1.16; letter-spacing: -1px; font-weight: 800;
+  }
+  .decode { color: var(--accent); }
+  .lede { color: var(--text-2); font-size: 14.5px; max-width: 54ch; margin: 0 0 16px; }
+  .lede b { color: var(--text); font-weight: 600; }
+  .mini-term {
+    background: var(--elevated); border: 1px dashed var(--border-strong); border-radius: 4px;
+    padding: 12px 14px; font-family: var(--mono); font-size: 12.5px; line-height: 1.7;
+    color: var(--text-2); margin: 0 0 18px; overflow-x: auto;
+  }
+  .mini-term .d { color: var(--muted); }
+  .mini-term .c { color: var(--accent); }
+  .mini-term .g { color: var(--success); }
+  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: auto; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 42px; padding: 10px 20px; border-radius: 4px; cursor: pointer;
+    font-family: var(--mono); font-size: 13px; text-decoration: none;
+    background: var(--elevated); border: 1px solid var(--border-strong); color: var(--text);
+    transition: border-color .2s, color .2s, transform .2s, background .2s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); text-decoration: none; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
+  .btn.primary:hover { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--bg); }
+  .btn.ghost {
+    min-height: 38px; padding: 8px 14px; font-size: 11.5px;
+    background: transparent; border-style: dashed; color: var(--muted);
+  }
+  .btn.ghost:hover { color: var(--accent); border-style: solid; }
+
+  /* ── Tile estado ────────────────────────────────── */
+  .status { grid-area: status; }
+  .kv {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 14px;
+    padding: 9px 0; border-bottom: 1px dashed var(--border);
+    font-family: var(--mono); font-size: 12.5px;
+  }
+  .kv-list .kv:last-child { border-bottom: 0; }
+  .kv .k { color: var(--muted); }
+  .kv .v { color: var(--text-2); text-align: right; }
+  .kv .v.ok { color: var(--success); }
+  .kv .v.hi { color: var(--accent); }
+  .bars { display: flex; gap: 4px; align-items: flex-end; height: 34px; margin-top: 14px; }
+  .bars span { flex: 1; height: 35%; background: var(--border-strong); border-radius: 1px; }
+  .bars span:nth-child(2) { height: 55%; }
+  .bars span:nth-child(3) { height: 45%; }
+  .bars span:nth-child(4) { height: 75%; }
+  .bars span:nth-child(5) { height: 60%; }
+  .bars span:nth-child(6) { height: 85%; }
+  .bars span:nth-child(7) { height: 70%; }
+  .bars span:nth-child(8) { height: 95%; }
+  .bars span.on { background: linear-gradient(180deg, var(--accent), rgba(57,186,230,.25)); }
+  .bars-cap { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 7px; }
+  .bars-cap b { color: var(--text-2); font-weight: 500; }
+
+  /* ── Tile métricas ──────────────────────────────── */
+  .metrics { grid-area: metrics; }
+  .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; margin-top: 16px; }
+  .metric .n { font-family: var(--mono); font-size: 36px; font-weight: 700; line-height: 1; letter-spacing: -1px; color: var(--text); }
+  .metric .n.acc { color: var(--accent); }
+  .metric .l { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-top: 7px; }
+
+  /* ── Writeups ───────────────────────────────────── */
+  .w { display: flex; flex-direction: column; }
+  .w-meta {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--muted);
+  }
+  .badge {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em;
+    padding: 3px 9px; border-radius: 3px; border: 1px solid; white-space: nowrap;
+  }
+  .badge.med { color: var(--warning); border-color: rgba(230,180,80,.4); background: rgba(230,180,80,.08); }
+  .tile h3 { margin: 10px 0 8px; font-size: 19px; letter-spacing: -.3px; font-weight: 700; }
+  .tile p { margin: 0; font-size: 13.5px; color: var(--text-2); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .chip {
+    font-family: var(--mono); font-size: 10.5px; color: var(--accent-soft);
+    background: rgba(57,186,230,.07); border: 1px solid rgba(57,186,230,.28);
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .chip.plain { color: var(--muted); background: transparent; border-color: var(--border-strong); }
+  .go {
+    display: inline-flex; align-items: center; min-height: 40px; margin-top: auto;
+    font-family: var(--mono); font-size: 12.5px; color: var(--accent);
+  }
+  .go::after { content: " →"; }
+  .go:hover { color: var(--accent-soft); }
+
+  .jackpot { grid-area: jackpot; }
+  .w-feature { display: flex; gap: 20px; align-items: stretch; }
+  .w-feature .visual { flex: 0 0 132px; display: flex; align-items: center; justify-content: center; }
+  .w-feature .body { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .mrrobot { grid-area: mrrobot; }
+  .influencer { grid-area: influencer; }
+  .wave { grid-area: wave; }
+  .w-wide { display: flex; gap: 22px; align-items: center; }
+  .w-wide .visual { flex: 0 0 210px; }
+  .w-wide .body { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .glyph { flex: none; }
+
+  /* ── Proyectos ──────────────────────────────────── */
+  .p { display: flex; flex-direction: column; }
+  .p h3 { font-size: 16.5px; }
+  .p .tagline { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; color: var(--accent); text-transform: uppercase; }
+  .docker { grid-area: docker; }
+  .vmware { grid-area: vmware; }
+  .tools { grid-area: tools; }
+  .dotfiles { grid-area: dotfiles; }
+
+  /* ── Facetas y gustos ───────────────────────────── */
+  .facets { grid-area: facets; }
+  .facets-list { list-style: none; margin: 14px 0 0; padding: 0; }
+  .facets-list li {
+    display: grid; grid-template-columns: 94px 1fr; column-gap: 14px;
+    padding: 11px 0; border-bottom: 1px dashed var(--border);
+  }
+  .facets-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .facets-list .code { grid-column: 1; grid-row: 1 / span 2; font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; color: var(--accent); padding-top: 4px; }
+  .facets-list .fname { grid-column: 2; font-size: 14.5px; font-weight: 600; color: var(--text); }
+  .facets-list .fdesc { grid-column: 2; font-size: 12.5px; color: var(--muted); }
+  .tastes { grid-area: tastes; }
+  .taste-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding: 0; list-style: none; }
+  .taste {
+    font-size: 13px; color: var(--text-2); background: var(--elevated);
+    border: 1px solid var(--border-strong); padding: 8px 14px; border-radius: 999px;
+    transition: border-color .2s, color .2s, transform .2s;
+  }
+  .taste::before { content: "◆ "; color: var(--warning); font-size: 10px; }
+  .taste:hover { border-color: var(--accent); color: var(--text); transform: translateY(-2px); }
+
+  /* ── Footer ─────────────────────────────────────── */
+  footer { margin-top: 56px; border-top: 1px solid var(--border); padding: 26px 0 48px; }
+  .foot-row { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .foot-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .foot-links a {
+    font-family: var(--mono); font-size: 12.5px; color: var(--muted);
+    padding: 9px 12px; border-radius: 4px; min-height: 36px; display: inline-flex; align-items: center;
+    transition: color .2s, background .2s;
+  }
+  .foot-links a:hover { color: var(--accent); background: rgba(57,186,230,.08); text-decoration: none; }
+  .foot-note { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 16px; }
+
+  /* ── Adaptativo ─────────────────────────────────── */
+  @media (max-width: 1000px) {
+    .hero { grid-template-areas: "profile profile" "status metrics"; }
+    .row-w { grid-template-areas: "jackpot jackpot" "mrrobot influencer" "wave wave"; }
+    .row-p { grid-template-areas: "docker vmware" "tools dotfiles"; }
+    .row-f { grid-template-areas: "facets" "tastes"; }
+    .w-feature { flex-direction: column; }
+    .w-feature .visual { flex: 0 0 auto; }
+  }
+  @media (max-width: 700px) {
+    .wrap, .topbar-inner { padding-left: 16px; padding-right: 16px; }
+    .topbar-inner { gap: 10px; }
+    nav.main { order: 3; flex-basis: 100%; border-top: 1px solid var(--border); padding-top: 6px; }
+    .hero { grid-template-areas: "profile" "status" "metrics"; }
+    .row-w { grid-template-areas: "jackpot" "mrrobot" "influencer" "wave"; }
+    .row-p { grid-template-areas: "docker" "vmware" "tools" "dotfiles"; }
+    .row-f { grid-template-areas: "facets" "tastes"; }
+    .tile { padding: 18px; }
+    .w-wide { flex-direction: column; align-items: flex-start; }
+    .w-wide .visual { flex: 0 0 auto; width: 100%; }
+    .metric-grid { gap: 14px 18px; }
+    .metric .n { font-size: 30px; }
+    .block-head h2 { font-size: 20px; }
+    .facets-list li { grid-template-columns: 84px 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+    .tile:hover, .btn:hover, .taste:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="brand">STARK<b>HACK</b></span>
+    <nav class="main" aria-label="Principal">
+      <a href="#writeups">writeups</a>
+      <a href="#proyectos">proyectos</a>
+      <a href="#facetas">facetas</a>
+      <a href="#gustos">gustos</a>
+    </nav>
+    <span class="live"><i aria-hidden="true"></i>EN LÍNEA · 14 ms</span>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <!-- Hero bento: perfil + estado + métricas -->
+  <section class="bento hero" aria-label="Perfil">
+    <div class="tile profile">
+      <div class="avatar-row">
+        <svg class="avatar" width="56" height="56" viewBox="0 0 56 56" role="img" aria-label="Monograma de STARKHACK">
+          <rect x="1" y="1" width="54" height="54" rx="8" fill="#141821" stroke="#242936" stroke-width="1"/>
+          <path d="M17 18 L27 28 L17 38" fill="none" stroke="#39bae6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="31" y="34" width="12" height="3" rx="1.5" fill="#39bae6"/>
+          <circle cx="43" cy="13" r="3" fill="#7edc73"/>
+        </svg>
+        <div class="who">
+          <div class="name">stark</div>
+          <div class="role">ethical hacking · frontend · uid 1000</div>
+        </div>
+      </div>
+      <h1>stark rompe cajas<br>y construye <span class="decode" id="decode" data-word="herramientas">herramientas</span></h1>
+      <p class="lede">Escribo <b>writeups</b> de las máquinas que rompo, automatizo lo que me cansa de hacer a mano y documento todo lo que aprendo antes de que se me olvide.</p>
+      <p class="mini-term"><span class="d">-&gt; ~</span> <span class="c">cat ~/.motto</span><br><span class="g">"documenta lo que rompes"</span></p>
+      <div class="cta-row">
+        <a class="btn primary" href="#writeups">ver writeups</a>
+        <a class="btn" href="#proyectos">explorar proyectos</a>
+        <button type="button" class="btn ghost" id="redecode">re-descifrar</button>
+      </div>
+    </div>
+
+    <section class="tile status" aria-labelledby="h-status">
+      <h2 class="tile-label" id="h-status">Estado en vivo <span class="tick" aria-hidden="true">[ ● ]</span></h2>
+      <div class="kv-list">
+        <div class="kv"><span class="k">sesión</span><span class="v ok">TLS 1.3 · 14 ms</span></div>
+        <div class="kv"><span class="k">lab</span><span class="v">3 victims levantadas (docker)</span></div>
+        <div class="kv"><span class="k">ahora</span><span class="v hi">escribiendo el próximo writeup</span></div>
+        <div class="kv"><span class="k">disponibilidad</span><span class="v ok">abierta a colaborar</span></div>
+      </div>
+      <div class="bars" aria-hidden="true">
+        <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span>
+        <span class="on"></span><span class="on"></span><span class="on"></span><span></span>
+      </div>
+      <div class="bars-cap">uptime aprendizaje: <b>82%</b></div>
+    </section>
+
+    <section class="tile metrics" aria-labelledby="h-metrics">
+      <h2 class="tile-label" id="h-metrics">Métricas <span class="tick" aria-hidden="true">// perfil</span></h2>
+      <div class="metric-grid">
+        <div class="metric"><div class="n acc">19</div><div class="l">Writeups</div></div>
+        <div class="metric"><div class="n">7</div><div class="l">Certificados</div></div>
+        <div class="metric"><div class="n">2</div><div class="l">Plataformas</div></div>
+        <div class="metric"><div class="n">5</div><div class="l">Facetas</div></div>
+      </div>
+    </section>
+  </section>
+
+  <!-- Writeups -->
+  <section id="writeups" class="block" aria-labelledby="h-writeups">
+    <div class="block-head">
+      <h2 id="h-writeups"><span class="idx">[ 01 ]</span>Últimos writeups</h2>
+      <span class="side">directorio completo → <a href="#">19 entradas</a></span>
+    </div>
+    <div class="bento row-w">
+
+      <article class="tile w jackpot">
+        <div class="w-feature">
+          <div class="visual" aria-hidden="true">
+            <svg width="118" height="146" viewBox="0 0 118 146">
+              <rect x="1" y="1" width="116" height="144" rx="8" fill="#141821" stroke="#242936"/>
+              <rect x="13" y="13" width="92" height="34" rx="4" fill="#0b0e15" stroke="#1b1f29"/>
+              <rect x="21" y="22" width="46" height="5" rx="2.5" fill="#39bae6"/>
+              <rect x="21" y="33" width="30" height="5" rx="2.5" fill="#242936"/>
+              <g fill="#1b1f29" stroke="#242936">
+                <rect x="13" y="57" width="26" height="20" rx="4"/>
+                <rect x="46" y="57" width="26" height="20" rx="4"/>
+                <rect x="79" y="57" width="26" height="20" rx="4"/>
+                <rect x="13" y="83" width="26" height="20" rx="4"/>
+                <rect x="46" y="83" width="26" height="20" rx="4"/>
+                <rect x="79" y="83" width="26" height="20" rx="4"/>
+              </g>
+              <rect x="46" y="109" width="26" height="20" rx="4" fill="rgba(57,186,230,.18)" stroke="#39bae6"/>
+              <rect x="13" y="133" width="92" height="5" rx="2.5" fill="#e6b450" opacity=".7"/>
+            </svg>
+          </div>
+          <div class="body">
+            <div class="w-meta"><span>2026-11-08</span><span>TryHackMe</span><span class="badge med">MEDIUM</span></div>
+            <h3>Jackpot</h3>
+            <p>Un cajero con el servicio CEN/XFS expuesto: del código de sesión en el HTML al flag, evadiendo el monitor de anomalías que bloquea los retiros.</p>
+            <div class="chips">
+              <span class="chip">Access Control Bypass</span>
+              <span class="chip">Business Logic</span>
+              <span class="chip">Exposed Service</span>
+              <span class="chip plain">Information Disclosure</span>
+            </div>
+            <a class="go" href="#">leer writeup</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="tile w mrrobot">
+        <div class="w-meta"><span>2026-11-02</span><span>TryHackMe</span><span class="badge med">MEDIUM</span></div>
+        <h3>Mr Robot</h3>
+        <p>Brute force en wp-login con Intruder, reverse shell desde el editor de temas y SUID mal configurados hasta root.</p>
+        <div class="chips"><span class="chip">CMS Exploitation</span><span class="chip">Brute Force</span></div>
+        <a class="go" href="#">leer writeup</a>
+      </article>
+
+      <article class="tile w influencer">
+        <div class="w-meta"><span>2026-10-19</span><span>HackMyVM</span><span class="badge med">MEDIUM</span></div>
+        <h3>Influencer</h3>
+        <p>FTP anónimo, esteganografía en las fotos del perfil y privesc por sudoers de exiftool mal configurados.</p>
+        <div class="chips"><span class="chip">Steganography</span><span class="chip">Credential Exposure</span></div>
+        <a class="go" href="#">leer writeup</a>
+      </article>
+
+      <article class="tile w wave">
+        <div class="w-wide">
+          <div class="visual" aria-hidden="true">
+            <svg width="200" height="64" viewBox="0 0 200 64">
+              <path d="M0 32 Q12 6 25 32 T50 32 T75 32 T100 32 T125 32 T150 32 T175 32 T200 32"
+                    fill="none" stroke="#39bae6" stroke-width="2.5"/>
+              <path d="M0 44 Q12 30 25 44 T50 44 T75 44 T100 44 T125 44 T150 44 T175 44 T200 44"
+                    fill="none" stroke="#7edc73" stroke-width="2" opacity=".55"/>
+              <rect x="0" y="0" width="200" height="64" rx="6" fill="none" stroke="#1b1f29"/>
+            </svg>
+          </div>
+          <div class="body">
+            <div class="w-meta"><span>2026-09-15</span><span>HackMyVM</span><span class="badge med">MEDIUM</span></div>
+            <h3>Wave</h3>
+            <p>File upload con doble extensión, information disclosure y escalada con privilegios mal delegados hasta reverse shell.</p>
+            <div class="chips">
+              <span class="chip">File Upload</span>
+              <span class="chip">Privilege Escalation</span>
+              <span class="chip">Remote Code Execution</span>
+              <span class="chip plain">Misconfiguration</span>
+            </div>
+            <a class="go" href="#">leer writeup</a>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- Proyectos -->
+  <section id="proyectos" class="block" aria-labelledby="h-proyectos">
+    <div class="block-head">
+      <h2 id="h-proyectos"><span class="idx">[ 02 ]</span>Proyectos</h2>
+      <span class="side">4 repos activos</span>
+    </div>
+    <div class="bento row-p">
+
+      <article class="tile p docker">
+        <span class="tagline">REPO_01</span>
+        <h3>Docker Hack Environment</h3>
+        <p>Entornos de práctica con victims y tooling listos: un <span class="mono">docker compose up</span> y a atacar.</p>
+        <div class="chips"><span class="chip plain">CLI Utilities</span><span class="chip plain">Networking</span></div>
+        <a class="go" href="#">ver repo</a>
+      </article>
+
+      <article class="tile p vmware">
+        <span class="tagline">REPO_02</span>
+        <h3>VirtualBox → VMware</h3>
+        <p>Migración de máquinas entre hipervisores sin reconfigurar nada a mano.</p>
+        <div class="chips"><span class="chip plain">Automation</span><span class="chip plain">Virtualization</span></div>
+        <a class="go" href="#">ver repo</a>
+      </article>
+
+      <article class="tile p tools">
+        <span class="tagline">REPO_03</span>
+        <h3>Colección de herramientas</h3>
+        <p>Scripts propios de scanning y web que uso en cada enumeración.</p>
+        <div class="chips"><span class="chip plain">Web</span><span class="chip plain">Scanning</span></div>
+        <a class="go" href="#">ver repo</a>
+      </article>
+
+      <article class="tile p dotfiles">
+        <span class="tagline">REPO_04</span>
+        <h3>Entorno dotfiles</h3>
+        <p>Mi setup de terminal reproducible desde cero en cualquier distro.</p>
+        <div class="chips"><span class="chip plain">Linux</span><span class="chip plain">Integrations</span></div>
+        <a class="go" href="#">ver repo</a>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- Facetas y gustos -->
+  <section id="facetas" class="block" aria-labelledby="h-facetas">
+    <div class="block-head">
+      <h2 id="h-facetas"><span class="idx">[ 03 ]</span>Facetas y gustos</h2>
+      <span class="side">5 facetas · 8 gustos</span>
+    </div>
+    <div class="bento row-f">
+
+      <section class="tile facets" aria-labelledby="h-facet-list">
+        <h3 class="tile-label" id="h-facet-list">El stack en cinco caras <span class="tick" aria-hidden="true">// 05</span></h3>
+        <ul class="facets-list">
+          <li><span class="code">FACET_01</span><span class="fname">Frontend</span><span class="fdesc">Interfaces reactivas, accesibles y con detalle visual.</span></li>
+          <li><span class="code">FACET_02</span><span class="fname">Ethical Hacking</span><span class="fdesc">Enumeración, explotación y privesc en máquinas y CTFs.</span></li>
+          <li><span class="code">FACET_03</span><span class="fname">Automation</span><span class="fdesc">Lo que se hace dos veces, en script.</span></li>
+          <li><span class="code">FACET_04</span><span class="fname">Networks</span><span class="fdesc">Tráfico, topología y el por qué de cada paquete.</span></li>
+          <li><span class="code">FACET_05</span><span class="fname">OS &amp; Sysadmin</span><span class="fdesc">Linux a fondo: permisos, servicios, kernel.</span></li>
+        </ul>
+      </section>
+
+      <section class="tile tastes" id="gustos" aria-labelledby="h-tastes">
+        <h3 class="tile-label" id="h-tastes">Fuera del terminal <span class="tick" aria-hidden="true">// life</span></h3>
+        <ul class="taste-list">
+          <li class="taste">CTFs los viernes</li>
+          <li class="taste">Synthwave en la enumeración</li>
+          <li class="taste">Arch Linux riceada</li>
+          <li class="taste">Café negro, sin azúcar</li>
+          <li class="taste">Pelis de hackers (el realismo da igual)</li>
+          <li class="taste">Teclados mecánicos</li>
+          <li class="taste">Series de ciencia ficción</li>
+          <li class="taste">Retro gaming</li>
+        </ul>
+      </section>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-row">
+      <span class="brand">STARK<b>HACK</b></span>
+      <div class="foot-links">
+        <a href="#">GitHub</a>
+        <a href="#">TryHackMe</a>
+        <a href="#">Contacto</a>
+      </div>
+    </div>
+    <div class="foot-note">© 2026 stark · hecho a mano, sin plantillas · whoami --verbose</div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var el = document.getElementById('decode');
+    var btn = document.getElementById('redecode');
+    if (!el || !btn) return;
+    var word = el.getAttribute('data-word') || el.textContent;
+    var glyphs = '#$%&*/<>01{}[]+=:';
+    var timer = null;
+
+    function run() {
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) { el.textContent = word; return; }
+      if (timer) { clearInterval(timer); timer = null; }
+      var frame = 0, total = 26;
+      timer = setInterval(function () {
+        frame++;
+        var revealed = Math.floor(frame / total * word.length);
+        var out = '';
+        for (var i = 0; i < word.length; i++) {
+          out += i < revealed ? word.charAt(i)
+                              : glyphs.charAt(Math.floor(Math.random() * glyphs.length));
+        }
+        el.textContent = out;
+        if (frame >= total) { el.textContent = word; clearInterval(timer); timer = null; }
+      }, 45);
+    }
+
+    btn.addEventListener('click', run);
+    run();
+  })();
+</script>
+
+</body>
+</html>

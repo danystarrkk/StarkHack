@@ -335,6 +335,10 @@ describe('real public/index.json entries', () => {
   it('the platform filter navigated from /machines/:platformId (?plataforma=) finds the real platform', () => {
     const model = buildDirectoryModel(writeups, filters({ platformId: 'hackmyvm' }));
     expect(model.activePlatform?.id).toBe('hackmyvm');
-    expect(model.writeups).toHaveLength(writeups.length);
+    // Only the hackmyvm entries (the index also holds other platforms).
+    const hackmyvm = writeups.filter((item) => item.platform.toLowerCase() === 'hackmyvm');
+    expect(hackmyvm.length).toBeGreaterThan(0);
+    expect(model.writeups).toHaveLength(hackmyvm.length);
+    for (const item of model.writeups) expect(item.platformId).toBe('hackmyvm');
   });
 });

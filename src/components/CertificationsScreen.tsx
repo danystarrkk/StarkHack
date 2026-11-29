@@ -70,27 +70,30 @@ export const CertificationsScreen: React.FC = () => {
   // Filter accents per group filter id (p2 U6b): ONE frozen map instead of a
   // hand-cloned button per group; missing accent falls back to the neutral
   // chip (a new group renders honestly even before its accent exists).
+  // S4 exception (elegance pass): the ACTIVE pill halo
+  // (shadow-[0_0_10px_…/0.25]) encodes the selected group as STATE, not
+  // decoration — it stays; the filter dots themselves are glow-free.
   const CERT_FILTER_ACCENT: Readonly<Record<string, { dot: string; active: string }>> =
     Object.freeze({
       UNIVERSIDAD: {
-        dot: 'bg-[#ffb4ab] shadow-[0_0_6px_#ffb4ab]',
-        active: 'bg-[#ffb4ab]/20 text-[#ffb4ab] border border-[#ffb4ab]/40 shadow-[0_0_10px_rgba(255,180,171,0.25)]',
+        dot: 'bg-[#ecc3be]',
+        active: 'bg-[#ecc3be]/20 text-[#ecc3be] border border-[#ecc3be]/40 shadow-[0_0_10px_rgba(236,195,190,0.25)]',
       },
       HACK4U: {
-        dot: 'bg-[#7edc73] shadow-[0_0_6px_#7edc73]',
-        active: 'bg-[#7edc73]/20 text-[#7edc73] border border-[#7edc73]/40 shadow-[0_0_10px_rgba(126,220,115,0.25)]',
+        dot: 'bg-[#91c48b]',
+        active: 'bg-[#91c48b]/20 text-[#91c48b] border border-[#91c48b]/40 shadow-[0_0_10px_rgba(145,196,139,0.25)]',
       },
       CISCO: {
-        dot: 'bg-[#e6b450] shadow-[0_0_6px_#e6b450]',
-        active: 'bg-[#e6b450]/20 text-[#e6b450] border border-[#e6b450]/40 shadow-[0_0_10px_rgba(230,180,80,0.25)]',
+        dot: 'bg-[#c4a972]',
+        active: 'bg-[#c4a972]/20 text-[#c4a972] border border-[#c4a972]/40 shadow-[0_0_10px_rgba(196,169,114,0.25)]',
       },
       'HACKER-MENTOR': {
-        dot: 'bg-[#e6b450] shadow-[0_0_6px_#e6b450]',
-        active: 'bg-[#e6b450]/20 text-[#e6b450] border border-[#e6b450]/40 shadow-[0_0_10px_rgba(230,180,80,0.25)]',
+        dot: 'bg-[#c4a972]',
+        active: 'bg-[#c4a972]/20 text-[#c4a972] border border-[#c4a972]/40 shadow-[0_0_10px_rgba(196,169,114,0.25)]',
       },
     });
   const FALLBACK_CERT_ACCENT = {
-    dot: 'bg-[#879299] shadow-[0_0_6px_#879299]',
+    dot: 'bg-[#879299]',
     active: 'bg-[#879299]/20 text-[#879299] border border-[#879299]/40',
   };
 
@@ -99,30 +102,31 @@ export const CertificationsScreen: React.FC = () => {
       case 'UNIVERSIDAD':
         return {
           bg: 'bg-[#93000a]/20',
-          border: 'border-[#ffb4ab]/30',
-          text: 'text-[#ffb4ab]',
+          border: 'border-[#ecc3be]/30',
+          text: 'text-[#ecc3be]',
         };
       case 'HACK4U':
         return {
-          bg: 'bg-[#7edc73]/15',
-          border: 'border-[#7edc73]/30',
-          text: 'text-[#7edc73]',
+          bg: 'bg-[#91c48b]/15',
+          border: 'border-[#91c48b]/30',
+          text: 'text-[#91c48b]',
         };
       case 'UDEMY':
       default:
         return {
-          bg: 'bg-[#e6b450]/15',
-          border: 'border-[#e6b450]/30',
-          text: 'text-[#e6b450]',
+          bg: 'bg-[#c4a972]/15',
+          border: 'border-[#c4a972]/30',
+          text: 'text-[#c4a972]',
         };
     }
   };
 
   // Render a large, imposing and realistic diploma thumbnail preview
   const renderDiplomaThumbnail = (cert: Certification) => {
-    // Shared thumbnail frame: fixed size, rounded border, hover glow.
+    // Shared thumbnail frame: fixed size, rounded border, hover accent border
+    // (elegance pass: the neon hover glow is gone — the border carries state).
     const frameClassName =
-      'relative mb-3 w-full h-72 sm:h-80 md:h-96 overflow-hidden rounded-lg border-2 border-[#1b1f29] bg-[#07090e] transition-all duration-300 group-hover:border-[#39bae6]/60 group-hover:shadow-[0_0_35px_rgba(57,186,230,0.22)]';
+      'relative mb-3 w-full h-72 sm:h-80 md:h-96 overflow-hidden rounded-lg border-2 border-[#1b1f29] bg-[#07090e] shadow-card transition-all duration-350 ease-elegant group-hover:border-[#60a7bf]/60';
 
     // Real cover image (frontmatter `image`) occupies the frame when the
     // pipeline supplies one — the real certificate artwork, never invented.
@@ -137,7 +141,7 @@ export const CertificationsScreen: React.FC = () => {
             alt={cert.title}
             loading="lazy"
             onClick={() => setZoomedImage({ src: cert.imageHires ?? image, alt: cert.title })}
-            className="h-full w-full cursor-zoom-in object-cover transition-transform duration-500 group-hover:scale-105"
+            className="h-full w-full cursor-zoom-in object-cover transition-transform duration-500 group-hover:scale-105 focus-visible:ring-1 focus-visible:ring-[#8cc6dd]"
           />
         </div>
       );
@@ -147,13 +151,13 @@ export const CertificationsScreen: React.FC = () => {
     const dateText = displayDate(cert);
     const isUni = cert.category === 'UNIVERSIDAD';
     const isHack4u = cert.category === 'HACK4U';
-    const accentColor = isUni ? '#39bae6' : isHack4u ? '#7edc73' : '#e6b450';
+    const accentColor = isUni ? '#60a7bf' : isHack4u ? '#91c48b' : '#c4a972';
 
     return (
       <div className={`${frameClassName} p-3 sm:p-4 flex flex-col justify-between select-none`}>
         {/* Subtle decorative security guilloche watermark pattern */}
         <div className="pointer-events-none absolute inset-0 bg-blueprint-grid opacity-35" />
-        <div className="pointer-events-none absolute inset-1 rounded border border-[#39bae6]/20 border-dashed" />
+        <div className="pointer-events-none absolute inset-1 rounded border border-[#60a7bf]/20 border-dashed" />
         <div className="pointer-events-none absolute inset-2 rounded border border-[#1b1f29]" />
 
         {/* Center watermark seal */}
@@ -165,7 +169,7 @@ export const CertificationsScreen: React.FC = () => {
         <div className="relative z-10 flex items-start justify-between border-b border-[#1b1f29]/90 pb-2">
           <div className="flex items-center gap-2.5">
             <div
-              className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-lg border bg-[#0d1017] shadow-md shrink-0"
+              className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-lg border bg-[#0d1017] shadow-card shrink-0"
               style={{ borderColor: `${accentColor}40`, color: accentColor }}
             >
               {isUni ? (
@@ -194,18 +198,18 @@ export const CertificationsScreen: React.FC = () => {
           {cert.status !== undefined && (
             <div className="text-right font-mono text-[9px] sm:text-[10px] text-[#5a6673]">
               {cert.isPending ? (
-                <div className="flex items-center justify-end gap-1.5 text-[#f4c05b] font-semibold">
+                <div className="flex items-center justify-end gap-1.5 text-[#d2b57d] font-semibold">
                   <Clock className="h-3.5 w-3.5 animate-pulse" />
                   <span>EN CURSO</span>
                 </div>
               ) : (
-                <div className="flex items-center justify-end gap-1 text-[#7edc73] font-semibold">
+                <div className="flex items-center justify-end gap-1 text-[#91c48b] font-semibold">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   <span>VERIFICADO</span>
                 </div>
               )}
               {(cert.isPending || dateText !== undefined) && (
-                <div className={cert.isPending ? "text-[#f4c05b]/80 font-medium" : "text-[#bdc8cf] font-medium"}>
+                <div className={cert.isPending ? "text-[#d2b57d]/80 font-medium" : "text-[#bdc8cf] font-medium"}>
                   {cert.isPending ? 'EXPEDIENTE ACTIVO' : dateText}
                 </div>
               )}
@@ -228,8 +232,8 @@ export const CertificationsScreen: React.FC = () => {
 
           <div className="flex items-center justify-center gap-2 text-xs sm:text-[13px] font-mono">
             <span className="text-[#5a6673]">OTORGADO A:</span>
-            <span className="font-bold text-[#e0e2ec] tracking-wider">
-              STARK <span className="text-[#39bae6]">(UID: 1000)</span>
+            <span className="font-bold text-[#e1e1e1] tracking-wider">
+              STARK <span className="text-[#60a7bf]">(UID: 1000)</span>
             </span>
           </div>
 
@@ -240,7 +244,7 @@ export const CertificationsScreen: React.FC = () => {
                   <span className="text-[#5a6673]">
                     {cert.isPending ? 'ESTADO: ' : 'EXPEDIDO EL: '}
                   </span>
-                  <span className={`font-semibold ${cert.isPending ? 'text-[#f4c05b]' : 'text-[#39bae6]'}`}>
+                  <span className={`font-semibold ${cert.isPending ? 'text-[#d2b57d]' : 'text-[#60a7bf]'}`}>
                     {cert.isPending ? 'CURSANDO (EN TRÁMITE)' : dateText}
                   </span>
                 </div>
@@ -251,7 +255,7 @@ export const CertificationsScreen: React.FC = () => {
               {cert.statValue !== undefined && (
                 <div>
                   <span className="text-[#5a6673]">DURACIÓN: </span>
-                  <span className="text-[#7edc73] font-semibold">{cert.statValue}</span>
+                  <span className="text-[#91c48b] font-semibold">{cert.statValue}</span>
                 </div>
               )}
             </div>
@@ -272,13 +276,13 @@ export const CertificationsScreen: React.FC = () => {
               <div className="text-[8px] sm:text-[9px] text-[#5a6673]">
                 {cert.isPending ? 'ESTADO DE EMISIÓN' : 'FECHA DE EMISIÓN'}
               </div>
-              <div className="flex items-center gap-1 text-[#e0e2ec]">
+              <div className="flex items-center gap-1 text-[#e1e1e1]">
                 {cert.isPending ? (
-                  <Clock className="h-2.5 w-2.5 text-[#f4c05b]" />
+                  <Clock className="h-2.5 w-2.5 text-[#d2b57d]" />
                 ) : (
-                  <Lock className="h-2.5 w-2.5 text-[#39bae6]" />
+                  <Lock className="h-2.5 w-2.5 text-[#60a7bf]" />
                 )}
-                <span className={`font-mono text-[9px] font-semibold ${cert.isPending ? 'text-[#f4c05b]' : 'text-[#e0e2ec]'}`}>
+                <span className={`font-mono text-[9px] font-semibold ${cert.isPending ? 'text-[#d2b57d]' : 'text-[#e1e1e1]'}`}>
                   {cert.isPending ? 'Pendiente de Titulación' : dateText}
                 </span>
               </div>
@@ -288,10 +292,10 @@ export const CertificationsScreen: React.FC = () => {
           {/* Center: Medallion Stamp */}
           <div className="flex flex-col items-center justify-center">
             <div
-              className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border bg-[#0d1017] shadow-lg"
+              className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border bg-[#0d1017] shadow-card"
               style={{
-                borderColor: cert.isPending ? '#f4c05b' : accentColor,
-                color: cert.isPending ? '#f4c05b' : accentColor,
+                borderColor: cert.isPending ? '#d2b57d' : accentColor,
+                color: cert.isPending ? '#d2b57d' : accentColor,
               }}
             >
               {cert.isPending ? (
@@ -300,7 +304,7 @@ export const CertificationsScreen: React.FC = () => {
                 <Award className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
               )}
             </div>
-            <span className={`text-[8px] mt-0.5 ${cert.isPending ? 'text-[#f4c05b]' : 'text-[#5a6673]'}`}>
+            <span className={`text-[8px] mt-0.5 ${cert.isPending ? 'text-[#d2b57d]' : 'text-[#5a6673]'}`}>
               {cert.isPending ? 'EXPEDIENTE ACTIVO' : 'SELLO OFICIAL'}
             </span>
           </div>
@@ -311,7 +315,7 @@ export const CertificationsScreen: React.FC = () => {
               <div className="text-[8px] sm:text-[9px] text-[#5a6673]">
                 {cert.isPending ? 'EXPEDIENTE ACADÉMICO' : 'IDENTIFICADOR ÚNICO'}
               </div>
-              <div className={`flex items-center justify-end gap-1 ${cert.isPending ? 'text-[#f4c05b]' : 'text-[#39bae6]'}`}>
+              <div className={`flex items-center justify-end gap-1 ${cert.isPending ? 'text-[#d2b57d]' : 'text-[#60a7bf]'}`}>
                 <Fingerprint className="h-2.5 w-2.5" />
                 <span className="font-semibold text-[9px]">{cert.badgeId}</span>
               </div>
@@ -323,11 +327,11 @@ export const CertificationsScreen: React.FC = () => {
   };
 
   return (
-    <div className="w-full space-y-8 font-mono">
+    <div className="w-full space-y-8">
       {/* Top Telemetry Header Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs font-mono">
         <div className="flex items-center gap-2 text-[#879299]">
-          <span className="h-2 w-2 rounded-full bg-[#39bae6] shadow-[0_0_8px_#39bae6]" />
+          <span className="h-2 w-2 rounded-full bg-[#60a7bf]" />
           <span className="tracking-wider">
             // CREDENTIAL VAULT &amp; ACCREDITATIONS // VERIFIED CERTS
           </span>
@@ -339,9 +343,9 @@ export const CertificationsScreen: React.FC = () => {
             <span className="text-[#5a6673]">&gt; VAULT // DB.08</span>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] text-[#7edc73] font-semibold">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#7edc73] shadow-[0_0_6px_#7edc73]" />
-            <span className="text-[#7edc73]">•</span>
+          <div className="flex items-center gap-1.5 text-[11px] text-[#91c48b] font-semibold">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#91c48b]" />
+            <span className="text-[#91c48b]">•</span>
             <span>STATUS: VERIFIED / ACTIVE</span>
           </div>
         </div>
@@ -350,16 +354,16 @@ export const CertificationsScreen: React.FC = () => {
       {/* Title & Badges Row with blended gradient */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-          <h1 className="font-sans text-4xl sm:text-5xl font-bold tracking-tight bg-gradient-to-r from-white via-[#6ad5ff] to-[#7edc73] bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(106,213,255,0.35)]">
+          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-[#e1e1e1]">
             CERTIFICATIONS
           </h1>
 
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="rounded border border-[#1b1f29] bg-[#10141c] px-2.5 py-1 text-xs text-[#39bae6] font-medium">
+          <div className="flex items-center gap-2 flex-wrap font-mono">
+            <div className="rounded border border-[#1b1f29] bg-[#10141c] px-2.5 py-1 text-xs text-[#60a7bf] font-medium">
               [ LATEST ACCREDITATIONS ]
             </div>
 
-            <div className="rounded border border-[#1b1f29] bg-[#10141c] px-2.5 py-1 text-xs text-[#e6b450] font-medium">
+            <div className="rounded border border-[#1b1f29] bg-[#10141c] px-2.5 py-1 text-xs text-[#c4a972] font-medium">
               [ STATUS: ACTIVE_CREDENTIALS ]
             </div>
           </div>
@@ -369,27 +373,27 @@ export const CertificationsScreen: React.FC = () => {
 
       {/* Honest loading / error states (same pattern as Home / WriteupsScreen) */}
       {status === 'loading' && (
-        <div className="rounded-lg border border-[#1b1f29] bg-[#10141c] px-6 py-10 text-center">
-          <p className="font-mono text-xs text-[#879299]">
-            <span className="text-[#39bae6]">&gt;</span> CARGANDO CONTENIDO DESDE /index.json ...
+        <div className="rounded-lg border border-[#1b1f29] bg-[#10141c] shadow-card px-6 py-10 text-center">
+          <p className="text-xs text-[#879299]">
+            <span className="text-[#60a7bf]">&gt;</span> CARGANDO CONTENIDO DESDE /index.json ...
           </p>
         </div>
       )}
 
       {status === 'error' && (
-        <div className="rounded-lg border border-[#f07178]/30 bg-[#f07178]/5 px-6 py-10 text-center">
-          <p className="font-mono text-xs text-[#f07178]">
-            <span className="text-[#39bae6]">&gt;</span> ERROR: NO SE PUDO CARGAR EL ÍNDICE DE CONTENIDO
+        <div className="rounded-lg border border-[#d38e91]/30 bg-[#d38e91]/5 shadow-card px-6 py-10 text-center">
+          <p className="text-xs text-[#d38e91]">
+            <span className="text-[#60a7bf]">&gt;</span> ERROR: NO SE PUDO CARGAR EL ÍNDICE DE CONTENIDO
           </p>
-          <p className="mt-2 break-words text-[11px] font-mono text-[#879299]">{loadError}</p>
+          <p className="mt-2 break-words text-[11px] text-[#879299]">{loadError}</p>
         </div>
       )}
 
       {/* Honest empty state: the real index has no certificate entries yet. */}
       {status === 'ready' && model.totalCount === 0 && (
-        <div className="rounded-xl border border-dashed border-[#242936] bg-[#10141c]/50 p-12 text-center">
+        <div className="rounded-xl border border-dashed border-[#242936] bg-[#10141c]/50 shadow-card p-12 text-center">
           <Award className="mx-auto h-8 w-8 text-[#5a6673] mb-3" />
-          <h3 className="font-sans text-base font-bold text-white mb-1">
+          <h3 className="font-sans text-base font-semibold text-white mb-1">
             Aún no hay certificados publicados
           </h3>
           <p className="text-xs text-[#879299] max-w-md mx-auto">
@@ -401,7 +405,7 @@ export const CertificationsScreen: React.FC = () => {
       {/* Filter Row with clean LED indicator dots (p2 U6b: rendered from the
           model — one button per real category, no hand-cloned blocks). */}
       {status === 'ready' && model.totalCount > 0 && (
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-y border-[#1b1f29]/80 py-3 text-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-y border-[#1b1f29]/80 py-3 text-xs font-mono">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-[#5a6673] font-mono text-[11px] mr-1">• FILTRO:</span>
 
@@ -414,15 +418,15 @@ export const CertificationsScreen: React.FC = () => {
                 <button
                   key={category.id}
                   onClick={() => setActiveFilter(category.id)}
-                  className={`flex items-center gap-2 rounded px-3 py-1.5 text-xs font-semibold transition-all ${
+                  className={`flex items-center gap-2 rounded px-3 py-1.5 text-xs font-semibold transition-all duration-350 ease-elegant active:scale-[0.98] active:duration-200 focus-visible:ring-1 focus-visible:ring-[#8cc6dd] ${
                     isActive
-                      ? 'bg-[#39bae6] text-[#0b0e15] shadow-[0_0_12px_rgba(57,186,230,0.4)]'
+                      ? 'bg-[#60a7bf] text-[#0b0e15]'
                       : inactive
                   }`}
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      isActive ? 'bg-[#0b0e15]' : 'bg-[#39bae6] shadow-[0_0_6px_#39bae6]'
+                      isActive ? 'bg-[#0b0e15]' : 'bg-[#60a7bf]'
                     }`}
                   />
                   <span>{category.id}</span>
@@ -434,7 +438,7 @@ export const CertificationsScreen: React.FC = () => {
               <button
                 key={category.id}
                 onClick={() => setActiveFilter(category.id)}
-                className={`flex items-center gap-2 rounded px-3 py-1.5 text-xs transition-all ${
+                className={`flex items-center gap-2 rounded px-3 py-1.5 text-xs transition-all duration-350 ease-elegant active:scale-[0.98] active:duration-200 focus-visible:ring-1 focus-visible:ring-[#8cc6dd] ${
                   isActive ? accent.active : inactive
                 }`}
               >
@@ -462,7 +466,7 @@ export const CertificationsScreen: React.FC = () => {
             <div
               key={cert.id}
               data-reveal
-              className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-[#1b1f29] bg-[#10141c] p-2.5 sm:p-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#242936] hover:bg-[#141821] hover:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.85)]"
+              className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-[#1b1f29] bg-[#10141c] p-2.5 sm:p-3.5 shadow-card transition-all duration-450 ease-elegant hover:-translate-y-1 hover:border-[#242936] hover:bg-[#141821] hover:shadow-card-hover"
             >
               <div>
                 {/* Header inside card: Category pill (without versions) & Index number */}
@@ -476,8 +480,8 @@ export const CertificationsScreen: React.FC = () => {
                       </span>
                     )}
                     {cert.isPending && (
-                      <span className="flex items-center gap-1 rounded border border-[#f4c05b]/40 bg-[#f4c05b]/15 px-2 py-0.5 text-[10px] font-bold text-[#f4c05b]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#f4c05b] animate-pulse" />
+                      <span className="flex items-center gap-1 rounded border border-[#d2b57d]/40 bg-[#d2b57d]/15 px-2 py-0.5 text-[10px] font-bold text-[#d2b57d]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#d2b57d] animate-pulse" />
                         CURSANDO // PENDIENTE
                       </span>
                     )}
@@ -493,7 +497,7 @@ export const CertificationsScreen: React.FC = () => {
 
                 {/* Title */}
                 <div className="mb-1.5 px-1">
-                  <h3 className="font-sans text-xl sm:text-2xl font-bold tracking-tight text-white group-hover:text-[#6ad5ff] transition-colors leading-snug">
+                  <h3 className="font-sans text-xl sm:text-2xl font-semibold tracking-tight text-white group-hover:text-[#8cc6dd] transition-colors leading-snug">
                     {cert.title}
                   </h3>
                 </div>
@@ -502,21 +506,21 @@ export const CertificationsScreen: React.FC = () => {
                 {(dateText !== undefined || cert.statValue !== undefined) && (
                 <div className="mb-2.5 flex items-center gap-2 text-[11px] font-mono px-1 flex-wrap">
                   {dateText !== undefined && (
-                  <div className={`flex items-center gap-1.5 ${cert.isPending ? 'text-[#f4c05b]' : 'text-[#39bae6]'}`}>
+                  <div className={`flex items-center gap-1.5 ${cert.isPending ? 'text-[#d2b57d]' : 'text-[#60a7bf]'}`}>
                     {cert.isPending ? (
                       <Clock className="h-3.5 w-3.5 shrink-0 animate-pulse" />
                     ) : (
                       <Calendar className="h-3.5 w-3.5 shrink-0" />
                     )}
                     <span className="text-[#5a6673]">{cert.isPending ? 'ESTADO:' : 'EMISIÓN:'}</span>
-                    <span className={`font-medium ${cert.isPending ? 'text-[#f4c05b]' : 'text-[#e0e2ec]'}`}>
+                    <span className={`font-medium ${cert.isPending ? 'text-[#d2b57d]' : 'text-[#e1e1e1]'}`}>
                       {dateText}
                     </span>
                   </div>
                   )}
                   {dateText !== undefined && cert.statValue !== undefined && <span className="text-[#5a6673]">•</span>}
                   {cert.statValue !== undefined && (
-                  <div className="flex items-center gap-1 text-[#7edc73] font-medium">
+                  <div className="flex items-center gap-1 text-[#91c48b] font-medium">
                     <span className="text-[#5a6673]">DURACIÓN:</span>
                     <span>{cert.statValue}</span>
                   </div>
@@ -526,7 +530,7 @@ export const CertificationsScreen: React.FC = () => {
 
                 {/* Description */}
                 {cert.description && (
-                  <p className="mb-3 text-xs font-mono leading-relaxed text-[#879299] px-1">
+                  <p className="mb-3 text-xs leading-relaxed text-[#879299] px-1">
                     {cert.description}
                   </p>
                 )}
@@ -539,7 +543,7 @@ export const CertificationsScreen: React.FC = () => {
                       key={idx}
                       className="flex items-center gap-1.5 rounded border border-[#1b1f29] bg-[#0d1017] px-2 py-0.5 text-[11px] font-mono text-[#bdc8cf]"
                     >
-                      <span className="text-[#39bae6]">•</span>
+                      <span className="text-[#60a7bf]">•</span>
                       <span>{tag}</span>
                     </div>
                   ))}
@@ -553,14 +557,14 @@ export const CertificationsScreen: React.FC = () => {
                 href={cert.pdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`group/btn mt-auto flex w-full items-center justify-center gap-2 rounded-lg border py-2.5 text-xs font-mono font-semibold transition-all ${
+                className={`group/btn mt-auto flex w-full items-center justify-center gap-2 rounded-lg border py-2.5 text-xs font-mono font-semibold transition-all duration-350 ease-elegant active:scale-[0.98] active:duration-200 focus-visible:ring-1 focus-visible:ring-[#8cc6dd] ${
                   cert.isPending
-                    ? 'border-[#f4c05b]/40 bg-[#0d1017] text-[#f4c05b] hover:border-[#f4c05b] hover:bg-[#141821] hover:shadow-[0_0_16px_rgba(244,192,91,0.25)]'
-                    : 'border-[#242936] bg-[#0d1017] text-[#bdc8cf] hover:border-[#39bae6] hover:bg-[#10141c] hover:text-[#6ad5ff] hover:shadow-[0_0_16px_rgba(57,186,230,0.25)]'
+                    ? 'border-[#d2b57d]/40 bg-[#0d1017] text-[#d2b57d] hover:border-[#d2b57d] hover:bg-[#141821] hover:shadow-card-hover'
+                    : 'border-[#242936] bg-[#0d1017] text-[#bdc8cf] hover:border-[#60a7bf] hover:bg-[#10141c] hover:text-[#8cc6dd]'
                 }`}
               >
                 <span>{cert.isPending ? 'VER EXPEDIENTE ACADÉMICO (EN CURSO)' : 'VER CREDENCIAL'}</span>
-                <ExternalLink className={`h-3.5 w-3.5 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 ${cert.isPending ? 'text-[#f4c05b]' : 'text-[#39bae6]'}`} />
+                <ExternalLink className={`h-3.5 w-3.5 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 ${cert.isPending ? 'text-[#d2b57d]' : 'text-[#60a7bf]'}`} />
               </a>
               )}
             </div>
@@ -581,13 +585,13 @@ export const CertificationsScreen: React.FC = () => {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[90vh] max-w-5xl rounded-lg border border-[#39bae6]/40 bg-[#0d1017] p-4 shadow-2xl"
+              className="relative max-h-[90vh] max-w-5xl rounded-lg border border-[#60a7bf]/40 bg-[#0d1017] p-4 shadow-elevated"
             >
               <div className="flex justify-end border-b border-[#1b1f29] pb-3 mb-3">
                 <button
                   onClick={() => setZoomedImage(null)}
                   aria-label="Cerrar imagen ampliada"
-                  className="rounded border border-[#242936] bg-[#161a24] px-2 py-1 font-mono text-[11px] text-[#879299] hover:text-white"
+                  className="rounded border border-[#242936] bg-[#161a24] px-2 py-1 font-mono text-[11px] text-[#879299] hover:text-white transition-all duration-350 ease-elegant active:scale-[0.98] active:duration-200 focus-visible:ring-1 focus-visible:ring-[#8cc6dd]"
                 >
                   CERRAR [ESC]
                 </button>

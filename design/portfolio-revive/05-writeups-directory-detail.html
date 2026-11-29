@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>05 · Writeups (directorio + detalle) — Terminal Fósforo</title>
+<style>
+  :root {
+    color-scheme: dark;
+    /* tokens de design/system.md */
+    --bg: #0b0e15;
+    --surface: #10141c;
+    --elevated: #141821;
+    --deep-search: #0d0f14;
+    --border: #1b1f29;
+    --border-strong: #242936;
+    --text: #e0e2ec;
+    --text-2: #bdc8cf;
+    --muted: #879299;
+    --accent: #39bae6;
+    --accent-soft: #6ad5ff;
+    --success: #7edc73;
+    --warning: #e6b450;
+    --warning-soft: #f4c05b;
+    --danger: #f07178;
+    --danger-soft: #ffb4ab;
+    --nord1: #3b4252;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --nav-h: 57px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: var(--mono); font-size: 14px; line-height: 1.6;
+    overflow-x: hidden;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button { font: inherit; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── Navbar (idéntico a src/components/Navbar.tsx) ─────────────────── */
+  .statusbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(11,14,21,.94); border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(6px);
+  }
+  .statusbar .row {
+    min-height: 56px; display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 8px 24px; max-width: 1240px; margin: 0 auto; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mascot {
+    width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(57,186,230,.4); background: var(--surface); border-radius: 4px;
+    color: var(--accent); font-weight: 700; font-size: 14px; cursor: pointer;
+    box-shadow: 0 0 12px rgba(57,186,230,.25);
+  }
+  .mascot:hover { border-color: var(--accent); box-shadow: 0 0 16px rgba(57,186,230,.5); }
+  .wordmark {
+    background: none; border: 0; padding: 0; cursor: pointer;
+    font-family: var(--mono); font-size: 15px; font-weight: 700; letter-spacing: .12em;
+    color: var(--text);
+  }
+  .wordmark b { color: var(--accent); }
+  .navzone { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .navlinks { display: flex; gap: 22px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
+  .navlinks a {
+    position: relative; display: inline-block; padding: 4px 0;
+    font-size: 12px; letter-spacing: .08em; color: var(--muted);
+  }
+  .navlinks a:hover { color: var(--accent-soft); text-decoration: none; }
+  .navlinks a[aria-current="page"] { color: var(--accent); font-weight: 500; }
+  .navlinks a[aria-current="page"]::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px;
+    background: var(--accent); box-shadow: 0 0 8px rgba(57,186,230,.6);
+  }
+  .online {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border); background: var(--surface);
+    padding: 4px 12px; border-radius: 4px; font-size: 11px; letter-spacing: .1em;
+    color: var(--success);
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); flex: 0 0 auto; }
+  .dot.ok { background: var(--success); box-shadow: 0 0 6px var(--success); animation: pulse 2.4s ease-in-out infinite; }
+  .online .sep { color: var(--muted); }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+  /* ── Etiquetas de bloque ───────────────────────────────────────────── */
+  .route-cap {
+    display: block; margin: 48px 0 18px; font-size: 11px; letter-spacing: .14em;
+    color: var(--muted);
+  }
+  .route-cap .tick { color: var(--accent); letter-spacing: .04em; margin-right: 8px; }
+  .route-cap.first { margin-top: 18px; }
+  .block + .block { border-top: 1px solid var(--border); }
+  .ex-cap {
+    margin: 0 0 8px; font-size: 10.5px; letter-spacing: .12em;
+    color: var(--muted);
+  }
+  .ex-cap .tick { color: var(--accent); }
+
+  /* ── Fila de telemetría (directorio) ───────────────────────────────── */
+  .telemetry-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; font-size: 12px;
+  }
+  .telemetry-row .left { display: flex; align-items: center; gap: 10px; color: var(--muted); letter-spacing: .1em; }
+  .telemetry-row .right {
+    display: flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border); background: var(--surface);
+    border-radius: 4px; padding: 4px 12px; font-size: 11px;
+  }
+  .telemetry-row .right .secure { color: var(--accent); font-weight: 700; }
+  .telemetry-row .right .doc-id { color: var(--muted); }
+
+  /* ── Título + badges ───────────────────────────────────────────────── */
+  .title-row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 22px; }
+  h1.page-title, .hero-title {
+    margin: 0; font-weight: 700; letter-spacing: -1px; line-height: 1.1;
+    background: linear-gradient(90deg, #ffffff 0%, var(--accent-soft) 55%, var(--success) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 25px rgba(106,213,255,.3));
+  }
+  h1.page-title { font-size: clamp(34px, 5vw, 52px); }
+  /* Respaldo: sin soporte de background-clip:text, el título no puede quedar invisible */
+  @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+    h1.page-title, .hero-title { color: var(--accent-soft); -webkit-text-fill-color: currentColor; filter: none; }
+  }
+  .badges { display: flex; gap: 10px; flex-wrap: wrap; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 11px;
+    border: 1px solid var(--border); background: var(--surface);
+    border-radius: 4px; padding: 5px 10px; color: var(--text-2);
+  }
+  .badge.amber { border-color: rgba(230,180,80,.4); background: rgba(230,180,80,.1); color: var(--warning); font-weight: 700; }
+  .badge .dot.amber { background: var(--warning); box-shadow: 0 0 6px var(--warning); }
+
+  /* ── Buscador global + dropdown abierto ────────────────────────────── */
+  .search-wrap { position: relative; margin-top: 26px; }
+  .search-box {
+    display: flex; align-items: center; gap: 12px;
+    border: 1px solid var(--border); background: var(--surface);
+    border-radius: 8px; padding: 13px 14px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 16px rgba(57,186,230,.2); }
+  .search-ico { color: var(--muted); font-size: 13px; }
+  .search-box:focus-within .search-ico { color: var(--accent); }
+  .search-box input {
+    flex: 1 1 auto; min-width: 0; background: transparent; border: 0;
+    color: var(--text); font-family: var(--mono); font-size: 13px;
+  }
+  .search-box input::placeholder { color: var(--muted); }
+  .search-box kbd {
+    border: 1px solid var(--border-strong); background: var(--deep-search);
+    color: var(--muted); font-family: var(--mono); font-size: 10px;
+    padding: 3px 8px; border-radius: 3px; white-space: nowrap;
+  }
+  /* Sin superposición: el panel ocupa su propio sitio para no tapar el kicker */
+  .dropdown {
+    margin-top: 10px;
+    background: var(--deep-search); border: 1px solid var(--border-strong);
+    border-radius: 8px; padding: 8px; box-shadow: 0 20px 44px rgba(0,0,0,.65);
+  }
+  .dd-head {
+    font-size: 10px; letter-spacing: .12em; color: var(--muted);
+    border-bottom: 1px solid var(--border); padding: 4px 8px 8px; margin-bottom: 4px;
+  }
+  .dd-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 10px; border-radius: 4px; cursor: pointer;
+  }
+  .dd-item:hover, .dd-item:focus-visible { background: var(--elevated); text-decoration: none; }
+  .dd-title { font-size: 12px; font-weight: 700; color: var(--text); }
+  .dd-item:hover .dd-title { color: var(--accent-soft); }
+  .dd-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .dd-sub::before { content: "▸ "; color: var(--accent); }
+  .dd-plat { font-size: 10px; color: var(--muted); border: 1px solid var(--border); background: var(--surface); padding: 2px 8px; border-radius: 3px; white-space: nowrap; }
+
+  /* ── Kickers de sección ────────────────────────────────────────────── */
+  .kicker { display: flex; align-items: center; gap: 10px; margin: 34px 0 16px; }
+  .kicker h2 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--text); }
+
+  /* ── Grid de plataformas (Vista A) ─────────────────────────────────── */
+  .plat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 24px; }
+  .plat-card {
+    display: flex; flex-direction: column; justify-content: space-between;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 20px;
+    transition: border-color .2s, transform .2s, background .2s;
+  }
+  .plat-card:hover { border-color: var(--border-strong); transform: translateY(-4px); background: var(--elevated); }
+  .plat-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
+  .logo-ph {
+    position: relative; width: 80px; height: 80px; flex: 0 0 auto; overflow: hidden;
+    border: 1px solid var(--border); border-radius: 4px; background: var(--deep-search);
+  }
+  .logo-ph .grid-dots {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(57,186,230,.3) 1px, transparent 1px);
+    background-size: 8px 8px;
+  }
+  .logo-ph::before {
+    content: ""; position: absolute; inset: 16px;
+    border: 2px solid rgba(57,186,230,.55); transform: rotate(45deg);
+  }
+  .logo-ph::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px;
+    margin: -7px 0 0 -7px; background: var(--accent); box-shadow: 0 0 12px rgba(57,186,230,.85);
+  }
+  .nodes-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border); background: var(--deep-search);
+    border-radius: 4px; padding: 5px 10px; font-size: 11px; color: var(--text-2);
+    white-space: nowrap;
+  }
+  .plat-card h3 { margin: 0 0 8px; font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: -.4px; }
+  .plat-card:hover h3 { color: var(--accent-soft); }
+  .plat-levels { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.7; }
+  .plat-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border-top: 1px solid var(--border); margin-top: 22px; padding-top: 14px; flex-wrap: wrap;
+  }
+  .last-deploy { font-size: 11px; color: var(--muted); }
+  .btn-enter {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    border: 1px solid var(--border-strong); background: var(--deep-search);
+    color: var(--accent); font-size: 12px; font-weight: 700;
+    border-radius: 4px; padding: 7px 14px; transition: border-color .2s, background .2s, color .2s;
+  }
+  .btn-enter:hover { border-color: var(--accent); background: var(--surface); color: var(--accent-soft); }
+
+  /* ── Vista B (plataforma filtrada) ─────────────────────────────────── */
+  .vb-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 18px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 16px;
+  }
+  .vb-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .btn-back {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--muted); font-size: 12px; border-radius: 4px; padding: 7px 13px;
+    transition: border-color .2s, color .2s;
+  }
+  .btn-back:hover { border-color: var(--accent); color: var(--text); }
+  .crumbs { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .crumbs .plat-name { color: var(--accent); font-weight: 700; }
+  .crumbs .nodes-pill { font-size: 11px; }
+  .filters { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 11px; }
+  .filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .filter-label { color: var(--muted); letter-spacing: .1em; }
+  .lvl {
+    cursor: pointer; border: 1px solid var(--border); background: var(--surface);
+    color: var(--muted); font-size: 11px; border-radius: 3px; padding: 5px 11px;
+    transition: color .2s, border-color .2s, background .2s;
+  }
+  .lvl:hover { color: var(--text); border-color: var(--border-strong); }
+  .lvl[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
+  .filters select {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+    font-family: var(--mono); font-size: 11px; border-radius: 3px; padding: 5px 8px;
+  }
+  .node-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 22px; }
+  .node-card {
+    display: flex; flex-direction: column; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px; padding: 16px;
+    transition: border-color .2s, transform .2s, background .2s;
+  }
+  .node-card:hover { border-color: var(--accent); transform: translateY(-3px); background: var(--elevated); }
+  .cover {
+    position: relative; height: 112px; overflow: hidden; margin-bottom: 14px;
+    border: 1px solid var(--border); border-radius: 4px; background: var(--bg);
+  }
+  .cover::before {
+    content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(57,186,230,.06) 0 1px, transparent 1px 6px);
+  }
+  .win { position: absolute; left: 14px; right: 14px; top: 14px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--surface); padding: 9px 10px; }
+  .win .bar { display: flex; gap: 4px; margin-bottom: 9px; }
+  .win .bar i { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+  .win .ln { height: 5px; border-radius: 2px; background: var(--nord1); margin-bottom: 6px; }
+  .win .ln.c { background: rgba(57,186,230,.55); }
+  .win .ln.g { background: rgba(126,220,115,.5); }
+  .win .ln.w60 { width: 60%; }
+  .win .ln.w40 { width: 40%; }
+  .win .ln.w75 { width: 75%; }
+  .node-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .node-head h3 { margin: 0; font-size: 16px; font-weight: 700; color: var(--text); }
+  .node-card:hover .node-head h3 { color: var(--accent-soft); }
+  .badge-level {
+    font-size: 10px; font-weight: 700; border: 1px solid; border-radius: 3px;
+    padding: 2px 8px; white-space: nowrap;
+    color: var(--warning); border-color: rgba(230,180,80,.35); background: rgba(230,180,80,.1);
+  }
+  .node-summary { margin: 0 0 14px; font-size: 11.5px; line-height: 1.6; color: var(--accent); }
+  .node-tags { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .tag-chip {
+    font-size: 10px; color: var(--text-2); background: var(--deep-search);
+    border: 1px solid rgba(27,31,41,.6); border-radius: 3px; padding: 3px 8px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .node-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border-top: 1px solid var(--border); margin-top: auto; padding-top: 12px; flex-wrap: wrap;
+  }
+  .release { font-size: 10px; color: var(--muted); letter-spacing: .06em; }
+  .release b { color: var(--accent-soft); }
+  .btn-read {
+    cursor: pointer; border: 1px solid rgba(57,186,230,.3); background: rgba(57,186,230,.1);
+    color: var(--accent-soft); font-size: 10px; font-weight: 700; font-family: var(--mono);
+    border-radius: 3px; padding: 5px 9px; transition: background .2s, border-color .2s, color .2s;
+  }
+  .btn-read:hover { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .empty-state {
+    margin-top: 20px; border: 1px dashed var(--border-strong); background: var(--deep-search);
+    border-radius: 8px; padding: 26px 20px; text-align: center;
+  }
+  .empty-state p { margin: 0; font-size: 13px; color: var(--muted); }
+
+  /* ── Detalle del writeup ───────────────────────────────────────────── */
+  .progress {
+    position: sticky; top: var(--nav-h); z-index: 30;
+    height: 3px; background: #1d2027;
+  }
+  .progress i {
+    display: block; height: 100%; width: 42%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-soft), var(--success));
+  }
+  .d-header {
+    position: sticky; top: calc(var(--nav-h) + 3px); z-index: 29;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    flex-wrap: wrap; padding: 11px 16px;
+    background: rgba(11,14,21,.96); border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(6px);
+  }
+  .d-header .left, .d-header .right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    border: 1px solid var(--border-strong); background: var(--elevated);
+    color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .08em;
+    border-radius: 4px; padding: 7px 13px; transition: border-color .2s, color .2s;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent-soft); }
+  .d-crumbs { display: flex; align-items: center; gap: 8px; font-size: 11.5px; letter-spacing: .06em; }
+  .d-crumbs .c1 { color: var(--accent); font-weight: 700; }
+  .d-crumbs .sep { color: var(--muted); }
+  .d-crumbs .c2 { color: var(--text-2); font-weight: 700; }
+  .d-crumbs .c3 { color: var(--text); font-weight: 700; }
+  .only-mobile { color: var(--muted); font-weight: 400; font-size: 10px; }
+  .btn-share {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    border: 1px solid var(--border-strong); background: var(--elevated);
+    color: var(--muted); font-family: var(--mono); font-size: 11px; font-weight: 600;
+    border-radius: 4px; padding: 7px 13px; transition: border-color .2s, color .2s;
+  }
+  .btn-share:hover { border-color: var(--accent); color: var(--accent-soft); }
+  .btn-share.copied { color: var(--success); border-color: rgba(126,220,115,.45); }
+
+  .hero-card {
+    position: relative; overflow: hidden; margin-top: 28px; border-radius: 12px;
+    border: 1px solid var(--border-strong); padding: 28px 32px;
+    background: linear-gradient(180deg, var(--elevated) 0%, var(--surface) 55%, var(--bg) 100%);
+    box-shadow: 0 20px 44px -24px rgba(0,0,0,.9);
+  }
+  .hero-card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .05;
+    background-image:
+      linear-gradient(to right, var(--accent) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--accent) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 16px; }
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px; border: 1px solid;
+    border-radius: 4px; padding: 5px 13px; font-size: 11px; font-weight: 700; letter-spacing: .06em;
+  }
+  .chip.platform { border-color: rgba(57,186,230,.3); background: rgba(57,186,230,.1); color: var(--accent); }
+  .chip.medium { border-color: rgba(244,192,91,.3); background: rgba(244,192,91,.1); color: var(--warning-soft); }
+  .hero-title { font-size: clamp(30px, 4.5vw, 54px); }
+  .hero-summary { margin: 0; max-width: 74ch; font-size: 15px; line-height: 1.7; color: var(--text-2); }
+  .hero-tags { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .hero-tags .lbl {
+    display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+  }
+  .hero-tags .lbl .hash { color: var(--accent); }
+  .hero-tags .t {
+    font-size: 11px; color: var(--muted); background: var(--elevated);
+    border: 1px solid var(--border-strong); border-radius: 4px; padding: 4px 10px;
+    transition: color .2s, border-color .2s;
+  }
+  .hero-tags .t:hover { color: var(--text); border-color: rgba(57,186,230,.4); text-decoration: none; }
+
+  .share-example { margin-top: 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+  .dgrid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 32px; align-items: start; margin-top: 28px; }
+  .doc {
+    min-width: 0; border: 1px solid var(--border); background: var(--surface);
+    border-radius: 12px; padding: 28px 32px; box-shadow: 0 24px 50px -30px rgba(0,0,0,.9);
+  }
+  .doc h3 {
+    margin: 0 0 6px; font-size: 26px; font-weight: 800; letter-spacing: -.5px;
+    color: var(--accent-soft); border-bottom: 1px solid var(--border-strong);
+    padding-bottom: 10px;
+  }
+  .doc h3 + p { margin-top: 16px; }
+  .doc h3.second { margin-top: 34px; }
+  .doc p { margin: 14px 0; font-size: 14px; line-height: 1.8; color: var(--text-2); }
+  .doc code {
+    font-family: var(--mono); font-size: 12.5px; color: var(--accent-soft);
+    background: var(--deep-search); border: 1px solid var(--border);
+    border-radius: 3px; padding: 1px 6px; overflow-wrap: anywhere;
+  }
+  .codeblock { margin: 20px 0; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; background: var(--bg); }
+  .cb-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    background: #121620; border-bottom: 1px solid var(--border); padding: 9px 14px;
+  }
+  .cb-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex-wrap: wrap; }
+  .cb-dots { display: inline-flex; gap: 5px; }
+  .cb-dots i { width: 10px; height: 10px; border-radius: 50%; }
+  .cb-dots i:nth-child(1) { background: #ff5f56; }
+  .cb-dots i:nth-child(2) { background: #ffbd2e; }
+  .cb-dots i:nth-child(3) { background: #27c93f; }
+  .cb-lang {
+    font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--accent-soft);
+    background: #1a202c; border-radius: 3px; padding: 2px 7px;
+  }
+  .cb-file { font-size: 11px; color: var(--muted); }
+  .cb-copy {
+    cursor: pointer; border: 1px solid var(--border-strong); background: #191e2b;
+    color: var(--muted); font-family: var(--mono); font-size: 11px; border-radius: 4px;
+    padding: 5px 11px; display: inline-flex; align-items: center; gap: 7px;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .cb-copy:hover { border-color: var(--accent); color: var(--accent-soft); }
+  .cb-copy.copied { color: var(--success); border-color: rgba(126,220,115,.45); }
+  .codeblock pre {
+    margin: 0; padding: 16px; overflow-x: auto;
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.75; color: var(--text);
+  }
+  .codeblock .lnum { display: inline-block; width: 2ch; margin-right: 14px; color: var(--muted); text-align: right; user-select: none; }
+  .codeblock .cmd { color: var(--accent-soft); font-weight: 700; }
+  .codeblock .arg { color: var(--text-2); }
+
+  figure.shot { margin: 22px 0; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; background: var(--bg); }
+  .shot-art { position: relative; height: 190px; padding: 16px; background: linear-gradient(180deg, #0d1017, var(--bg)); }
+  .shot-art::before {
+    content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(57,186,230,.05) 0 1px, transparent 1px 5px);
+  }
+  .shot-lines { position: relative; display: flex; flex-direction: column; gap: 9px; }
+  .shot-lines .row { display: flex; gap: 8px; align-items: center; }
+  .shot-lines .row i { height: 7px; border-radius: 2px; background: var(--nord1); display: block; }
+  .shot-lines .row i.c { background: rgba(57,186,230,.6); }
+  .shot-lines .row i.g { background: rgba(126,220,115,.55); }
+  .shot-lines .row i.a { background: rgba(230,180,80,.5); }
+  .shot-lines .row i.p { width: 16px; background: transparent; border: 1px solid var(--border-strong); height: 10px; }
+  figure.shot figcaption {
+    border-top: 1px solid var(--border); background: var(--deep-search);
+    padding: 8px 14px; font-size: 11px; color: var(--muted); letter-spacing: .04em;
+  }
+  figure.shot figcaption::before { content: "▣ "; color: var(--accent); }
+  .excerpt-note {
+    margin: 26px 0 0; border-top: 1px dashed var(--border-strong); padding-top: 14px;
+    font-size: 12px; line-height: 1.7; color: var(--muted);
+  }
+  .excerpt-note strong { color: var(--text-2); font-weight: 700; }
+
+  /* ── Sidebar del detalle ───────────────────────────────────────────── */
+  .side-sticky { position: sticky; top: 132px; display: flex; flex-direction: column; gap: 20px; }
+  .panel { border: 1px solid var(--border-strong); background: var(--surface); border-radius: 12px; padding: 20px; }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px;
+  }
+  .panel-head h3 { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text); }
+  .panel-head .ico { color: var(--accent); margin-right: 7px; }
+  .panel-head .ico.green { color: var(--success); }
+  .panel-head .ico.amber { color: var(--warning-soft); }
+  .panel-head .count { font-size: 10px; background: var(--border); color: var(--muted); border-radius: 3px; padding: 2px 8px; white-space: nowrap; }
+  .toc { display: flex; flex-direction: column; gap: 4px; }
+  .toc a {
+    display: block; padding: 7px 11px; border-radius: 4px; font-size: 12px;
+    color: var(--accent-soft); transition: background .2s, color .2s;
+  }
+  .toc a:hover { background: var(--elevated); text-decoration: none; }
+  .toc a.active { background: rgba(57,186,230,.15); box-shadow: inset 3px 0 0 var(--accent); color: var(--accent-soft); font-weight: 700; }
+  .toc-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border-top: 1px solid var(--border); margin-top: 14px; padding-top: 10px;
+    font-size: 10px; letter-spacing: .1em; color: var(--muted);
+  }
+  .toc-foot b { color: var(--accent); font-size: 12px; }
+  .link-list { display: flex; flex-direction: column; gap: 10px; }
+  .m-link {
+    display: block; border: 1px solid var(--border); background: var(--deep-search);
+    border-radius: 8px; padding: 12px; transition: border-color .2s, background .2s;
+  }
+  .m-link:hover { border-color: rgba(126,220,115,.4); background: var(--elevated); text-decoration: none; }
+  .m-link .t {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 12px; font-weight: 700; color: var(--text);
+  }
+  .m-link:hover .t { color: var(--success); }
+  .m-link .t .arr { color: var(--muted); font-size: 11px; }
+  .m-link .b { display: flex; align-items: center; gap: 7px; margin-top: 6px; font-size: 10px; color: var(--success); }
+  .m-link .b i { width: 5px; height: 5px; border-radius: 50%; background: var(--success); display: block; }
+  .t-link {
+    display: block; border: 1px solid var(--border); background: var(--deep-search);
+    border-radius: 8px; padding: 12px; transition: border-color .2s, background .2s;
+  }
+  .t-link:hover { border-color: rgba(244,192,91,.4); background: var(--elevated); text-decoration: none; }
+  .t-link .t {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 5px;
+  }
+  .t-link:hover .t { color: var(--warning-soft); }
+  .t-link .stars { font-size: 9px; background: var(--elevated); color: var(--warning-soft); border-radius: 3px; padding: 1px 6px; }
+  .t-link p { margin: 0 0 10px; font-size: 11px; line-height: 1.6; color: var(--muted); }
+  .t-flag {
+    display: inline-block; font-size: 9px; font-weight: 700; letter-spacing: .06em;
+    border-radius: 3px; padding: 3px 8px;
+  }
+  .t-flag.mine { border: 1px solid rgba(57,186,230,.3); background: rgba(57,186,230,.1); color: var(--accent-soft); }
+  .t-flag.ref { border: 1px solid var(--border); background: var(--elevated); color: var(--muted); }
+
+  /* ── Estados del detalle ───────────────────────────────────────────── */
+  .states { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+  .state-panel { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 22px; text-align: center; }
+  .state-panel .st-load { margin: 0; font-size: 12px; color: var(--muted); }
+  .state-panel .st-load .cy { color: var(--accent); font-weight: 700; }
+  .state-panel .st-path { margin: 8px 0 0; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+  .state-panel.missing { border-color: rgba(240,113,120,.55); background: rgba(240,113,120,.05); }
+  .state-panel .st-title { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .1em; color: var(--text); }
+  .state-panel .st-sub { margin: 8px 0 0; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+  .state-panel .st-sub .rd { color: var(--danger); font-weight: 700; }
+  .mini-btn {
+    display: inline-block; margin-top: 16px; border: 1px solid var(--border-strong);
+    background: var(--elevated); color: var(--text-2); font-size: 11px; font-weight: 600;
+    letter-spacing: .08em; border-radius: 4px; padding: 7px 14px;
+  }
+  .state-panel.error { border-color: rgba(240,113,120,.3); background: rgba(240,113,120,.05); }
+  .state-panel .st-err { margin: 0; font-size: 12px; color: var(--danger); }
+  .state-panel .st-err .cy { color: var(--accent); font-weight: 700; }
+
+  /* ── Footer ────────────────────────────────────────────────────────── */
+  footer {
+    margin-top: 56px; border-top: 1px solid var(--border); padding: 24px 0 48px;
+    font-size: 12px; color: var(--muted);
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+
+  /* ── Responsive ────────────────────────────────────────────────────── */
+  @media (max-width: 1000px) {
+    .dgrid { grid-template-columns: minmax(0, 1fr); }
+    .side-sticky { position: static; }
+    .doc { padding: 22px 20px; }
+    .hero-card { padding: 24px 20px; }
+  }
+  @media (max-width: 700px) {
+    .wrap { padding: 0 16px; }
+    .statusbar .row { padding: 10px 16px; }
+    .navzone { gap: 12px; width: 100%; justify-content: space-between; }
+    .navlinks { gap: 14px; }
+    .telemetry-row .right { width: 100%; justify-content: flex-start; }
+    .d-header { padding: 10px 14px; }
+    .d-crumbs { font-size: 10.5px; }
+    .plat-top { flex-direction: column; }
+    .cb-bar { flex-wrap: wrap; }
+    .search-box { flex-wrap: wrap; }
+    .search-box kbd { order: 3; }
+    .states { grid-template-columns: 1fr; }
+    .route-cap { margin-top: 36px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ 1 · NAVBAR ═══════════════════════════════════════════════════ -->
+<div class="wrap">
+  <p class="route-cap first"><span class="tick" aria-hidden="true">//</span> NAVBAR — barra de estado sticky · ruta activa: /writeups (Writeups subrayado en cian)</p>
+</div>
+<header class="statusbar">
+  <div class="row">
+    <div class="brand">
+      <button type="button" class="mascot" title="Abrir Shell Interactivo" aria-label="Abrir Shell Interactivo">×͜×</button>
+      <button type="button" class="wordmark" title="Ir al inicio">STARK<b>HACK</b></button>
+    </div>
+    <div class="navzone">
+      <nav aria-label="Principal">
+        <ul class="navlinks">
+          <li><a href="#">Home</a></li>
+          <li><a href="#bloque-vista-a" aria-current="page">Writeups</a></li>
+          <li><a href="#">Projects</a></li>
+          <li><a href="#">Certifications</a></li>
+          <li><a href="#">About</a></li>
+        </ul>
+      </nav>
+      <span class="online"><span class="dot ok" aria-hidden="true"></span>STARK<span class="sep">•</span>ONLINE</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<main>
+
+  <!-- ══ 2 · VISTA A — /writeups sin filtro ════════════════════════ -->
+  <section id="bloque-vista-a" aria-label="Ruta /writeups, vista A sin filtro de plataforma">
+    <p class="route-cap"><span class="tick" aria-hidden="true">//</span> RUTA: /writeups — vista A (sin filtro de plataforma)</p>
+
+    <!-- Fila de telemetría -->
+    <div class="telemetry-row">
+      <span class="left">
+        <span class="dot" aria-hidden="true"></span>
+        <span>// REPOSITORY &amp; KNOWLEDGE BASE // CVE &amp; CTF AUDITS</span>
+      </span>
+      <span class="right">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="secure">[SYSTEM: SECURE]</span>
+        <span class="doc-id">&gt; SEC_DOC // DB.04</span>
+      </span>
+    </div>
+
+    <!-- Título + badges -->
+    <div class="title-row">
+      <h1 class="page-title">Writeups</h1>
+      <div class="badges">
+        <span class="badge"><span class="dot" aria-hidden="true"></span>ARCHIVES // v1.0</span>
+        <span class="badge amber"><span class="dot amber" aria-hidden="true"></span>LATEST AUDITS</span>
+      </div>
+    </div>
+
+    <!-- Buscador global con dropdown abierto (2 resultados de ejemplo) -->
+    <div class="search-wrap">
+      <div class="search-box">
+        <span class="search-ico" aria-hidden="true">⌕</span>
+        <label class="sr-only" for="dir-search">Buscar en los archivos de writeups</label>
+        <input id="dir-search" type="text" value="tr" placeholder="Search archives (name, tag, level, platform)...">
+        <kbd>CTRL+K</kbd>
+      </div>
+
+      <div class="dropdown" role="region" aria-label="Resultados de búsqueda en vivo">
+        <p class="dd-head">2 RESULTADOS COINCIDENTES:</p>
+        <a class="dd-item" href="#bloque-detalle">
+          <span>
+            <span class="dd-title">Jackpot</span>
+            <span class="dd-sub">TryHackMe — Cajero CEN/XFS expuesto</span>
+          </span>
+          <span class="dd-plat">TryHackMe</span>
+        </a>
+        <a class="dd-item" href="#bloque-vista-b">
+          <span>
+            <span class="dd-title">Mr Robot</span>
+            <span class="dd-sub">TryHackMe — WordPress + intruder</span>
+          </span>
+          <span class="dd-plat">TryHackMe</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Grid de plataformas -->
+    <div class="kicker">
+      <span class="dot" aria-hidden="true"></span>
+      <h2>// PLATFORMS</h2>
+    </div>
+
+    <div class="plat-grid">
+      <article class="plat-card">
+        <div class="plat-top">
+          <div class="logo-ph" role="img" aria-label="Logo genérico de plataforma CTF (placeholder compartido)">
+            <span class="grid-dots" aria-hidden="true"></span>
+          </div>
+          <span class="nodes-pill"><span class="dot" aria-hidden="true"></span>2 NODES</span>
+        </div>
+        <div>
+          <h3>TryHackMe</h3>
+          <p class="plat-levels">LEVELS: Easy 0 · Medium 2 · Hard 0</p>
+        </div>
+        <div class="plat-foot">
+          <span class="last-deploy">LAST DEPLOY: 2026-11-08</span>
+          <button type="button" class="btn-enter">ENTRAR <span aria-hidden="true">→</span></button>
+        </div>
+      </article>
+
+      <article class="plat-card">
+        <div class="plat-top">
+          <div class="logo-ph" role="img" aria-label="Logo genérico de plataforma CTF (placeholder compartido)">
+            <span class="grid-dots" aria-hidden="true"></span>
+          </div>
+          <span class="nodes-pill"><span class="dot" aria-hidden="true"></span>17 NODES</span>
+        </div>
+        <div>
+          <h3>HackMyVM</h3>
+          <p class="plat-levels">LEVELS: Easy 0 · Medium 17 · Hard 0</p>
+        </div>
+        <div class="plat-foot">
+          <span class="last-deploy">LAST DEPLOY: 2026-10-19</span>
+          <button type="button" class="btn-enter">ENTRAR <span aria-hidden="true">→</span></button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ══ 3 · VISTA B — /writeups?plataforma=tryhackme ═════════════ -->
+  <section id="bloque-vista-b" class="block" aria-label="Ruta /writeups con filtro de plataforma tryhackme">
+    <p class="route-cap"><span class="tick" aria-hidden="true">//</span> RUTA: /writeups?plataforma=tryhackme — vista B (filtrada)</p>
+
+    <!-- Breadcrumb + filtros reales -->
+    <div class="vb-top">
+      <div class="vb-left">
+        <button type="button" class="btn-back"><span aria-hidden="true">←</span> VOLVER A PLATAFORMAS</button>
+        <span class="crumbs">
+          <span aria-hidden="true">/</span>
+          <span class="plat-name">TryHackMe</span>
+          <span aria-hidden="true">//</span>
+          <span class="nodes-pill"><span class="dot" aria-hidden="true"></span>2 NODES</span>
+        </span>
+      </div>
+
+      <div class="filters">
+        <div class="filter-group" role="group" aria-label="Filtrar por nivel">
+          <span class="filter-label">LEVEL:</span>
+          <button type="button" class="lvl" aria-pressed="true">ALL</button>
+          <button type="button" class="lvl" aria-pressed="false">Easy</button>
+          <button type="button" class="lvl" aria-pressed="false">Medium</button>
+          <button type="button" class="lvl" aria-pressed="false">Hard</button>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label" for="tag-filter">TAG:</label>
+          <select id="tag-filter">
+            <option>TODOS LOS TAGS</option>
+            <option>Access Control Bypass</option>
+            <option>Business Logic</option>
+            <option>Exposed Service</option>
+            <option>Information Disclosure</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Node cards reales -->
+    <div class="node-grid">
+      <article class="node-card">
+        <div class="cover" role="img" aria-label="Portada placeholder de la máquina Jackpot (captura de terminal)">
+          <div class="win" aria-hidden="true">
+            <span class="bar"><i></i><i></i><i></i></span>
+            <span class="ln c w60"></span>
+            <span class="ln w75"></span>
+            <span class="ln g w40"></span>
+            <span class="ln w60"></span>
+          </div>
+        </div>
+        <div class="node-head">
+          <h3>Jackpot</h3>
+          <span class="badge-level">• Medium</span>
+        </div>
+        <p class="node-summary">Cajero CEN/XFS expuesto: del session code al flag evadiendo el monitor de anomalías.</p>
+        <div class="node-tags">
+          <span class="tag-chip">Access Control Bypass</span>
+          <span class="tag-chip">Business Logic</span>
+          <span class="tag-chip">Exposed Service</span>
+          <span class="tag-chip">Information Disclosure</span>
+        </div>
+        <div class="node-foot">
+          <span class="release">RELEASE: <b>2026-11-08</b></span>
+          <button type="button" class="btn-read">[&gt;] LEER WRITEUP</button>
+        </div>
+      </article>
+
+      <article class="node-card">
+        <div class="cover" role="img" aria-label="Portada placeholder de la máquina Mr Robot (captura de terminal)">
+          <div class="win" aria-hidden="true">
+            <span class="bar"><i></i><i></i><i></i></span>
+            <span class="ln g w40"></span>
+            <span class="ln w75"></span>
+            <span class="ln c w60"></span>
+            <span class="ln w40"></span>
+          </div>
+        </div>
+        <div class="node-head">
+          <h3>Mr Robot</h3>
+          <span class="badge-level">• Medium</span>
+        </div>
+        <p class="node-summary">WordPress + intruder: enumeración de usuario, brute force y reverse shell vía editor de temas.</p>
+        <div class="node-tags">
+          <span class="tag-chip">Brute Force</span>
+          <span class="tag-chip">CMS Exploitation</span>
+          <span class="tag-chip">Credential Exposure</span>
+          <span class="tag-chip">Information Disclosure</span>
+          <span class="tag-chip">Privilege Escalation</span>
+          <span class="tag-chip">Remote Code Execution</span>
+        </div>
+        <div class="node-foot">
+          <span class="release">RELEASE: <b>2026-11-02</b></span>
+          <button type="button" class="btn-read">[&gt;] LEER WRITEUP</button>
+        </div>
+      </article>
+    </div>
+
+    <!-- Estado vacío (ejemplo etiquetado) -->
+    <div class="empty-example">
+      <p class="ex-cap" id="cap-empty"><span class="tick" aria-hidden="true">//</span> EJEMPLO: estado vacío — 0 nodos con los filtros aplicados</p>
+      <div class="empty-state" role="status" aria-labelledby="cap-empty">
+        <p>No se encontraron nodos con los filtros especificados.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 4 · DETALLE — /writeups/tryhackme/jackpot ═════════════════ -->
+  <section id="bloque-detalle" class="block" aria-label="Detalle del writeup /writeups/tryhackme/jackpot">
+    <p class="route-cap"><span class="tick" aria-hidden="true">//</span> RUTA: /writeups/tryhackme/jackpot — detalle (excerpt del markdown real)</p>
+
+    <!-- Barra de progreso de lectura (3px, 42% relleno) -->
+    <div class="progress" role="progressbar" aria-label="Progreso de lectura del writeup" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100">
+      <i></i>
+    </div>
+
+    <!-- Header sticky del detalle -->
+    <div class="d-header">
+      <div class="left">
+        <button type="button" class="btn-ghost"><span aria-hidden="true">←</span> VOLVER</button>
+        <span class="d-crumbs">
+          <span class="c1">// WRITEUPS</span>
+          <span class="sep">/</span>
+          <span class="c2">TRYHACKME</span>
+          <span class="sep">/</span>
+          <span class="c3">JACKPOT</span>
+        </span>
+      </div>
+      <div class="right">
+        <button type="button" class="btn-ghost">VER ÍNDICE <span class="only-mobile">(móvil)</span></button>
+        <button type="button" class="btn-share" data-share>COMPARTIR</button>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero-card">
+      <div class="hero-inner">
+        <div class="chips">
+          <span class="chip platform"><span class="dot" aria-hidden="true"></span>TRYHACKME</span>
+          <span class="chip medium">MEDIUM</span>
+        </div>
+        <h2 class="hero-title">Jackpot</h2>
+        <p class="hero-summary">Cajero CEN/XFS expuesto: del session code al flag evadiendo el monitor de anomalías.</p>
+        <div class="hero-tags">
+          <span class="lbl"><span class="hash" aria-hidden="true">#</span>TAGS:</span>
+          <a class="t" href="#">Access Control Bypass</a>
+          <a class="t" href="#">Business Logic</a>
+          <a class="t" href="#">Exposed Service</a>
+          <a class="t" href="#">Information Disclosure</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instancia en estado copiado del botón COMPARTIR -->
+    <div class="share-example">
+      <p class="ex-cap" style="margin:0"><span class="tick" aria-hidden="true">//</span> EJEMPLO: COMPARTIR tras copiar el enlace</p>
+      <button type="button" class="btn-share copied" data-share-copied><span aria-hidden="true">✓</span> COPIADO</button>
+    </div>
+
+    <!-- Cuerpo + sidebar -->
+    <div class="dgrid">
+      <article class="doc">
+        <h3 id="sec-enumeracion">Enumeración</h3>
+        <p>Comenzamos con la enumeración general, sobre todos los puertos primero detectando los que se encuentran abiertos con ayuda de <code>nmap</code>:</p>
+
+        <figure class="codeblock">
+          <div class="cb-bar">
+            <span class="cb-left">
+              <span class="cb-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="cb-lang">BASH</span>
+              <span class="cb-file">stark@defensive-station:~$</span>
+            </span>
+            <button type="button" class="cb-copy" data-copy title="Copiar contenido al portapapeles"><span aria-hidden="true">⧉</span> COPIAR</button>
+          </div>
+          <pre><code><span class="lnum">1</span><span class="cmd">nmap</span> <span class="arg">-p- --open -sS --min-rate 5000 -v -n -Pn 10.67.159.182 -oG allPorts</span></code></pre>
+        </figure>
+
+        <p>El resultado nos muestra que tenemos los puertos <code>22, 8080, 9100</code> abiertos, así que lanzamos el escaneo de servicios y versiones sobre esos tres con <code>nmap -p22,8080,9100 -sVC 10.67.159.182 -oN target</code>. El puerto <code>9100</code> se reporta como <code>jetdirect</code> sin versión: al conectarnos con <code>nc 10.67.159.182 9100</code> el servicio responde hablando de <code>XFS</code>, el stack <strong>CEN/XFS</strong>, un estándar internacional que traduce instrucciones de software a hardware en los cajeros. La web del <code>8080</code> (Python) confirma el escenario y expone el <code>session code</code> que usaremos después.</p>
+
+        <figure class="shot">
+          <div class="shot-art" role="img" aria-label="Captura del escaneo nmap mostrando los puertos 22, 8080 y 9100 abiertos con sus servicios">
+            <div class="shot-lines" aria-hidden="true">
+              <span class="row"><i class="p"></i><i class="c" style="width:34%"></i><i style="width:18%"></i></span>
+              <span class="row"><i class="p"></i><i class="g" style="width:52%"></i></span>
+              <span class="row"><i class="p"></i><i style="width:44%"></i><i class="a" style="width:14%"></i></span>
+              <span class="row"><i class="p"></i><i class="c" style="width:62%"></i></span>
+              <span class="row"><i class="p"></i><i style="width:30%"></i><i class="g" style="width:26%"></i></span>
+              <span class="row"><i class="p"></i><i class="a" style="width:48%"></i></span>
+              <span class="row"><i class="p"></i><i class="c" style="width:40%"></i><i style="width:22%"></i></span>
+            </div>
+          </div>
+          <figcaption>img2745 · captura: puertos 22, 8080 y 9100 abiertos tras el escaneo completo</figcaption>
+        </figure>
+
+        <h3 id="sec-explotacion" class="second">Explotación</h3>
+        <p>Leído el formato que devuelve el banner, armamos la petición en hexadecimal con <code>GETINFO</code> (<code>0x01</code>) y el command id que nos sugirió, <code>0x0304</code> de <code>WFS_INF_CDM_CAPABILITIES</code>, y la enviamos por el 9100 con <code>printf '\x01\x00\x00\x03\x04\x00\x00' | nc -q 1 10.67.159.182 9100 ; echo</code>. La respuesta entrega el <code>session code</code> y el código de activación del cajero: con ellos evitamos el monitor de anomalías y seguimos la lógica del cajero hasta el flag.</p>
+        <p class="excerpt-note" id="sec-mitigaciones">// excerpt — la tercera sección (<strong>Mitigaciones</strong>, con sus tres hallazgos: exposición de códigos de sesión, servicio CEN/XFS sin autenticación y lógica de negocio) continúa en la ruta real.</p>
+      </article>
+
+      <aside class="side" aria-label="Índice y enlaces del writeup">
+        <div class="side-sticky">
+          <!-- Índice -->
+          <section class="panel" aria-labelledby="h-toc">
+            <div class="panel-head">
+              <h3 id="h-toc"><span class="ico" aria-hidden="true">#</span>ÍNDICE DEL WRITEUP</h3>
+              <span class="count">3 SECCIONES</span>
+            </div>
+            <nav class="toc" aria-label="Secciones del writeup">
+              <a class="active" href="#sec-enumeracion" aria-current="true">Enumeración</a>
+              <a href="#sec-explotacion">Explotación</a>
+              <a href="#sec-mitigaciones">Mitigaciones</a>
+            </nav>
+            <div class="toc-foot">
+              <span>PROGRESO DE LECTURA</span>
+              <b>42%</b>
+            </div>
+          </section>
+
+          <!-- Enlaces de la máquina -->
+          <section class="panel" aria-labelledby="h-links">
+            <div class="panel-head">
+              <h3 id="h-links"><span class="ico green" aria-hidden="true">▣</span>ENLACES DE LA MÁQUINA</h3>
+            </div>
+            <div class="link-list">
+              <a class="m-link" href="#">
+                <span class="t">Jackpot · sala en TryHackMe <span class="arr" aria-hidden="true">↗</span></span>
+                <span class="b"><i aria-hidden="true"></i>PLATAFORMA</span>
+              </a>
+              <a class="m-link" href="#">
+                <span class="t">IP de la máquina: 10.67.159.182 <span class="arr" aria-hidden="true">↗</span></span>
+                <span class="b"><i aria-hidden="true"></i>TARGET / VPN</span>
+              </a>
+            </div>
+          </section>
+
+          <!-- Herramientas & otros links -->
+          <section class="panel" aria-labelledby="h-tools">
+            <div class="panel-head">
+              <h3 id="h-tools"><span class="ico amber" aria-hidden="true">⚒</span>HERRAMIENTAS &amp; OTROS LINKS</h3>
+            </div>
+            <div class="link-list">
+              <a class="t-link" href="#">
+                <span class="t">stark-xfs-parse <span class="stars">★ 12</span></span>
+                <p>Parser en Python de tramas CEN/XFS (GETINFO / 0x0304) para el servicio del puerto 9100.</p>
+                <span class="t-flag mine">[DESARROLLADA POR MÍ]</span>
+              </a>
+              <a class="t-link" href="#">
+                <span class="t">nmap — Network Mapper <span class="arr" aria-hidden="true" style="color:var(--muted)">↗</span></span>
+                <p>Escaneo de puertos y detección de servicios: <code style="font-size:10.5px">-p- --open</code>, <code style="font-size:10.5px">-sVC</code>, salida grepable.</p>
+                <span class="t-flag ref">[RECURSO / REF]</span>
+              </a>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ══ 5 · ESTADOS DEL DETALLE ═══════════════════════════════════ -->
+  <section id="bloque-estados" class="block" aria-label="Estados del detalle del writeup">
+    <p class="route-cap"><span class="tick" aria-hidden="true">//</span> ESTADOS DEL DETALLE — ejemplos etiquetados</p>
+
+    <div class="states">
+      <div class="state">
+        <p class="ex-cap" id="cap-loading"><span class="tick" aria-hidden="true">//</span> DetailLoading</p>
+        <div class="state-panel" role="status" aria-labelledby="cap-loading">
+          <p class="st-load"><span class="cy">&gt;</span> CARGANDO WRITEUP ...</p>
+          <p class="st-path">/writeups/tryhackme/jackpot</p>
+        </div>
+      </div>
+
+      <div class="state">
+        <p class="ex-cap" id="cap-missing"><span class="tick" aria-hidden="true">//</span> DetailMissing</p>
+        <div class="state-panel missing" role="status" aria-labelledby="cap-missing">
+          <p class="st-title">WRITEUP NO ENCONTRADO</p>
+          <p class="st-sub"><span class="rd">&gt;</span> /writeups/tryhackme/noexiste NO EXISTE EN EL PIPELINE DE CONTENIDO (/index.json)</p>
+          <span class="mini-btn">&lt; VOLVER A PLATAFORMAS</span>
+        </div>
+      </div>
+
+      <div class="state">
+        <p class="ex-cap" id="cap-error"><span class="tick" aria-hidden="true">//</span> Error panel — índice de contenido</p>
+        <div class="state-panel error" role="status" aria-labelledby="cap-error">
+          <p class="st-err"><span class="cy">&gt;</span> ERROR: NO SE PUDO CARGAR EL ÍNDICE DE CONTENIDO</p>
+          <p class="st-path">fetch failed: /index.json</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>© 2026 STARKHACK · lienzo de rediseño — Terminal Fósforo</span>
+  <span>// rutas cubiertas: /writeups · /writeups?plataforma=tryhackme · /writeups/tryhackme/jackpot</span>
+</footer>
+</div>
+
+<script>
+  // Atajo CTRL+K → foco en el buscador (mismo comportamiento que WriteupsScreen)
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      var input = document.getElementById('dir-search');
+      if (input) { input.focus(); input.select(); }
+    }
+  });
+
+  // Feedback de copia en los botones COPIAR / COMPARTIR (autocontenido, sin red)
+  function toggleCopied(btn, idle, done) {
+    btn.addEventListener('click', function () {
+      var isCopied = btn.classList.toggle('copied');
+      btn.innerHTML = isCopied ? done : idle;
+    });
+  }
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    toggleCopied(btn, '<span aria-hidden="true">⧉</span> COPIAR', '<span aria-hidden="true">✓</span> COPIADO');
+  });
+  document.querySelectorAll('[data-share]').forEach(function (btn) {
+    toggleCopied(btn, 'COMPARTIR', '<span aria-hidden="true">✓</span> COPIADO');
+  });
+</script>
+
+</body>
+</html>

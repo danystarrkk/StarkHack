@@ -1,0 +1,34 @@
+{
+  "title": "STARKHACK — Fondos para el frontend (4 direcciones)",
+  "brief": "Cuatro direcciones de FONDO a pantalla completa para el frontend actual del portfolio STARKHACK, presentadas con una muestra de contenido real encima (navbar, hero, card) para juzgar legibilidad, más su ficha técnica. Solo fondos por ahora: ninguna implementación en src/. Tokens exclusivamente de design/system.md.",
+  "artboards": [
+    {
+      "file": "01-deep-aurora.html",
+      "title": "Aurora Abisal",
+      "tradeoff": "Elegancia volumétrica y profunda con blooms de luz bioluminiscente; el riesgo es el brillo de los blooms recortando el contraste del texto directo sobre el fondo.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-blueprint-topography.html",
+      "title": "Topografía Blueprint",
+      "tradeoff": "Evolución técnica del grid actual con contornos topográficos y barrido de escaneo; exacto en la identidad del sitio pero más apagado en impacto cromático.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-phosphor-rain.html",
+      "title": "Lluvia Fósforo",
+      "tradeoff": "Llamativa por profundidad de movimiento y coherente con la marca terminal; el riesgo es la distracción si la densidad de glifos no se mantiene baja en el centro.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "04-constellation-net.html",
+      "title": "Red de Constelación",
+      "tradeoff": "Grafo de subnet con paquetes en tránsito: técnica y viva sin ruido; la sutileza de las líneas puede leerse como estática en pantallas pequeñas.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

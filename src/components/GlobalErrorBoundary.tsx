@@ -13,17 +13,17 @@ import React from 'react';
 
 export const GlobalErrorFallback: React.FC = () => (
   <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-12 flex-1">
-    <div className="rounded-lg border border-[#f07178]/30 bg-[#f07178]/5 px-6 py-10 text-center">
-      <p className="font-mono text-sm font-bold tracking-wider text-[#e0e2ec]">
+    <div className="rounded-lg border border-[#d38e91]/30 bg-[#d38e91]/5 px-6 py-10 text-center">
+      <p className="font-mono text-sm font-bold tracking-wider text-[#e1e1e1]">
         ERROR INESPERADO
       </p>
       <p className="mx-auto mt-3 max-w-2xl font-mono text-[11px] leading-relaxed text-[#879299]">
-        <span className="text-[#f07178]">&gt;</span> LA APLICACIÓN ENCONTRÓ UN PROBLEMA AL
+        <span className="text-[#d38e91]">&gt;</span> LA APLICACIÓN ENCONTRÓ UN PROBLEMA AL
         RENDERIZAR ESTA PÁGINA. RECARGA PARA REINTENTAR O VUELVE AL INICIO.
       </p>
       <a
         href="/"
-        className="mt-6 inline-flex items-center gap-2 rounded border border-[#242936] bg-[#141821] px-4 py-2 font-mono text-xs font-semibold tracking-wider text-[#bdc8cf] transition-all hover:border-[#39bae6] hover:text-[#6ad5ff]"
+        className="mt-6 inline-flex items-center gap-2 rounded border border-[#242936] bg-[#141821] px-4 py-2 font-mono text-xs font-semibold tracking-wider text-[#bdc8cf] transition-all hover:border-[#60a7bf] hover:text-[#8cc6dd]"
       >
         <span>&lt;</span> VOLVER AL INICIO
       </a>

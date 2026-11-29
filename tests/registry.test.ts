@@ -345,12 +345,13 @@ describe('planTagAddition — insertion position (rule 2)', () => {
     const pinEntries = listEntries(plan.files[1].source, declPin('APPROVED_TAGS'));
 
     // Alphabetical position in the canonical (sorted) list …
-    expect(libEntries[6]).toBe('Exposed Service');
-    expect(libEntries[7]).toBe('Exposure');
-    expect(libEntries[8]).toBe('File Inclusion');
+    const exposureIndex = libEntries.indexOf('Exposure');
+    expect(exposureIndex).toBeGreaterThan(-1);
+    expect(libEntries[exposureIndex - 1]).toBe('Exposed Service');
+    expect(libEntries[exposureIndex + 1]).toBe('File Inclusion');
     expect(libEntries).toEqual([...libEntries].sort(byAlphabet));
-    // … and the same raw index in the pin text (it inserts alphabetically too).
-    expect(pinEntries[7]).toBe('Exposure');
+    // … and the pin text also inserts alphabetically at its own position.
+    expect(pinEntries[pinEntries.indexOf('Exposure') - 1]).toBe('Exposed Service');
 
     // Rule 2 invariant: the pin AS THE TAXONOMY SUITE COMPARES IT (sorted copy)
     // holds the same length and the same value at every index as TAGS.

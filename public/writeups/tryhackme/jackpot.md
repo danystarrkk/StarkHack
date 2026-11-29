@@ -5,9 +5,10 @@ draft: false
 description: Writeup de la máquina Jackpot en TryHackMe.
 categories: TryHackMe
 tags:
-  - Information Disclosure
-  - Exposed Service
+  - Access Control Bypass
   - Business Logic
+  - Exposed Service
+  - Information Disclosure
 level: Medium
 ---
 

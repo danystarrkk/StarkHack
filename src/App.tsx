@@ -8,6 +8,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { MainframeTerminalModal } from './components/MainframeTerminalModal';
 import { GlobalErrorBoundary } from './components/GlobalErrorBoundary';
+import { ConstellationBackground } from './components/ConstellationBackground';
 import { TerminalContext } from './app/terminal';
 import { initReveal } from './lib/reveal';
 
@@ -34,25 +35,12 @@ export default function App() {
 
   return (
     <TerminalContext.Provider value={terminal}>
-      <div ref={shellRef} className="min-h-screen bg-[#0b0e15] text-[#e0e2ec] font-mono selection:bg-[#39bae6]/30 selection:text-[#6ad5ff] flex flex-col justify-between relative overflow-x-hidden">
-        {/* Background ambient cyber subtle blueprint & cyan glow */}
+      <div ref={shellRef} className="min-h-screen bg-[#05070a] text-[#e1e1e1] font-mono selection:bg-[#60a7bf]/30 selection:text-[#8cc6dd] flex flex-col justify-between relative overflow-x-hidden">
+        {/* Fondo: solo la Red de Constelación — única capa decorativa,
+            pointer-events-none y sin texto interactivo. */}
         <div className="pointer-events-none fixed inset-0 z-0">
-          <div className="absolute inset-0 bg-blueprint-grid opacity-60" />
-          {/* Polvo de datos flotante: dos capas de puntos que derivan
-              exactamente un tile por ciclo (loop continuo, sin salto) en
-              direcciones opuestas. Reemplaza el latido de opacidad del grid,
-              que se leía como pantalla dañada. */}
-          <div className="pointer-events-none motion-dust-a" />
-          <div className="pointer-events-none motion-dust-b" />
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[500px] bg-gradient-to-b from-[#39bae6]/[0.045] via-transparent to-transparent blur-3xl motion-glow-a" />
-          <div className="absolute bottom-0 right-0 w-[600px] h-[450px] bg-gradient-to-tl from-[#39bae6]/[0.03] via-transparent to-transparent blur-3xl motion-glow-b" />
-          {/* Estelas de acento (background-streaks): cuatro bandas de luz
-              borrosas que barren el fondo en diagonal, una por color de la
-              paleta, con delays desfasados para que no crucen juntas. */}
-          <div className="motion-streak-a" />
-          <div className="motion-streak-b" />
-          <div className="motion-streak-c" />
-          <div className="motion-streak-d" />
+          {/* Red de Constelación: grafo de subnet determinista (doble de densidad) bajo un blur estático de 1.5px, la capa más profunda. */}
+          <ConstellationBackground />
         </div>
 
         <div className="relative z-10 flex flex-col min-h-screen">
@@ -61,9 +49,17 @@ export default function App() {
 
           {/* Routed screen (Home, Writeups, Projects, Certifications, About,
               detail pages or the 404 state) — a render crash anywhere below
-              becomes the honest global fallback, never a white screen */}
+              becomes the honest global fallback, never a white screen.
+              T1 (animation-pass): keyed by pathname, so every route change
+              remounts this wrapper and the new screen plays a single fade +
+              12px slide-up entrance (280ms, ease-elegant curve, transform +
+              opacity only — .route-enter in src/index.css). flex-1 flex
+              flex-col keeps the shell contract: routed `flex-1` roots still
+              stretch and the footer stays pinned at the bottom of the column. */}
           <GlobalErrorBoundary>
-            <Outlet />
+            <div key={location.pathname} className="route-enter flex flex-1 flex-col">
+              <Outlet />
+            </div>
           </GlobalErrorBoundary>
 
           {/* Bottom Telemetry Bar */}

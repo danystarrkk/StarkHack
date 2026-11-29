@@ -116,7 +116,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
         return (
           <code
             key={index}
-            className="rounded border border-[#39bae6]/30 bg-[#0a0d14] px-1.5 py-0.5 font-mono text-[12px] font-semibold text-[#6ad5ff] shadow-inner"
+            className="rounded border border-[#60a7bf]/30 bg-[#0a0d14] px-1.5 py-0.5 font-mono text-[12px] font-semibold text-[#8cc6dd] shadow-inner"
           >
             {part.slice(1, -1)}
           </code>
@@ -137,7 +137,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
         return (
           <span
             key={index}
-            className="underline decoration-[#39bae6] decoration-2 underline-offset-4 text-[#e0e2ec] font-medium"
+            className="underline decoration-[#60a7bf] decoration-2 underline-offset-4 text-[#e1e1e1] font-medium"
           >
             {part.slice(3, -4)}
           </span>
@@ -149,7 +149,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
         return (
           <span
             key={index}
-            className="underline decoration-[#39bae6] decoration-2 underline-offset-4 text-[#e0e2ec] font-medium"
+            className="underline decoration-[#60a7bf] decoration-2 underline-offset-4 text-[#e1e1e1] font-medium"
           >
             {part.slice(2, -2)}
           </span>
@@ -192,7 +192,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
             href={linkMatch[2]}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-semibold text-[#6ad5ff] hover:text-[#7edc73] underline decoration-[#6ad5ff]/50 decoration-1 underline-offset-2 transition-colors"
+            className="inline-flex items-center gap-1 font-semibold text-[#60a7bf] underline decoration-[#60a7bf]/40 underline-offset-4 hover:decoration-[#60a7bf] transition-colors"
           >
             <span>{linkMatch[1]}</span>
             <ExternalLink className="h-3 w-3 inline-block" />
@@ -251,7 +251,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       renderedElements.push(
         <div
           key={`block-${blockId}`}
-          className="my-5 overflow-hidden rounded-lg border border-[#242936] bg-[#0b0e15] shadow-lg transition-all hover:border-[#39bae6]/40"
+          className="my-5 overflow-hidden rounded-lg border border-[#242936] bg-[#0b0e15] shadow-card transition-all duration-350 ease-elegant hover:border-[#60a7bf]/40"
         >
           {/* Code block console top bar */}
           <div className="flex items-center justify-between border-b border-[#1b1f29] bg-[#121620] px-4 py-2.5">
@@ -263,11 +263,11 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
               </div>
 
               <div className="flex items-center gap-2 font-mono text-[11px] text-[#879299]">
-                <span className="rounded bg-[#1a202c] px-1.5 py-0.5 text-[10px] font-bold text-[#6ad5ff] uppercase tracking-wider">
+                <span className="rounded bg-[#1a202c] px-1.5 py-0.5 text-[10px] font-bold text-[#8cc6dd] uppercase tracking-wider">
                   {lang.toUpperCase()}
                 </span>
                 {filename ? (
-                  <span className="text-[#e0e2ec] font-semibold">{filename}</span>
+                  <span className="text-[#e1e1e1] font-semibold">{filename}</span>
                 ) : (
                   <span className="text-[#5a6673]">{isTerminal ? 'stark@defensive-station:~$' : 'payload.source'}</span>
                 )}
@@ -276,17 +276,17 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
 
             <button
               onClick={() => copyToClipboard(codeString, blockId)}
-              className="flex items-center gap-1.5 rounded border border-[#242936] bg-[#191e2b] px-2.5 py-1 text-[11px] font-mono text-[#879299] transition-all hover:border-[#39bae6] hover:bg-[#202738] hover:text-[#6ad5ff] active:scale-95"
+              className="flex items-center gap-1.5 rounded border border-[#242936] bg-[#191e2b] px-2.5 py-1 text-[11px] font-mono text-[#879299] transition-all duration-350 ease-elegant hover:border-[#60a7bf] hover:bg-[#202738] hover:text-[#8cc6dd] active:scale-95"
               title="Copiar contenido al portapapeles"
             >
               {copiedCodeId === blockId ? (
                 <>
-                  <Check className="h-3 w-3 text-[#7edc73]" />
-                  <span className="text-[#7edc73] font-bold">COPIADO</span>
+                  <Check className="h-3 w-3 text-[#91c48b]" />
+                  <span className="text-[#91c48b] font-bold">COPIADO</span>
                 </>
               ) : (
                 <>
-                  <Copy className="h-3 w-3 text-[#39bae6]" />
+                  <Copy className="h-3 w-3 text-[#60a7bf]" />
                   <span>COPIAR</span>
                 </>
               )}
@@ -306,14 +306,14 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                       cLine.startsWith('#') || cLine.startsWith('//')
                         ? 'text-[#5a6673] italic'
                         : cLine.startsWith('[+]') || cLine.includes('PWNED') || cLine.includes('SUCCESS')
-                        ? 'text-[#7edc73] font-semibold'
+                        ? 'text-[#91c48b] font-semibold'
                         : cLine.startsWith('[-]') || cLine.includes('ERROR') || cLine.includes('FAILED')
-                        ? 'text-[#ffb4ab]'
+                        ? 'text-[#ecc3be]'
                         : cLine.startsWith('[*]') || cLine.includes('INFO')
-                        ? 'text-[#f4c05b]'
+                        ? 'text-[#d2b57d]'
                         : isTerminal && (cLine.startsWith('$ ') || cLine.startsWith('# '))
-                        ? 'text-[#6ad5ff] font-semibold'
-                        : 'text-[#e0e2ec]'
+                        ? 'text-[#8cc6dd] font-semibold'
+                        : 'text-[#e1e1e1]'
                     }
                   >
                     {cLine}
@@ -337,11 +337,11 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       headingCount += 1;
 
       const headingColorClasses: Record<number, string> = {
-        1: 'text-[#6ad5ff] text-2xl sm:text-3xl font-extrabold border-b border-[#242936] pb-3 pt-6 mt-8',
-        2: 'text-[#7edc73] text-xl sm:text-2xl font-bold border-b border-[#1b1f29]/80 pb-2.5 pt-5 mt-7',
-        3: 'text-[#f4c05b] text-lg sm:text-xl font-semibold pt-4 mt-6',
-        4: 'text-[#39bae6] text-base sm:text-lg font-semibold pt-3 mt-5',
-        5: 'text-[#bce9ff] text-sm sm:text-base font-medium pt-2 mt-4',
+        1: 'text-[#8cc6dd] text-2xl sm:text-3xl font-semibold border-b border-[#242936] pb-3 pt-6 mt-8',
+        2: 'text-[#91c48b] text-xl sm:text-2xl font-semibold border-b border-[#1b1f29]/80 pb-2.5 pt-5 mt-7',
+        3: 'text-[#d2b57d] text-lg sm:text-xl font-semibold pt-4 mt-6',
+        4: 'text-[#60a7bf] text-base sm:text-lg font-semibold pt-3 mt-5',
+        5: 'text-[#cbe4f0] text-sm sm:text-base font-medium pt-2 mt-4',
         6: 'text-[#bdc8cf] text-xs sm:text-sm font-medium uppercase tracking-wider pt-2 mt-3',
       };
 
@@ -393,28 +393,28 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
 
       const calloutStyles = {
         note: {
-          border: 'border-[#39bae6]/40 bg-[#39bae6]/5 text-[#6ad5ff]',
-          icon: <Info className="h-4 w-4 text-[#39bae6] shrink-0" />,
-          titleColor: 'text-[#39bae6]',
+          border: 'border-[#60a7bf]/40 bg-[#60a7bf]/5 text-[#8cc6dd]',
+          icon: <Info className="h-4 w-4 text-[#60a7bf] shrink-0" />,
+          titleColor: 'text-[#60a7bf]',
         },
         warning: {
-          border: 'border-[#f4c05b]/40 bg-[#f4c05b]/5 text-[#f4c05b]',
-          icon: <AlertTriangle className="h-4 w-4 text-[#f4c05b] shrink-0" />,
-          titleColor: 'text-[#f4c05b]',
+          border: 'border-[#d2b57d]/40 bg-[#d2b57d]/5 text-[#d2b57d]',
+          icon: <AlertTriangle className="h-4 w-4 text-[#d2b57d] shrink-0" />,
+          titleColor: 'text-[#d2b57d]',
         },
         tip: {
-          border: 'border-[#7edc73]/40 bg-[#7edc73]/5 text-[#7edc73]',
-          icon: <Lightbulb className="h-4 w-4 text-[#7edc73] shrink-0" />,
-          titleColor: 'text-[#7edc73]',
+          border: 'border-[#91c48b]/40 bg-[#91c48b]/5 text-[#91c48b]',
+          icon: <Lightbulb className="h-4 w-4 text-[#91c48b] shrink-0" />,
+          titleColor: 'text-[#91c48b]',
         },
         danger: {
-          border: 'border-[#ffb4ab]/40 bg-[#ffb4ab]/5 text-[#ffb4ab]',
-          icon: <AlertOctagon className="h-4 w-4 text-[#ffb4ab] shrink-0" />,
-          titleColor: 'text-[#ffb4ab]',
+          border: 'border-[#ecc3be]/40 bg-[#ecc3be]/5 text-[#ecc3be]',
+          icon: <AlertOctagon className="h-4 w-4 text-[#ecc3be] shrink-0" />,
+          titleColor: 'text-[#ecc3be]',
         },
         quote: {
           border: 'border-[#3d484e] bg-[#10131a] text-[#879299]',
-          icon: <span className="font-mono text-[#39bae6] font-bold">&gt;&gt;</span>,
+          icon: <span className="font-mono text-[#60a7bf] font-bold">&gt;&gt;</span>,
           titleColor: 'text-[#879299]',
         },
       };
@@ -468,13 +468,13 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       renderedElements.push(
         <div
           key={`img-${renderedElements.length}`}
-          className="group/img relative my-6 overflow-hidden rounded-lg border border-[#242936] bg-[#0c0f16] transition-all hover:border-[#39bae6]/50"
+          className="group/img relative my-6 overflow-hidden rounded-lg border border-[#242936] bg-[#0c0f16] transition-all duration-350 ease-elegant hover:border-[#60a7bf]/50"
         >
           <img
             src={src}
             alt={alt}
             onClick={() => setZoomedImage({ src, alt, caption })}
-            className="max-h-[480px] w-full cursor-zoom-in object-contain transition-transform duration-300 group-hover/img:scale-[1.01]"
+            className="max-h-[480px] w-full cursor-zoom-in object-contain transition-transform duration-300 ease-elegant group-hover/img:scale-[1.01]"
             loading="lazy"
           />
 
@@ -484,7 +484,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           </span>
           <button
             onClick={() => setZoomedImage({ src, alt, caption })}
-            className="absolute right-2 top-2 flex items-center gap-1 rounded border border-[#242936] bg-[#0b0e15]/85 px-2 py-1 font-mono text-[10px] text-[#879299] opacity-0 transition-all hover:border-[#39bae6] hover:text-[#6ad5ff] group-hover/img:opacity-100"
+            className="absolute right-2 top-2 flex items-center gap-1 rounded border border-[#242936] bg-[#0b0e15]/85 px-2 py-1 font-mono text-[10px] text-[#879299] opacity-0 transition-all duration-350 ease-elegant hover:border-[#60a7bf] hover:text-[#8cc6dd] group-hover/img:opacity-100"
             title="Ampliar captura"
           >
             <Maximize2 className="h-3 w-3" />
@@ -520,7 +520,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
         renderedElements.push(
           <div key={`table-${renderedElements.length}`} className="my-5 overflow-x-auto rounded-lg border border-[#242936] bg-[#0c0f16]">
             <table className="w-full text-left font-mono text-xs">
-              <thead className="border-b border-[#1b1f29] bg-[#121622] text-[#6ad5ff]">
+              <thead className="border-b border-[#1b1f29] bg-[#121622] text-[#8cc6dd]">
                 <tr>
                   {headerRow.map((th, thIdx) => (
                     <th key={thIdx} className="px-4 py-3 font-semibold uppercase tracking-wider text-[11px]">
@@ -556,18 +556,18 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       renderedElements.push(
         <div
           key={`task-${renderedElements.length}`}
-          className="my-1.5 flex items-center gap-3 rounded border border-[#1b1f29] bg-[#0c0f16] px-3.5 py-2 font-mono text-xs transition-colors hover:border-[#39bae6]/30"
+          className="my-1.5 flex items-center gap-3 rounded border border-[#1b1f29] bg-[#0c0f16] px-3.5 py-2 font-mono text-xs transition-colors hover:border-[#60a7bf]/30"
         >
           <div
             className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
               isChecked
-                ? 'border-[#7edc73] bg-[#7edc73]/20 text-[#7edc73]'
+                ? 'border-[#91c48b] bg-[#91c48b]/20 text-[#91c48b]'
                 : 'border-[#3d484e] bg-[#10131a] text-transparent'
             }`}
           >
             {isChecked && <Check className="h-3 w-3" />}
           </div>
-          <span className={isChecked ? 'text-[#e0e2ec] line-through decoration-[#7edc73]/40' : 'text-[#bdc8cf]'}>
+          <span className={isChecked ? 'text-[#e1e1e1] line-through decoration-[#91c48b]/40' : 'text-[#bdc8cf]'}>
             {renderInlineFormatted(text)}
           </span>
         </div>
@@ -592,7 +592,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
         <ul key={`list-${renderedElements.length}`} className="my-3 space-y-1.5 font-mono text-xs sm:text-[13px] text-[#bdc8cf]">
           {listItems.map((item, idx) => (
             <li key={idx} className="flex items-start gap-2.5">
-              <span className="text-[#39bae6] select-none mt-0.5">›</span>
+              <span className="text-[#60a7bf] select-none mt-0.5">›</span>
               <div className="flex-1 leading-relaxed">{renderInlineFormatted(item)}</div>
             </li>
           ))}
@@ -615,7 +615,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
         <ol key={`ol-${renderedElements.length}`} className="my-3 space-y-2 font-mono text-xs sm:text-[13px]">
           {numberedItems.map((item, idx) => (
             <li key={idx} className="flex items-start gap-3">
-              <span className="rounded border border-[#1b1f29] bg-[#10141c] px-1.5 py-0.5 text-[10px] font-bold text-[#39bae6] select-none shrink-0">
+              <span className="rounded border border-[#1b1f29] bg-[#10141c] px-1.5 py-0.5 text-[10px] font-bold text-[#60a7bf] select-none shrink-0">
                 [{item.num.padStart(2, '0')}]
               </span>
               <div className="flex-1 text-[#bdc8cf] leading-relaxed pt-0.5">
@@ -660,7 +660,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
   }
 
   return (
-    <div className="markdown-prose space-y-2 selection:bg-[#39bae6]/20 selection:text-white">
+    <div className="markdown-prose space-y-2 selection:bg-[#60a7bf]/20 selection:text-white">
       {renderedElements}
 
       {/* Image Modal Lightbox — portaled to document.body so the fixed
@@ -674,7 +674,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[90vh] max-w-5xl rounded-lg border border-[#39bae6]/40 bg-[#0d1017] p-4 shadow-2xl"
+              className="relative max-h-[90vh] max-w-5xl rounded-lg border border-[#60a7bf]/40 bg-[#0d1017] p-4 shadow-elevated"
             >
               <div className="flex justify-end border-b border-[#1b1f29] pb-3 mb-3">
                 <button

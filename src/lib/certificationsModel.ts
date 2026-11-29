@@ -11,9 +11,9 @@
 //
 // Honesty rules (same family as src/lib/projectsModel.ts):
 //   - The category filter is driven ONLY by the real pipeline `group`
-//     (universidad | hack4u | cisco — the canonical CERTIFICATE_GROUPS
-//     vocabulary of lib/content-kinds.js). The screen keeps its uppercase
-//     Spanish display labels ('UNIVERSIDAD', 'HACK4U', 'CISCO') but they are
+//     (the canonical CERTIFICATE_GROUPS vocabulary of lib/content-kinds.js).
+//     The screen keeps its uppercase Spanish display labels ('UNIVERSIDAD',
+//     'HACK4U', 'CTF', …) but they are
 //     pure labels over real groups: the template's category vocabulary
 //     ('UDEMY' | 'OFFSEC') is never a filter source — those have no pipeline
 //     group at all and are simply gone.
@@ -27,11 +27,14 @@
 //     the caller loaded (getCertificates' canonical display order) — ordering
 //     data the caller really has, preserved across filters.
 //   - The category label is a documented deterministic map from the real
-//     group: universidad→UNIVERSIDAD, hack4u→HACK4U, cisco→CISCO. Entries with
+//     group (universidad→UNIVERSIDAD, hack4u→HACK4U, ctf→CTF, …). Entries with
 //     a missing or non-canonical group get NO label — never an invented one.
 import type { ContentIndexItem } from '../../types';
 import type { Certification } from '../types';
 import { toUiCertification } from './contentAdapter';
+// Runtime vocabulary: the SAME closed list the types derive from, so a group
+// registered by scripts/registry.js flows here without a hand-edited check.
+import { CERTIFICATE_GROUPS } from '../../lib/content-kinds.js';
 
 /** Real pipeline certificate groups — derived from lib/content-kinds.js
  * CERTIFICATE_GROUPS via src/types/kinds.ts (p2 U6: single source; the label
@@ -40,7 +43,7 @@ export type { CertificateGroup } from '../types/kinds';
 import type { CertificateGroup } from '../types/kinds';
 
 /** The category pill label on a card: the group's uppercase label. */
-export type CertificationGroupLabel = 'UNIVERSIDAD' | 'HACK4U' | 'CISCO' | 'HACKER-MENTOR';
+export type CertificationGroupLabel = 'UNIVERSIDAD' | 'HACK4U' | 'CISCO' | 'HACKER-MENTOR' | 'CTF';
 
 /**
  * Screen filter values: 'TODOS' plus the uppercase display labels of the real
@@ -56,6 +59,7 @@ export const CERTIFICATE_GROUP_LABELS: Readonly<Record<CertificateGroup, Certifi
     hack4u: 'HACK4U',
     cisco: 'CISCO',
     'hacker-mentor': 'HACKER-MENTOR',
+    ctf: 'CTF',
   });
 
 /** One filter button: UI id + the real group it selects (null = TODOS). */
@@ -81,6 +85,7 @@ export const CERTIFICATION_FILTER_CATEGORIES: readonly CertificationFilterCatego
   Object.freeze({ id: 'HACK4U', group: 'hack4u' }),
   Object.freeze({ id: 'CISCO', group: 'cisco' }),
   Object.freeze({ id: 'HACKER-MENTOR', group: 'hacker-mentor' }),
+  Object.freeze({ id: 'CTF', group: 'ctf' }),
 ] as CertificationFilterCategory[]);
 
 /** The screen's filter state. Every field backs a real pipeline field. */
@@ -111,11 +116,14 @@ export interface CertificationsModel {
   totalCount: number;
 }
 
-// Real pipeline group → canonical vocabulary (case-insensitive); anything the
-// pipeline does not recognize stays absent — never mapped onto a real group.
+// Real pipeline group → canonical vocabulary (case-insensitive), membership
+// taken from the pipeline's own CERTIFICATE_GROUPS — anything the pipeline does
+// not recognize stays absent — never mapped onto a real group.
 const normalizeGroup = (value: string | undefined): CertificateGroup | undefined => {
   const lower = (value ?? '').trim().toLowerCase();
-  return lower === 'universidad' || lower === 'hack4u' || lower === 'cisco' || lower === 'hacker-mentor' ? lower : undefined;
+  return (CERTIFICATE_GROUPS as readonly string[]).includes(lower)
+    ? (lower as CertificateGroup)
+    : undefined;
 };
 
 // Real pipeline entry → the screen's certification: toUiCertification's honest

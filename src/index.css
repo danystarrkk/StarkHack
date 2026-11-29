@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @config "../tailwind.config.js";
 
+/* Tokens de la pasada de elegancia (elegance pass): Tailwind v4 solo emite
+   utilidades que el content scan encuentra, y estos tokens todavía no tienen
+   consumidores. Este safelist garantiza que las sombras y el easing aparezcan
+   en el CSS compilado para las pasadas siguientes. */
+@source inline("shadow-card shadow-card-hover shadow-elevated shadow-glow-accent ease-elegant duration-350 duration-450");
+
 @theme {
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -10,23 +16,29 @@
   color-scheme: dark;
 }
 
+/* Sistema tipográfico (elegance pass, S1): DOS familias — Inter = cuerpo Y
+   todos los títulos (H1 = Inter semibold, jerarquía por tamaño); JetBrains
+   Mono SOLO para labels en mayúsculas, badges, telemetría, fechas, contadores
+   y código. Instrument Serif se retiró (L1). */
+/* Base del sitio (elegance pass): azul-negro ~32% más oscura que #0b0e15,
+   sin volverse negro puro y aún distinta de las tarjetas (#10141c). */
 body {
-  font-family: 'JetBrains Mono', monospace;
-  background-color: #0b0e15;
-  color: #e0e2ec;
+  font-family: var(--font-sans);
+  background-color: #05070a;
+  color: #e1e1e1;
   overflow-x: hidden;
 }
 
 /* Custom terminal scanline & subtle dot grid backgrounds */
 .bg-grid-dots {
-  background-image: radial-gradient(rgba(57, 186, 230, 0.12) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(96,167,191, 0.07) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 
 .bg-blueprint-grid {
   background-image: 
-    linear-gradient(to right, rgba(57, 186, 230, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(57, 186, 230, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(96,167,191, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(96,167,191, 0.03) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
@@ -37,7 +49,7 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b0e15;
+  background: #05070a;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -46,7 +58,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #39bae6;
+  background: #60a7bf;
 }
 
 @keyframes blink {
@@ -88,22 +100,47 @@ body {
 @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
 .motion-glow-a { animation: glow-breathe 18s ease-in-out infinite; }
 .motion-glow-b { animation: glow-breathe 24s ease-in-out infinite; animation-delay: -8s; }
-.motion-dust-a { position: absolute; inset: -160px; background-image: radial-gradient(rgba(57,186,230,0.14) 1px, transparent 1.5px); background-size: 96px 96px; animation: dust-drift-a 30s linear infinite; }
-.motion-dust-b { position: absolute; inset: -200px; background-image: radial-gradient(rgba(106,213,255,0.09) 1px, transparent 1.5px); background-size: 148px 148px; animation: dust-drift-b 48s linear infinite; }
+.motion-dust-a { position: absolute; inset: -160px; background-image: radial-gradient(rgba(96,167,191,0.09) 1px, transparent 1.5px); background-size: 96px 96px; animation: dust-drift-a 30s linear infinite; }
+.motion-dust-b { position: absolute; inset: -200px; background-image: radial-gradient(rgba(140,198,221,0.06) 1px, transparent 1.5px); background-size: 148px 148px; animation: dust-drift-b 48s linear infinite; }
 .motion-streak-a, .motion-streak-b, .motion-streak-c, .motion-streak-d {
   position: absolute; top: 0; left: 0; width: 46vw; height: 2px; filter: blur(1.5px); pointer-events: none;
 }
-.motion-streak-a { background: linear-gradient(90deg, transparent, rgba(57,186,230,0.42), transparent); animation: streak-drift-a 14s linear infinite; }
-.motion-streak-b { background: linear-gradient(90deg, transparent, rgba(106,213,255,0.34), transparent); animation: streak-drift-b 18s linear infinite; animation-delay: -5s; }
-.motion-streak-c { background: linear-gradient(90deg, transparent, rgba(126,220,115,0.26), transparent); animation: streak-drift-c 22s linear infinite; animation-delay: -11s; }
-.motion-streak-d { background: linear-gradient(90deg, transparent, rgba(230,180,80,0.24), transparent); animation: streak-drift-d 26s linear infinite; animation-delay: -3s; }
+.motion-streak-a { background: linear-gradient(90deg, transparent, rgba(96,167,191,0.26), transparent); animation: streak-drift-a 14s linear infinite; }
+.motion-streak-b { background: linear-gradient(90deg, transparent, rgba(140,198,221,0.21), transparent); animation: streak-drift-b 18s linear infinite; animation-delay: -5s; }
+.motion-streak-c { background: linear-gradient(90deg, transparent, rgba(145,196,139,0.16), transparent); animation: streak-drift-c 22s linear infinite; animation-delay: -11s; }
+.motion-streak-d { background: linear-gradient(90deg, transparent, rgba(196,169,114,0.15), transparent); animation: streak-drift-d 26s linear infinite; animation-delay: -3s; }
 .motion-modal-in { animation: fade-in .2s ease-out both; }
 .reveal-ready [data-reveal] { opacity: 0; transform: translate3d(0,18px,0); }
 .reveal-ready [data-reveal].is-visible { animation: reveal-in .55s cubic-bezier(.16,.84,.44,1) both; animation-delay: var(--reveal-delay, 0ms); }
 @media (prefers-reduced-motion: reduce) {
-  .reveal-ready [data-reveal], .reveal-ready [data-reveal].is-visible, .motion-glow-a, .motion-glow-b, .motion-dust-a, .motion-dust-b, .motion-streak-a, .motion-streak-b, .motion-streak-c, .motion-streak-d, .motion-modal-in {
+  .reveal-ready [data-reveal], .reveal-ready [data-reveal].is-visible, .motion-glow-a, .motion-glow-b, .motion-dust-a, .motion-dust-b, .motion-streak-a, .motion-streak-b, .motion-streak-c, .motion-streak-d, .motion-modal-in, .route-enter {
     animation: none !important; transition: none !important;
   }
   .reveal-ready [data-reveal], .reveal-ready [data-reveal].is-visible { opacity: 1 !important; transform: none !important; }
 }
+
+/* ── animation-pass T1 + T2 ────────────────────────────────────────────────
+   T1 — transición de ruta keyed sobre <Outlet /> (src/App.tsx): el wrapper se
+   remonta en cada cambio de pathname y la pantalla nueva entra con fade +
+   12px de subida, 280 ms (rango 200–320 ms de L4), SOLO transform + opacity,
+   con la curva ease-elegant del proyecto cubic-bezier(0.22, 1, 0.36, 1): sin
+   rebote ni overshoot. El estado final es `transform: none` para que el
+   wrapper no siga actuando como bloqueador de contención de los
+   `position: fixed` (barra de progreso de lectura) al terminar la entrada.
+   .route-enter está añadido al guard prefers-reduced-motion de arriba; sin
+   animación el wrapper queda visible por sus estilos base. */
+@keyframes route-enter { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+.route-enter { animation: route-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* T2 — red de seguridad del cuerpo de artículo de detalle (WriteupPage /
+   ProjectPage): el artículo es UN solo [data-reveal] de miles de px de alto, y
+   el IntersectionObserver pide ratio 0.12 con rootMargin -8% (≈6400 px máx. en
+   un viewport de 800 px); los writeups reales llegan a 9000–15000 px, así que
+   esa intersección nunca llegaría y el artículo quedaría en opacity:0 para
+   siempre. Regla NUEVA (no toca las reglas de reveal existentes): reproduce
+   exactamente la misma entrada del reveal — reveal-in, .55s,
+   cubic-bezier(.16,.84,.44,1), --reveal-delay por hermano — pero desde el
+   montaje en vez de esperar una intersección imposible. Los bloques acotados
+   (hero, laterales, Home, 404) siguen con el reveal por scroll normal. */
+.reveal-ready .detail-article[data-reveal] { animation: reveal-in .55s cubic-bezier(.16,.84,.44,1) both; animation-delay: var(--reveal-delay, 0ms); }
 

@@ -6,12 +6,11 @@ description: Writeup de la máquina Influencer en HackMyVM.
 categories:
   - HackMyVM
 tags:
-  - Information Disclosure
   - Credential Exposure
-  - Broken Authentication
-  - Remote Code Execution
+  - Information Disclosure
   - Misconfiguration
   - Privilege Escalation
+  - Remote Code Execution
   - Steganography
 level: Medium
 ---

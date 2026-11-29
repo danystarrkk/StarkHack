@@ -45,17 +45,17 @@ export const Home: React.FC = () => {
       <TerminalHero onOpenTerminal={openTerminal} />
 
       {homeStatus === 'loading' && (
-        <div className="rounded-lg border border-[#1b1f29] bg-[#10141c] px-6 py-10 text-center">
+        <div data-reveal className="rounded-lg border border-[#1b1f29] bg-[#10141c] px-6 py-10 text-center">
           <p className="font-mono text-xs text-[#879299]">
-            <span className="text-[#39bae6]">&gt;</span> CARGANDO CONTENIDO DESDE /index.json ...
+            <span className="text-[#60a7bf]">&gt;</span> CARGANDO CONTENIDO DESDE /index.json ...
           </p>
         </div>
       )}
 
       {homeStatus === 'error' && (
-        <div className="rounded-lg border border-[#f07178]/30 bg-[#f07178]/5 px-6 py-10 text-center">
-          <p className="font-mono text-xs text-[#f07178]">
-            <span className="text-[#39bae6]">&gt;</span> ERROR: NO SE PUDO CARGAR EL ÍNDICE DE CONTENIDO
+        <div data-reveal className="rounded-lg border border-[#d38e91]/30 bg-[#d38e91]/5 px-6 py-10 text-center">
+          <p className="font-mono text-xs text-[#d38e91]">
+            <span className="text-[#60a7bf]">&gt;</span> ERROR: NO SE PUDO CARGAR EL ÍNDICE DE CONTENIDO
           </p>
           <p className="mt-2 break-words text-[11px] font-mono text-[#879299]">{homeError}</p>
         </div>

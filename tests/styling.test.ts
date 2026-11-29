@@ -112,9 +112,12 @@ describe('motion contract (site-motion)', () => {
     expect(glowLine).not.toContain('opacity');
   });
 
-  it('App.tsx renders the two dust layers and no longer pulses the grid', () => {
-    expect(app).toContain('motion-dust-a');
-    expect(app).toContain('motion-dust-b');
+  it('App.tsx renders only the constellation background and no legacy ambient layers', () => {
+    expect(app).toContain('<ConstellationBackground />');
+    expect(app).not.toContain('motion-dust');
+    expect(app).not.toContain('motion-streak');
+    expect(app).not.toContain('motion-glow');
+    expect(app).not.toContain('bg-blueprint-grid');
     expect(app).not.toContain('motion-grid');
   });
 
@@ -148,10 +151,10 @@ describe('motion contract (site-motion)', () => {
 
   it('the streaks paint the accent palette verbatim (cyan, light cyan, green, amber)', () => {
     for (const rgba of [
-      'rgba(57,186,230',
-      'rgba(106,213,255',
-      'rgba(126,220,115',
-      'rgba(230,180,80',
+      'rgba(96,167,191',
+      'rgba(140,198,221',
+      'rgba(145,196,139',
+      'rgba(196,169,114',
     ]) {
       expect(css, `accent ${rgba}...) must be painted`).toContain(rgba);
     }
@@ -198,8 +201,8 @@ describe('motion contract (site-motion)', () => {
     }
   });
 
-  it('App.tsx renders exactly the four streak layers', () => {
-    expect(app.match(/motion-streak/g)).toHaveLength(4);
+  it('App.tsx renders no streak layers at all', () => {
+    expect(app.match(/motion-streak/g) ?? []).toHaveLength(0);
   });
 
   it('src/lib/reveal.ts exists and exports initReveal driven by IntersectionObserver', () => {
@@ -326,7 +329,7 @@ describe('motion surface contract (site-motion)', () => {
     // never inflate the card again.
     expect(identityBox, 'the portrait box is aspect-square').toBeDefined();
     expect(identityBox).toContain('rounded-2xl');
-    expect(identityBox).toContain('border-[#f07178]/40'); // the red frame
+    expect(identityBox).toContain('border-[#d38e91]/40'); // the red frame
     expect(identityBox).toContain('object-cover');
     expect(identityBox).toContain('h-52 sm:h-64 lg:h-80'); // per-breakpoint height
     expect(aboutScreen, 'the wrapper must be shrinkable, never floor the height').toContain(
@@ -445,7 +448,7 @@ describe('project card tag chip contract (one dot per chip)', () => {
   it('both tag chips render a single dot before {tag}', () => {
     const singleDotChips =
       projectsScreen.match(
-        /<span className="text-\[#39bae6\]">•<\/span>\s*\n\s*<span>\{tag\}<\/span>/g,
+        /<span className="text-\[#60a7bf\]">•<\/span>\s*\n\s*<span>\{tag\}<\/span>/g,
       ) ?? [];
     expect(
       singleDotChips,
@@ -514,5 +517,111 @@ describe('certificate lightbox contract (certificate-hires)', () => {
       certificationsScreen,
       'the lightbox source must be the hires original with the cover as fallback',
     ).toContain('cert.imageHires ?? image');
+  });
+});
+
+// Elegance typography correction (L1) + hero banner constellation (L2) +
+// darker base background (L3): Instrument Serif is retired — Inter semibold
+// carries ALL titles — the WriteupPage/ProjectPage hero cyber grid is replaced
+// by a small static constellation layer (HeroConstellation), and the site base
+// color goes #070a0f → #05070a.
+// NOTE: this pins behavior that does not hold yet on this branch, so the RED
+// phase is expected and recorded before the implementation lands.
+
+describe('elegance normalization contract (L1 typography, L3 base background)', () => {
+  const indexHtml = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
+  const tailwind = fs.readFileSync(path.join(repoRoot, 'tailwind.config.js'), 'utf8');
+  const css = fs.readFileSync(path.join(repoRoot, 'src', 'index.css'), 'utf8');
+
+  // Recursive src/ walk shared by the font-display and #070a0f pins.
+  const srcFiles: string[] = [];
+  const walkSrc = (dir: string): void => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walkSrc(full);
+      else srcFiles.push(full);
+    }
+  };
+  walkSrc(path.join(repoRoot, 'src'));
+
+  it('index.html loads no Instrument Serif but keeps Inter and JetBrains Mono', () => {
+    expect(indexHtml, 'Instrument Serif must be retired from Google Fonts').not.toContain(
+      'Instrument+Serif',
+    );
+    expect(indexHtml, 'Inter 400-700 must stay loaded').toContain('Inter:wght@400;500;600;700');
+    expect(indexHtml, 'JetBrains Mono must stay loaded').toContain('JetBrains+Mono');
+  });
+
+  it('tailwind.config.js declares no display font family', () => {
+    expect(tailwind, 'the display: [...] fontFamily entry must be gone').not.toMatch(
+      /display:\s*\[/,
+    );
+  });
+
+  it('no src/ (.ts/.tsx) file uses the font-display class', () => {
+    const offenders: string[] = [];
+    for (const full of srcFiles) {
+      if (!/\.tsx?$/.test(full)) continue;
+      if (fs.readFileSync(full, 'utf8').includes('font-display')) {
+        offenders.push(path.relative(repoRoot, full));
+      }
+    }
+    expect(offenders, 'font-display must be removed from every src/ file').toEqual([]);
+  });
+
+  // L3: the base background darkens #070a0f → #05070a (~30% darker, blue-black
+  // tint kept, still distinct from the cards #10141c).
+  it('the site base background is #05070a and #070a0f is gone from src/', () => {
+    expect(css, 'body must paint the new darker base').toContain('background-color: #05070a');
+    const offenders: string[] = [];
+    for (const full of srcFiles) {
+      if (/\#070a0f/i.test(fs.readFileSync(full, 'utf8'))) {
+        offenders.push(path.relative(repoRoot, full));
+      }
+    }
+    expect(offenders, 'the retired base color #070a0f must not survive anywhere in src/').toEqual(
+      [],
+    );
+  });
+});
+
+describe('hero banner constellation contract (elegance L2)', () => {
+  const writeupPage = fs.readFileSync(
+    path.join(repoRoot, 'src', 'components', 'WriteupPage.tsx'),
+    'utf8',
+  );
+  const projectPage = fs.readFileSync(
+    path.join(repoRoot, 'src', 'components', 'ProjectPage.tsx'),
+    'utf8',
+  );
+
+  it('both detail pages render HeroConstellation instead of the cyber grid', () => {
+    for (const [name, source] of [
+      ['WriteupPage.tsx', writeupPage],
+      ['ProjectPage.tsx', projectPage],
+    ] as const) {
+      expect(source, `${name} must render <HeroConstellation`).toContain('<HeroConstellation');
+      expect(source, `${name} must drop the cyber grid overlay`).not.toContain(
+        'linear-gradient(to_right,#60a7bf',
+      );
+    }
+  });
+
+  it('HeroConstellation.tsx exists as a deterministic static mini constellation', () => {
+    const heroConstellationPath = path.join(
+      repoRoot,
+      'src',
+      'components',
+      'HeroConstellation.tsx',
+    );
+    expect(fs.existsSync(heroConstellationPath), 'HeroConstellation.tsx must exist').toBe(true);
+    const source = fs.readFileSync(heroConstellationPath, 'utf8');
+    expect(source, 'the graph must be deterministic (mulberry32, no Math.random)').toContain(
+      'mulberry32',
+    );
+    expect(source, 'the layer must blur more than the main background (1.5px → 3px)').toContain(
+      'blur(3px)',
+    );
+    expect(source, 'the root must be aria-hidden decoration').toContain('aria-hidden');
   });
 });

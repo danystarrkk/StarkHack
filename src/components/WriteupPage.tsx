@@ -10,6 +10,7 @@ import { Writeup } from '../types';
 import { isSafeUrl } from '../../lib/url-safety.js';
 import { buildWriteupView, type WriteupViewChipTone } from '../lib/writeupView';
 import { MarkdownRenderer, TocHeading } from './MarkdownRenderer';
+import { HeroConstellation } from './HeroConstellation';
 import { useDetailScroll } from '../lib/useDetailScroll';
 import { useCopyFlag } from '../lib/useCopyFlag';
 import {
@@ -30,10 +31,10 @@ interface WriteupPageProps {
 }
 
 const CHIP_TONE_CLASS: Record<WriteupViewChipTone, string> = {
-  platform: 'flex items-center gap-1.5 border-[#39bae6]/30 bg-[#39bae6]/10 text-[#39bae6]',
-  easy: 'border-[#7edc73]/30 bg-[#7edc73]/10 text-[#7edc73]',
-  medium: 'border-[#f4c05b]/30 bg-[#f4c05b]/10 text-[#f4c05b]',
-  hard: 'border-[#ffb4ab]/30 bg-[#ffb4ab]/10 text-[#ffb4ab]',
+  platform: 'flex items-center gap-1.5 border-[#60a7bf]/30 bg-[#60a7bf]/10 text-[#60a7bf]',
+  easy: 'border-[#91c48b]/30 bg-[#91c48b]/10 text-[#91c48b]',
+  medium: 'border-[#d2b57d]/30 bg-[#d2b57d]/10 text-[#d2b57d]',
+  hard: 'border-[#ecc3be]/30 bg-[#ecc3be]/10 text-[#ecc3be]',
   neutral: 'border-[#242936] bg-[#0b0e15] text-[#879299]',
 };
 
@@ -65,30 +66,30 @@ export const WriteupPage: React.FC<WriteupPageProps> = ({ writeup, onBack }) => 
   const writeupTags: string[] = view.tags;
 
   return (
-    <div className="min-h-screen bg-[#10131a] text-[#e0e2ec] font-mono selection:bg-[#39bae6]/30 selection:text-white pb-24">
+    <div className="min-h-screen bg-[#10131a] text-[#e1e1e1] selection:bg-[#60a7bf]/30 selection:text-white pb-24">
       {/* Top Floating Reading Progress Bar */}
       <div className="fixed top-0 left-0 right-0 z-50 h-[3px] bg-[#1d2027]">
         <div
-          className="h-full bg-gradient-to-r from-[#39bae6] via-[#6ad5ff] to-[#7edc73] transition-all duration-150"
+          className="h-full bg-gradient-to-r from-[#60a7bf] via-[#8cc6dd] to-[#91c48b] transition-all duration-150"
           style={{ width: `${readingProgress}%` }}
         />
       </div>
 
       {/* Top Navigation & Header Bar - Spacious Horizontal Layout */}
-      <header className="sticky top-0 z-40 border-b border-[#1b1f29] bg-[#10131a]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[#1b1f29] bg-[#10131a]/95 backdrop-blur-md shadow-card">
         <div className="mx-auto flex max-w-[1720px] w-full items-center justify-between px-4 py-3 sm:px-8 lg:px-10">
           {/* Left: Back button & Breadcrumbs */}
           <div className="flex items-center gap-3">
             <button
               onClick={onBack}
-              className="group flex items-center gap-2 rounded border border-[#242936] bg-[#141821] px-3.5 py-1.5 text-xs text-[#879299] transition-all hover:border-[#39bae6] hover:bg-[#1a202c] hover:text-[#6ad5ff] active:scale-95"
+              className="group flex items-center gap-2 rounded border border-[#242936] bg-[#141821] px-3.5 py-1.5 text-xs font-mono text-[#60a7bf] underline decoration-[#60a7bf]/40 underline-offset-4 transition-all duration-350 ease-elegant hover:border-[#60a7bf] hover:bg-[#1a202c] hover:text-[#8cc6dd] hover:decoration-[#60a7bf] active:scale-95"
             >
               <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
               <span className="font-semibold uppercase tracking-wider">VOLVER</span>
             </button>
 
-            <div className="hidden sm:flex items-center gap-2 text-xs text-[#5a6673]">
-              <span className="text-[#39bae6] font-semibold">// WRITEUPS</span>
+            <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-[#5a6673]">
+              <span className="text-[#60a7bf] font-semibold">// WRITEUPS</span>
               {view.platformName && (
                 <>
                   <span>/</span>
@@ -110,22 +111,22 @@ export const WriteupPage: React.FC<WriteupPageProps> = ({ writeup, onBack }) => 
                 const el = document.getElementById('writeup-sidebar-index');
                 if (el) el.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="lg:hidden flex items-center gap-1.5 rounded border border-[#242936] bg-[#141821] px-2.5 py-1.5 text-xs text-[#879299] transition-colors hover:text-[#6ad5ff]"
+              className="lg:hidden flex items-center gap-1.5 rounded border border-[#242936] bg-[#141821] px-2.5 py-1.5 text-xs font-mono text-[#879299] transition-colors duration-350 ease-elegant hover:text-[#8cc6dd]"
             >
-              <BookOpen className="h-3.5 w-3.5 text-[#39bae6]" />
+              <BookOpen className="h-3.5 w-3.5 text-[#60a7bf]" />
               <span className="text-[11px]">VER ÍNDICE</span>
             </button>
 
             {/* Share / Copy URL button */}
             <button
               onClick={handleCopyShare}
-              className="flex items-center gap-1.5 rounded border border-[#242936] bg-[#141821] px-3 py-1.5 text-xs text-[#879299] transition-all hover:border-[#39bae6] hover:text-[#6ad5ff]"
+              className="flex items-center gap-1.5 rounded border border-[#242936] bg-[#141821] px-3 py-1.5 text-xs font-mono text-[#879299] transition-all duration-350 ease-elegant hover:border-[#60a7bf] hover:text-[#8cc6dd]"
               title="Copiar enlace del writeup"
             >
               {shareCopy.copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[#7edc73]" />
-                  <span className="text-[#7edc73] font-bold text-[11px]">COPIADO</span>
+                  <Check className="h-3.5 w-3.5 text-[#91c48b]" />
+                  <span className="text-[#91c48b] font-bold text-[11px]">COPIADO</span>
                 </>
               ) : (
                 <>
@@ -141,21 +142,21 @@ export const WriteupPage: React.FC<WriteupPageProps> = ({ writeup, onBack }) => 
       {/* Main Container Layout - Expanded Horizontal Space */}
       <div className="mx-auto max-w-[1720px] w-full px-4 py-8 sm:px-8 lg:px-10">
         {/* Machine Metadata Hero Banner */}
-        <div className="mb-8 rounded-xl border border-[#242936] bg-gradient-to-b from-[#141822] via-[#10141c] to-[#0c0e14] p-6 sm:p-8 shadow-xl relative overflow-hidden">
-          {/* Subtle Cyber Grid Background overlay */}
-          <div className="pointer-events-none absolute inset-0 opacity-5 bg-[linear-gradient(to_right,#39bae6_1px,transparent_1px),linear-gradient(to_bottom,#39bae6_1px,transparent_1px)] bg-[size:24px_24px]" />
+        <div data-reveal className="mb-8 rounded-xl border border-[#242936] bg-gradient-to-b from-[#141822] via-[#10141c] to-[#0c0e14] p-6 sm:p-8 shadow-card relative overflow-hidden">
+          {/* Constelación mini — reemplaza la reja cyber del hero (L2) */}
+          <HeroConstellation />
 
           <div className="relative z-10 space-y-4">
             {/* Top Badges — only fields the real data has (no invented values) */}
             {view.chips.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono">
                 {view.chips.map((chip) => (
                   <span
                     key={chip.kind}
                     className={`rounded border px-3 py-1 text-[11px] font-bold ${CHIP_TONE_CLASS[chip.tone]}`}
                   >
                     {chip.kind === 'platform' && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#39bae6] shadow-[0_0_6px_#39bae6]" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#60a7bf]" />
                     )}
                     {chip.label}
                   </span>
@@ -163,8 +164,8 @@ export const WriteupPage: React.FC<WriteupPageProps> = ({ writeup, onBack }) => 
               </div>
             )}
 
-            {/* Machine Title with Glowing Gradient */}
-            <h1 className="font-sans text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-white via-[#6ad5ff] to-[#7edc73] bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(106,213,255,0.25)]">
+            {/* Machine Title — Inter semibold, solid color (elegance pass) */}
+            <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#e1e1e1]">
               {view.title}
             </h1>
 
@@ -179,13 +180,13 @@ export const WriteupPage: React.FC<WriteupPageProps> = ({ writeup, onBack }) => 
             {writeupTags.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <span className="text-[11px] font-mono text-[#5a6673] uppercase tracking-wider mr-1 flex items-center gap-1.5 font-semibold">
-                  <Tag className="h-3 w-3 text-[#39bae6]" />
+                  <Tag className="h-3 w-3 text-[#60a7bf]" />
                   TAGS:
                 </span>
                 {writeupTags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded border border-[#242936] bg-[#141821] px-2.5 py-1 text-[11px] font-mono text-[#879299] hover:border-[#39bae6]/40 hover:text-[#e0e2ec] transition-colors"
+                    className="rounded border border-[#242936] bg-[#141821] px-2.5 py-1 text-[11px] font-mono text-[#879299] hover:border-[#60a7bf]/40 hover:text-[#e1e1e1] transition-colors"
                   >
                     {tag}
                   </span>
@@ -199,7 +200,7 @@ export const WriteupPage: React.FC<WriteupPageProps> = ({ writeup, onBack }) => 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 xl:gap-10">
           {/* Main Article Content Column (Left, spacious) */}
           <main className="lg:col-span-8 xl:col-span-8 2xl:col-span-9 min-w-0">
-            <div className="rounded-xl border border-[#1b1f29] bg-[#121620]/70 p-6 sm:p-8 shadow-2xl backdrop-blur-sm">
+            <div data-reveal className="detail-article rounded-xl border border-[#1b1f29] bg-[#121620]/70 p-6 sm:p-8 shadow-card backdrop-blur-sm">
               {/* Body: the REAL markdown (writeup.markdownContent from the
                   pipeline), never template content. */}
               <MarkdownRenderer
@@ -215,11 +216,11 @@ export const WriteupPage: React.FC<WriteupPageProps> = ({ writeup, onBack }) => 
           >
             <div className="sticky top-20 space-y-6">
               {/* 1. SECCIÓN ÍNDICE // TABLE OF CONTENTS (Completo, sin barra de scroll interna) */}
-              <div className="rounded-xl border border-[#242936] bg-[#121620] p-5 shadow-lg">
+              <div data-reveal className="rounded-xl border border-[#242936] bg-[#121620] p-5 shadow-card">
                 <div className="flex items-center justify-between border-b border-[#1b1f29] pb-3 mb-4">
                   <div className="flex items-center gap-2">
-                    <Hash className="h-4 w-4 text-[#39bae6]" />
-                    <h3 className="font-sans text-xs font-bold uppercase tracking-wider text-white">
+                    <Hash className="h-4 w-4 text-[#60a7bf]" />
+                    <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-white">
                       ÍNDICE DEL WRITEUP
                     </h3>
                   </div>
@@ -247,11 +248,11 @@ export const WriteupPage: React.FC<WriteupPageProps> = ({ writeup, onBack }) => 
 
                       // Colors by level
                       const levelColor = {
-                        1: 'text-[#6ad5ff]',
-                        2: 'text-[#7edc73]',
-                        3: 'text-[#f4c05b]',
-                        4: 'text-[#39bae6]',
-                        5: 'text-[#bce9ff]',
+                        1: 'text-[#8cc6dd]',
+                        2: 'text-[#91c48b]',
+                        3: 'text-[#d2b57d]',
+                        4: 'text-[#60a7bf]',
+                        5: 'text-[#cbe4f0]',
                         6: 'text-[#bdc8cf]',
                       }[h.level];
 
@@ -259,9 +260,9 @@ export const WriteupPage: React.FC<WriteupPageProps> = ({ writeup, onBack }) => 
                         <button
                           key={h.id}
                           onClick={() => scrollToHeading(h.id)}
-                          className={`group flex w-full items-center gap-2 rounded px-2.5 py-1.5 text-left transition-all ${indentClass} ${
+                          className={`group flex w-full items-center gap-2 rounded px-2.5 py-1.5 text-left transition-all duration-350 ease-elegant ${indentClass} ${
                             isActive
-                              ? 'bg-[#39bae6]/15 text-[#6ad5ff] font-bold shadow-[inset_3px_0_0_#39bae6]'
+                              ? 'bg-[#60a7bf]/15 text-[#8cc6dd] font-bold shadow-[inset_3px_0_0_#60a7bf]'
                               : `${levelColor} hover:bg-[#181d29] hover:brightness-125`
                           }`}
                         >
@@ -274,9 +275,9 @@ export const WriteupPage: React.FC<WriteupPageProps> = ({ writeup, onBack }) => 
                   )}
                 </div>
 
-                <div className="mt-4 border-t border-[#1b1f29] pt-2.5 flex items-center justify-between text-[10px] text-[#5a6673]">
+                <div className="mt-4 border-t border-[#1b1f29] pt-2.5 flex items-center justify-between text-[10px] font-mono text-[#5a6673]">
                   <span>PROGRESO DE LECTURA</span>
-                  <span className="text-[#39bae6] font-bold">{readingProgress}%</span>
+                  <span className="text-[#60a7bf] font-bold">{readingProgress}%</span>
                 </div>
               </div>
 
@@ -284,11 +285,11 @@ export const WriteupPage: React.FC<WriteupPageProps> = ({ writeup, onBack }) => 
                   (frontmatter de la writeup, con fallback a la plantilla
                   curada; oculta si no hay) */}
               {machineLinks.length > 0 && (
-                <div className="rounded-xl border border-[#242936] bg-[#121620] p-5 shadow-lg">
+                <div data-reveal className="rounded-xl border border-[#242936] bg-[#121620] p-5 shadow-card">
                   <div className="flex items-center justify-between border-b border-[#1b1f29] pb-3 mb-3">
                     <div className="flex items-center gap-2">
-                      <Server className="h-4 w-4 text-[#7edc73]" />
-                      <h3 className="font-sans text-xs font-bold uppercase tracking-wider text-white">
+                      <Server className="h-4 w-4 text-[#60a7bf]" />
+                      <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-white">
                         ENLACES DE LA MÁQUINA
                       </h3>
                     </div>
@@ -301,18 +302,18 @@ export const WriteupPage: React.FC<WriteupPageProps> = ({ writeup, onBack }) => 
                         href={link.url}
                         target={link.url.startsWith('http') ? '_blank' : '_self'}
                         rel="noopener noreferrer"
-                        className="group flex flex-col rounded-lg border border-[#1b1f29] bg-[#0c0f16] p-3 transition-all hover:border-[#7edc73]/40 hover:bg-[#141924]"
+                        className="group flex flex-col rounded-lg border border-[#1b1f29] bg-[#0c0f16] p-3 shadow-card transition-all duration-450 ease-elegant hover:-translate-y-1 hover:border-[#60a7bf]/40 hover:bg-[#141924] hover:shadow-card-hover text-[#60a7bf] underline decoration-[#60a7bf]/40 underline-offset-4 hover:decoration-[#60a7bf]"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-xs text-white group-hover:text-[#7edc73] transition-colors truncate">
+                          <span className="font-semibold text-xs text-white group-hover:text-[#60a7bf] transition-colors truncate">
                             {link.title}
                           </span>
-                          <ExternalLink className="h-3 w-3 text-[#5a6673] group-hover:text-[#7edc73] shrink-0" />
+                          <ExternalLink className="h-3 w-3 text-[#5a6673] group-hover:text-[#60a7bf] shrink-0" />
                         </div>
                         {link.badge && (
                           <div className="mt-1 flex items-center gap-1.5 text-[10px] font-mono text-[#879299]">
-                            <span className="h-1 w-1 rounded-full bg-[#7edc73]" />
-                            <span className="text-[#7edc73] font-semibold">{link.badge}</span>
+                            <span className="h-1 w-1 rounded-full bg-[#60a7bf]" />
+                            <span className="text-[#60a7bf] font-semibold">{link.badge}</span>
                           </div>
                         )}
                       </a>
@@ -325,11 +326,11 @@ export const WriteupPage: React.FC<WriteupPageProps> = ({ writeup, onBack }) => 
                   (frontmatter de la writeup, con fallback a la plantilla
                   curada; oculta si no hay) */}
               {toolLinks.length > 0 && (
-                <div className="rounded-xl border border-[#242936] bg-[#121620] p-5 shadow-lg">
+                <div data-reveal className="rounded-xl border border-[#242936] bg-[#121620] p-5 shadow-card">
                   <div className="flex items-center justify-between border-b border-[#1b1f29] pb-3 mb-3">
                     <div className="flex items-center gap-2">
-                      <Wrench className="h-4 w-4 text-[#f4c05b]" />
-                      <h3 className="font-sans text-xs font-bold uppercase tracking-wider text-white">
+                      <Wrench className="h-4 w-4 text-[#d2b57d]" />
+                      <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-white">
                         HERRAMIENTAS & OTROS LINKS
                       </h3>
                     </div>
@@ -342,19 +343,19 @@ export const WriteupPage: React.FC<WriteupPageProps> = ({ writeup, onBack }) => 
                         href={tool.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group block rounded-lg border border-[#1b1f29] bg-[#0c0f16] p-3 transition-all hover:border-[#f4c05b]/40 hover:bg-[#141924]"
+                        className="group block rounded-lg border border-[#1b1f29] bg-[#0c0f16] p-3 shadow-card transition-all duration-450 ease-elegant hover:-translate-y-1 hover:border-[#d2b57d]/40 hover:bg-[#141924] hover:shadow-card-hover text-[#60a7bf] underline decoration-[#60a7bf]/40 underline-offset-4 hover:decoration-[#60a7bf]"
                       >
                         <div className="flex items-center justify-between gap-2 mb-1.5">
-                          <span className="font-semibold text-xs text-white group-hover:text-[#f4c05b] transition-colors truncate">
+                          <span className="font-semibold text-xs text-white group-hover:text-[#d2b57d] transition-colors truncate">
                             {tool.name}
                           </span>
                           <div className="flex items-center gap-1.5 shrink-0">
                             {tool.githubStars && (
-                              <span className="rounded bg-[#1a202c] px-1.5 py-0.5 text-[9px] text-[#f4c05b]">
+                              <span className="rounded bg-[#1a202c] px-1.5 py-0.5 text-[9px] font-mono text-[#d2b57d]">
                                 {tool.githubStars}
                               </span>
                             )}
-                            <ExternalLink className="h-3 w-3 text-[#5a6673] group-hover:text-[#f4c05b]" />
+                            <ExternalLink className="h-3 w-3 text-[#5a6673] group-hover:text-[#d2b57d]" />
                           </div>
                         </div>
 
@@ -364,11 +365,11 @@ export const WriteupPage: React.FC<WriteupPageProps> = ({ writeup, onBack }) => 
 
                         <div className="mt-2.5 flex items-center gap-1.5">
                           {tool.developedByAuthor ? (
-                            <span className="rounded border border-[#39bae6]/30 bg-[#39bae6]/10 px-2 py-0.5 text-[9px] font-bold text-[#6ad5ff]">
+                            <span className="rounded border border-[#60a7bf]/30 bg-[#60a7bf]/10 px-2 py-0.5 text-[9px] font-bold font-mono text-[#8cc6dd]">
                               [DESARROLLADA POR MÍ]
                             </span>
                           ) : (
-                            <span className="rounded border border-[#1b1f29] bg-[#141822] px-2 py-0.5 text-[9px] text-[#879299]">
+                            <span className="rounded border border-[#1b1f29] bg-[#141822] px-2 py-0.5 text-[9px] font-mono text-[#879299]">
                               [RECURSO / REF]
                             </span>
                           )}

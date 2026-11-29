@@ -87,9 +87,9 @@ const StatePanel: React.FC<{ children: React.ReactNode; tone?: 'default' | 'erro
 }) => {
   const toneClass =
     tone === 'error'
-      ? 'border-[#f07178]/30 bg-[#f07178]/5'
+      ? 'border-[#d38e91]/30 bg-[#d38e91]/5'
       : tone === 'pending'
-      ? 'border-[#e6b450]/30 bg-[#e6b450]/5'
+      ? 'border-[#c4a972]/30 bg-[#c4a972]/5'
       : 'border-[#1b1f29] bg-[#10141c]';
   return (
     <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-12 flex-1">
@@ -101,7 +101,7 @@ const StatePanel: React.FC<{ children: React.ReactNode; tone?: 'default' | 'erro
 export const DetailLoading: React.FC<{ requestedPath: string }> = ({ requestedPath }) => (
   <StatePanel>
     <p className="font-mono text-xs text-[#879299]">
-      <span className="text-[#39bae6]">&gt;</span> CARGANDO CONTENIDO DESDE EL PIPELINE ...
+      <span className="text-[#60a7bf]">&gt;</span> CARGANDO CONTENIDO DESDE EL PIPELINE ...
     </p>
     <p className="mt-2 break-all font-mono text-[11px] text-[#5a6673]">{requestedPath}</p>
   </StatePanel>
@@ -114,16 +114,16 @@ export const DetailMissing: React.FC<{
   backLabel: string;
 }> = ({ kind, identifier, backTo, backLabel }) => (
   <StatePanel>
-    <p className="font-mono text-sm font-bold tracking-wider text-[#e0e2ec]">
+    <p className="font-mono text-sm font-bold tracking-wider text-[#e1e1e1]">
       {kind} NO ENCONTRADO
     </p>
     <p className="mt-2 break-all font-mono text-[11px] text-[#879299]">
-      <span className="text-[#f07178]">&gt;</span> {identifier} NO EXISTE EN EL PIPELINE DE
+      <span className="text-[#d38e91]">&gt;</span> {identifier} NO EXISTE EN EL PIPELINE DE
       CONTENIDO (/index.json)
     </p>
     <Link
       to={backTo}
-      className="mt-6 inline-flex items-center gap-2 rounded border border-[#242936] bg-[#141821] px-4 py-2 font-mono text-xs font-semibold tracking-wider text-[#bdc8cf] transition-all hover:border-[#39bae6] hover:text-[#6ad5ff]"
+      className="mt-6 inline-flex items-center gap-2 rounded border border-[#242936] bg-[#141821] px-4 py-2 font-mono text-xs font-semibold tracking-wider text-[#bdc8cf] transition-all hover:border-[#60a7bf] hover:text-[#8cc6dd]"
     >
       <span>&lt;</span> VOLVER A {backLabel}
     </Link>
@@ -136,13 +136,13 @@ export const DetailProblem: React.FC<{ message: string; backTo: string; backLabe
   backLabel,
 }) => (
   <StatePanel tone="error">
-    <p className="font-mono text-xs text-[#f07178]">
-      <span className="text-[#39bae6]">&gt;</span> ERROR: NO SE PUDO CARGAR EL CONTENIDO
+    <p className="font-mono text-xs text-[#d38e91]">
+      <span className="text-[#60a7bf]">&gt;</span> ERROR: NO SE PUDO CARGAR EL CONTENIDO
     </p>
     <p className="mt-2 break-words text-[11px] font-mono text-[#879299]">{message}</p>
     <Link
       to={backTo}
-      className="mt-6 inline-flex items-center gap-2 rounded border border-[#242936] bg-[#141821] px-4 py-2 font-mono text-xs font-semibold tracking-wider text-[#bdc8cf] transition-all hover:border-[#39bae6] hover:text-[#6ad5ff]"
+      className="mt-6 inline-flex items-center gap-2 rounded border border-[#242936] bg-[#141821] px-4 py-2 font-mono text-xs font-semibold tracking-wider text-[#bdc8cf] transition-all hover:border-[#60a7bf] hover:text-[#8cc6dd]"
     >
       <span>&lt;</span> VOLVER A {backLabel}
     </Link>
@@ -176,11 +176,11 @@ export const ContenidoPendiente: React.FC<ContenidoPendienteProps> = ({
   backLabel,
 }) => (
   <StatePanel tone="pending">
-    <p className="font-mono text-sm font-bold tracking-wider text-[#e6b450]">
+    <p className="font-mono text-sm font-bold tracking-wider text-[#c4a972]">
       CONTENIDO PENDIENTE
     </p>
     <p className="mx-auto mt-3 max-w-2xl font-mono text-[11px] leading-relaxed text-[#879299]">
-      <span className="text-[#39bae6]">&gt;</span> ESTA RUTA YA RESUELVE ESTE {kind} EN EL
+      <span className="text-[#60a7bf]">&gt;</span> ESTA RUTA YA RESUELVE ESTE {kind} EN EL
       PIPELINE REAL, PERO EL VISOR DE DETALLE TODAVÍA NO ESTÁ CONECTADO AL MARKDOWN REAL (MUESTRA
       CONTENIDO DE PLANTILLA). HASTA QUE ESO QUEDE CONECTADO SE MUESTRAN ABAJO LOS DATOS REALES
       DISPONIBLES — SIN DATOS INVENTADOS.
@@ -223,7 +223,7 @@ export const ContenidoPendiente: React.FC<ContenidoPendienteProps> = ({
     </div>
     <Link
       to={backTo}
-      className="mt-6 inline-flex items-center gap-2 rounded border border-[#242936] bg-[#141821] px-4 py-2 font-mono text-xs font-semibold tracking-wider text-[#bdc8cf] transition-all hover:border-[#39bae6] hover:text-[#6ad5ff]"
+      className="mt-6 inline-flex items-center gap-2 rounded border border-[#242936] bg-[#141821] px-4 py-2 font-mono text-xs font-semibold tracking-wider text-[#bdc8cf] transition-all hover:border-[#60a7bf] hover:text-[#8cc6dd]"
     >
       <span>&lt;</span> VOLVER A {backLabel}
     </Link>

@@ -1,0 +1,36 @@
+# Elegance pass: tipografía + limpieza de neon
+
+Header: pasada de seriedad/elegancia sobre el frontend STARKHACK. Análisis previo aprobado por el usuario; luz verde en esta sesión. Fuente display elegida por el usuario: serif editorial para H1.
+
+## Specs
+
+S1. Toda la prosa y TODOS los títulos usan Inter (cuerpo y títulos; H1 = Inter `font-semibold`, jerarquía por tamaño, sin serif); JetBrains Mono queda SOLO para labels caps, badges, telemetría y código. Body en `src/index.css` deja de ser mono. (Reescrito en L5: Instrument Serif retirado.)
+S2. `index.html` carga SOLO Inter (400;500;600;700) y JetBrains Mono (400;500;600;700) vía Google Fonts — la familia `Instrument+Serif` se quitó de la URL; `tailwind.config.js` sin entrada `display` en `fontFamily` (ningún `font-display` en `src/`). (Reescrito en L5.)
+S3. Escala única de títulos: H1 = `font-semibold` (Inter) / text-4xl→5xl (o 3xl→5xl en detalle) / tracking-tight / color sólido `#e0e2ec`, SIN serif, SIN gradiente ni drop-shadow neón. H2 = Inter 600. H3 = Inter 600 text-lg. Sin font-extrabold. (Reescrito en L5: la clase `font-display` se eliminó de sus 9 usos en 8 archivos.)
+S4. Limpieza de neon: los 6 H1 con gradiente cian→verde + drop-shadow neón quedan sólidos; los micro-dots con glow decorativo quedan planos (glow SOLO en badge ● STARK • ONLINE); los icon-tiles con halo neón quedan sin halo; verde `#7edc73` solo semántico (estado OK/online/activo); `shadow-glow-accent` máximo 3 usos primarios.
+S5. Un solo estilo de enlace en toda la web: cian `#39bae6` + underline offset + hover coherente.
+S6. Si un test fija una clase eliminada por S3/S4, se actualiza SOLO ese pin al nuevo contrato (mismo criterio que el pase del fondo viejo); ninguna otra aserción se toca.
+S7. Verificación final: `npx tsc --noEmit` exit 0, `npm run build` exit 0, `npx vitest run` 30 archivos / 747 tests en verde (o la cuenta tras updates de pins de S6, reportada).
+S8. Fondo del hero (L5, criterio del padre): el hero de `WriteupPage.tsx`/`ProjectPage.tsx` MANTIENE su tarjeta (border, gradiente, shadow-card, overflow-hidden) y reemplaza SÓLO la reja cyber-grid por `src/components/HeroConstellation.tsx` (nuevo): mini constelación estática y determinista (mulberry32 con semilla fija en ámbito de módulo, sin Math.random), ~20 nodos / ~24 aristas por emparejamiento por distancia, viewBox 1440×420 con `preserveAspectRatio="xMidYMid slice"`, `filter: blur(3px)` (más que los 1.5px del fondo principal), paleta cian `#39bae6` + ≤2 verdes `#7edc73` + 1 ámbar `#e6b450`, opacidades bajas (aristas 0.05–0.12, nodos 0.4–0.7), SIN paquetes / animaciones / viñeta, raíz `aria-hidden`; el contenido del hero queda en `relative z-10`.
+S9. Base más oscura (L3): el color base del sitio pasa de `#070a0f` a `#05070a` (~30% más oscuro, tinte azul-negro conservado — nunca negro puro — y aún distinto de las tarjetas `#10141c`) en `src/index.css` (body y scrollbar track), `src/App.tsx`, `src/components/Navbar.tsx`, `src/components/Footer.tsx` y SOLO la viñeta de `src/components/ConstellationBackground.tsx` (stops `rgba(5, 7, 10, …)`); sin tocar `#0b0e15` (scrim fijado por tests) ni ningún otro token de paleta.
+
+## Tasks
+
+T1 · Fundación tipográfica — `index.html`, `tailwind.config.js`, `src/index.css` (cargar Instrument Serif, font-display, body→Inter, conservar guard reduced-motion y tokens existentes) — worker foundation
+T2 · Home: Título+neon — `src/components/TerminalHero.tsx`, `NewsWriteups.tsx`, `FeaturedProjects.tsx` (S3 H1 whoami, S4 dots/iconos, S5 enlaces/CTAs) — worker B
+T3 · Directorios+detalle: títulos+neon — `src/components/WriteupsScreen.tsx`, `ProjectsScreen.tsx`, `WriteupPage.tsx`, `ProjectPage.tsx`, `MarkdownRenderer.tsx` (S3 H1, S4 dots/iconos/pills, S5) — worker C
+T4 · Resto: títulos+neon — `src/components/CertificationsScreen.tsx`, `AboutScreen.tsx`, `Navbar.tsx`, `Footer.tsx`, `MainframeTerminalModal.tsx`, `src/screens/NotFound.tsx` (S3 H1, S4, S5) — worker D
+T5 · Pins de tests + verificación final + sync `design/system.md` + reporte (S6, S7) — parent
+T6 · Corrección de elegancia (L5): retiro de Instrument Serif + normalización de títulos (S1-S3), reja→mini constelación en héroes (S8) y base más oscura #070a0f→#05070a (L3/S9) — `index.html`, `tailwind.config.js`, `src/index.css`, 8 archivos con `font-display`, `WriteupPage.tsx`/`ProjectPage.tsx`, `HeroConstellation.tsx` (nuevo), `App.tsx`/`Navbar.tsx`/`Footer.tsx`/viñeta, pins en `tests/styling.test.ts`, sync `design/system.md` — worker
+
+## Log
+
+L1 (verbatim): "me encanta esta muy bien el fondo colores y todo pero ahora si vamos a hacerlo elegante porque tiene muchos colores neon que proboca que la pagina pierda un poco la seriedad y lo elegante así que vamos a ganar elegancia y seriedad eliminandando colores donde no es necesario no es un circo tambien vamos a normalizar textos titulos subtitulos enlaces vamos a darles una fuenta elegante que vaya con respecto a la cosa que tiene así que damos seriedad y elegancia con esto claro priemro analiza la mejor opcion para cumplir con esos requisitos y luego te doo luz verde para continuar."
+L2 (decisión del usuario): combinación tipográfica = "Serif elegante para H1" (H1 serif / cuerpo Inter / labels mono). Análisis entregado: 82 glows + 45 micro-dots + 6 H1 con gradiente neón; font-mono 192 vs font-sans 42; pesos sin sistema; Space Grotesk declarada sin usar.
+L3 (luz verde): "Sí, luz verde" al plan completo vía ask_user_choice.
+L4 (T1-T5 completadas): fundación (Instrument Serif + body Inter, 0 pins rotos); T2/T3/T4 workers verdes 747/747 (H1 serif sólidos ×11, halos/dots aplanados, S5 link style inline); T5 parent: glow-accent 11→2 usos (≤3), 12 H3 font-bold→font-semibold, T5b worker: 6 raíces font-mono eliminadas con triaje 47 labels mono explícito / 46 elementos a Inter. Verificación final observada: tsc exit 0, build ✓ 1707 módulos, vitest 30/747, auditoría: 0 gradientes neón, 0 font-extrabold, 2 glow-accent, 0 raíces mono. design/system.md sincronizado (Typography, enlaces S5, presupuesto glow S4). S6: ningún pin requirió actualización (ningún test fijaba clases eliminadas).
+L5 (corrección de elegancia, verbatim):
+- L1 (verbatim): "listo vamos a quitar esa fuente como italica no le da elegancia mas bien descuadra el diseño normalizala bien para que quede todo igual."
+- L2 (verbatim, DELEGADO a criterio del padre): "ademas como extra en lo que es [Image#1] esa parte que es el titulo de las maquinas o el titulo de los proyectos no me gusta esa como reja que tiene de fondo mejor una versión pequeña dle fondo de constelaciones que utilizamos en el principal con un poco mas de blur o simplemente sin tarjeta lo dejo a mejor criterio tuyo." — criterio aplicado: la tarjeta del hero se CONSERVA (borde/gradiente/shadow-card/overflow-hidden) y sólo la reja cyber-grid se reemplaza por la mini constelación `HeroConstellation` (S8).
+- L3 (verbatim, alcance añadido): "tambien el color del fondo aslo mas oscuro." — criterio aplicado (padre): base `#070a0f` → `#05070a` en body/App/Navbar/Footer + viñeta (S9).
+S1-S3 reescritos (retirada de Instrument Serif, títulos Inter semibold) y S8/S9 + T6 añadidos; S4-S7 intactos. Verificación observada: tsc exit 0, build exit 0, vitest 30 archivos en verde (total reportado en el handoff).

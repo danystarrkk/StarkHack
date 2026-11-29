@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>01 · Aurora Abisal — estudio de fondo (STARKHACK)</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0e15;
+    --surface: #10141c;
+    --border: #1b1f29;
+    --text: #e0e2ec;
+    --muted: #879299;
+    --accent: #39bae6;
+    --accent-soft: #6ad5ff;
+    --success: #7edc73;
+    --warning: #e6b450;
+    --danger: #f07178;
+    --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: var(--mono); font-size: 14px; line-height: 1.6; overflow-x: hidden;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+
+  /* ── Cabecera del artboard ─────────────────────────────── */
+  .artboard-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 20px; flex-wrap: wrap; padding: 28px 0 20px; border-bottom: 1px solid var(--border);
+  }
+  .art-title { margin: 0; font-size: clamp(22px, 3vw, 32px); font-weight: 700; letter-spacing: -.5px; }
+  .art-sub { margin: 6px 0 0; color: var(--muted); font-size: 13px; max-width: 74ch; }
+  .art-badge {
+    font-size: 11px; letter-spacing: .1em; color: var(--accent); white-space: nowrap;
+    border: 1px solid rgba(57,186,230,.4); background: rgba(57,186,230,.08);
+    padding: 5px 10px; border-radius: 4px;
+  }
+
+  .sec-label { margin: 26px 0 12px; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .sec-label .idx { color: var(--accent); }
+
+  /* ── Escenario de fondo (puro, sin contenido) ───────────── */
+  .stage, .demo {
+    position: relative; overflow: hidden; min-height: 70vh;
+    border: 1px solid var(--border); border-radius: 8px; background: var(--bg);
+  }
+  .demo { display: flex; flex-direction: column; }
+
+  /* ── AURORA ABISAL: blooms volumétricos + grano + viñeta ── */
+  .aurora { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
+  .bloom {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    transform-origin: 50% 50%; will-change: transform;
+  }
+  /* cian profundo — arriba izquierda */
+  .b1 {
+    width: 56vw; height: 56vw; left: -14vw; top: -16vh;
+    background: radial-gradient(circle at 50% 50%,
+      rgba(57,186,230,.32) 0%, rgba(57,186,230,.15) 36%, rgba(57,186,230,.04) 56%, rgba(57,186,230,0) 72%);
+    animation: drift-a 34s ease-in-out infinite alternate;
+  }
+  /* cian claro — flanco derecho */
+  .b2 {
+    width: 46vw; height: 46vw; right: -10vw; top: 6vh;
+    background: radial-gradient(circle at 50% 50%,
+      rgba(106,213,255,.28) 0%, rgba(106,213,255,.13) 36%, rgba(106,213,255,0) 70%);
+    animation: drift-b 28s ease-in-out infinite alternate;
+  }
+  /* verde bioluminiscente — abajo izquierda */
+  .b3 {
+    width: 44vw; height: 44vw; left: -8vw; bottom: -16vh;
+    background: radial-gradient(circle at 50% 50%,
+      rgba(126,220,115,.16) 0%, rgba(126,220,115,.07) 40%, rgba(126,220,115,0) 72%);
+    animation: drift-c 40s ease-in-out infinite alternate;
+  }
+  /* ámbar contenido — arriba derecha */
+  .b4 {
+    width: 26vw; height: 26vw; right: 8vw; top: -8vh;
+    background: radial-gradient(circle at 50% 50%,
+      rgba(230,180,80,.13) 0%, rgba(230,180,80,.05) 45%, rgba(230,180,80,0) 72%);
+    animation: drift-d 22s ease-in-out infinite alternate;
+  }
+  /* cian tenue — abajo derecha */
+  .b5 {
+    width: 52vw; height: 52vw; right: -14vw; bottom: -18vh;
+    background: radial-gradient(circle at 50% 50%,
+      rgba(57,186,230,.20) 0%, rgba(57,186,230,.09) 38%, rgba(57,186,230,0) 72%);
+    animation: drift-e 30s ease-in-out infinite alternate;
+  }
+  /* resplandor central bajo — mantiene calmo el centro del campo */
+  .b6 {
+    width: 64vw; height: 40vw; left: 18vw; bottom: -10vh;
+    background: radial-gradient(ellipse at 50% 50%,
+      rgba(106,213,255,.07) 0%, rgba(106,213,255,0) 70%);
+    animation: drift-f 36s ease-in-out infinite alternate, breathe 30s ease-in-out infinite alternate;
+  }
+  /* grano / dither estático — rompe el banding de los gradientes */
+  .grain {
+    position: absolute; inset: -2px; pointer-events: none;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(224,226,236,.02) 0 1px, rgba(224,226,236,0) 1px 3px),
+      repeating-linear-gradient(90deg, rgba(11,14,21,.22) 0 1px, rgba(11,14,21,0) 1px 4px);
+    opacity: .55;
+  }
+  /* centro calmado + viñeta — el texto tiene dónde apoyarse */
+  .veil {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 62% 56% at 50% 45%, rgba(11,14,21,.55) 0%, rgba(11,14,21,.26) 45%, rgba(11,14,21,0) 76%),
+      radial-gradient(ellipse at center, rgba(11,14,21,0) 38%, rgba(11,14,21,.72) 100%);
+  }
+
+  @keyframes drift-a { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(7%,6%,0) scale(1.07); } }
+  @keyframes drift-b { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(-6%,-5%,0) scale(1.06); } }
+  @keyframes drift-c { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(5%,-7%,0) scale(1.05); } }
+  @keyframes drift-d { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(-8%,6%,0) scale(1.10); } }
+  @keyframes drift-e { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(-5%,-6%,0) scale(1.06); } }
+  @keyframes drift-f { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(-4%,4%,0) scale(1.05); } }
+  @keyframes breathe { from { opacity: .6; } to { opacity: 1; } }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+  /* ── Demo: contenido real sobre el fondo ────────────────── */
+  .demo-inner {
+    position: relative; z-index: 1; flex: 1;
+    display: flex; flex-direction: column; gap: 20px; padding: 24px;
+  }
+  .statusbar {
+    position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; padding: 10px 18px; font-size: 12px;
+    background: rgba(11,14,21,.92); border: 1px solid var(--border); border-radius: 6px;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .brand { font-weight: 700; letter-spacing: .12em; color: var(--text); }
+  .brand .mark { color: var(--accent); }
+  .navlinks { display: flex; gap: 16px; flex-wrap: wrap; }
+  .navlinks a { color: var(--muted); }
+  .navlinks a:hover { color: var(--accent); text-decoration: none; }
+  .live {
+    display: inline-flex; gap: 6px; align-items: center; white-space: nowrap;
+    color: var(--success); font-size: 11px; letter-spacing: .08em;
+  }
+  .live .dot { animation: pulse 2.4s ease-in-out infinite; }
+
+  .hero-copy {
+    position: relative; z-index: 2; max-width: 760px; padding: 26px 28px;
+    background: rgba(11,14,21,.86); border: 1px solid var(--border); border-radius: 8px;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .kicker { margin: 0 0 14px; font-size: 11.5px; letter-spacing: .06em; color: var(--muted); }
+  .kicker .ok { color: var(--success); }
+  .hero-h1 {
+    margin: 0 0 14px; font-size: clamp(28px, 4.4vw, 50px); line-height: 1.12;
+    letter-spacing: -1px; font-weight: 700; color: var(--text);
+  }
+  .cursor {
+    display: inline-block; width: .55ch; height: .9em; margin-left: .12ch;
+    background: var(--accent); box-shadow: 0 0 10px var(--accent);
+    vertical-align: text-bottom; animation: blink 1s step-start infinite;
+  }
+  .lede { margin: 0 0 18px; max-width: 62ch; font-size: 14.5px; color: var(--text); }
+  .lede b { color: var(--accent-soft); font-weight: 700; }
+  .btn {
+    font: inherit; font-size: 13px; padding: 11px 20px; border-radius: 4px; cursor: pointer;
+    background: rgba(11,14,21,.9); border: 1px solid var(--accent); color: var(--accent);
+    transition: border-color .2s, color .2s, transform .2s;
+  }
+  .btn:hover { border-color: var(--accent-soft); color: var(--accent-soft); transform: translateY(-2px); }
+
+  .card {
+    position: relative; z-index: 2; max-width: 760px; overflow: hidden;
+    background: rgba(16,20,28,.9); border: 1px solid var(--border); border-radius: 8px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .card-head {
+    display: flex; justify-content: space-between; gap: 12px; padding: 8px 16px;
+    background: rgba(11,14,21,.85); border-bottom: 1px solid var(--border);
+    font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  }
+  .wrow {
+    display: grid; grid-template-columns: 118px 1fr auto auto; gap: 18px; align-items: center; padding: 16px 18px;
+  }
+  .wdate { font-size: 11.5px; color: var(--muted); }
+  .wtitle { font-size: 15px; font-weight: 700; color: var(--text); }
+  .wplat { font-size: 11.5px; color: var(--muted); }
+  .badge-med {
+    font-size: 10.5px; letter-spacing: .08em; white-space: nowrap; padding: 3px 9px; border-radius: 3px;
+    color: var(--warning); border: 1px solid rgba(230,180,80,.4); background: rgba(230,180,80,.08);
+  }
+
+  /* ── Ficha técnica ──────────────────────────────────────── */
+  .ficha { margin: 40px 0 0; }
+  .ficha h2 { margin: 0 0 14px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  .ficha h2 .idx { color: var(--accent); }
+  .spec-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  table.spec { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .spec th, .spec td { text-align: left; vertical-align: top; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .spec tr:last-child th, .spec tr:last-child td { border-bottom: 0; }
+  .spec th {
+    width: 230px; font-weight: 500; font-size: 11.5px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted); background: rgba(11,14,21,.5);
+  }
+  .spec td { color: var(--text); }
+  .spec td .soft { color: var(--muted); }
+
+  .foot {
+    margin: 40px 0 56px; padding-top: 20px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+
+  /* ── Responsive ─────────────────────────────────────────── */
+  @media (max-width: 1000px) {
+    .wrap { padding: 0 24px; }
+    .demo-inner { padding: 18px; }
+    .hero-copy { padding: 22px 20px; }
+    .wrow { grid-template-columns: 1fr auto; gap: 8px 14px; }
+    .wdate { order: 1; }
+    .badge-med { order: 2; justify-self: end; }
+    .wtitle { order: 3; grid-column: 1 / -1; }
+    .wplat { order: 4; grid-column: 1 / -1; }
+    .spec th { width: 190px; }
+  }
+  @media (max-width: 700px) {
+    .wrap { padding: 0 16px; }
+    .artboard-head { padding-top: 20px; }
+    .statusbar { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .navlinks { gap: 12px; font-size: 11.5px; }
+    .hero-copy { padding: 20px 16px; }
+    .hero-h1 { letter-spacing: -.5px; }
+    .demo-inner { padding: 12px; gap: 14px; }
+    .card-head { flex-direction: column; gap: 4px; }
+    .spec th { display: block; width: auto; padding: 12px 16px 2px; border-bottom: 0; background: transparent; }
+    .spec td { display: block; padding: 2px 16px 12px; }
+    .spec tr { display: block; border-bottom: 1px solid var(--border); }
+    .spec tr:last-child { border-bottom: 0; }
+  }
+
+  /* ── Reduced motion: composición estática, todo legible ─── */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="artboard-head wrap">
+  <div>
+    <p class="art-title">01 · Aurora Abisal</p>
+    <p class="art-sub">Estudio de fondo para el lienzo de rediseño — blooms bioluminiscentes en capas volumétricas sobre el abismo, para juzgarlos a escala real y con contenido encima.</p>
+  </div>
+  <span class="art-badge">// FONDO — DIRECCIÓN 1/4</span>
+</header>
+
+<main class="wrap">
+
+  <p class="sec-label"><span class="idx">[ escena ]</span> fondo a escala real — sin contenido encima</p>
+
+  <section class="stage" aria-hidden="true">
+    <div class="aurora">
+      <span class="bloom b1"></span>
+      <span class="bloom b2"></span>
+      <span class="bloom b3"></span>
+      <span class="bloom b4"></span>
+      <span class="bloom b5"></span>
+      <span class="bloom b6"></span>
+      <span class="grain"></span>
+      <span class="veil"></span>
+    </div>
+  </section>
+
+  <p class="sec-label"><span class="idx">[ demo ]</span> contenido real sobre el fondo — legibilidad verificada</p>
+
+  <section class="demo" aria-label="Demostración de contenido real sobre el fondo Aurora Abisal">
+    <div class="aurora" aria-hidden="true">
+      <span class="bloom b1"></span>
+      <span class="bloom b2"></span>
+      <span class="bloom b3"></span>
+      <span class="bloom b4"></span>
+      <span class="bloom b5"></span>
+      <span class="bloom b6"></span>
+      <span class="grain"></span>
+      <span class="veil"></span>
+    </div>
+
+    <div class="demo-inner">
+
+      <div class="statusbar">
+        <span class="brand"><span class="mark" aria-hidden="true">×͜×</span> STARKHACK</span>
+        <nav class="navlinks" aria-label="Navegación de muestra">
+          <a href="#">Home</a>
+          <a href="#">Writeups</a>
+          <a href="#">Projects</a>
+          <a href="#">Certifications</a>
+          <a href="#">About</a>
+        </nav>
+        <span class="live"><span class="dot" aria-hidden="true">●</span> STARK • ONLINE</span>
+      </div>
+
+      <div class="hero-copy">
+        <p class="kicker">[ sesión <span class="ok">establecida</span> ] · uid 1000(stark) · tty/0</p>
+        <h1 class="hero-h1">stark rompe cajas y construye herramientas<span class="cursor" aria-hidden="true"></span></h1>
+        <p class="lede">Portfolio de <b>stark</b> — pentester en formación y frontend. Escribo <b>writeups</b> de las máquinas que rompo y documento todo lo que aprendo.</p>
+        <button class="btn" type="button">ver writeups</button>
+      </div>
+
+      <article class="card" aria-label="Writeup de muestra">
+        <div class="card-head">
+          <span>[ última intrusion ]</span>
+          <span>log · 19 writeups</span>
+        </div>
+        <div class="wrow">
+          <span class="wdate">2026-11-08</span>
+          <span class="wtitle">Jackpot</span>
+          <span class="wplat">TryHackMe</span>
+          <span class="badge-med">Medium</span>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="ficha" aria-labelledby="ficha-h">
+    <h2 id="ficha-h"><span class="idx">[ ficha ]</span> ficha técnica — 01 aurora abisal</h2>
+    <div class="spec-wrap">
+      <table class="spec">
+        <tbody>
+          <tr>
+            <th scope="row">Técnica</th>
+            <td>Seis blooms de <code>radial-gradient</code> (cian <span class="soft">#39bae6</span>/<span class="soft">#6ad5ff</span>, verde <span class="soft">#7edc73</span>, un ámbar contenido <span class="soft">#e6b450</span>) en capas absolutas sobre <span class="soft">#0b0e15</span>; grano estático por <code>repeating-linear-gradient</code>; centro calmado + viñeta con radiales superpuestos.</td>
+          </tr>
+          <tr>
+            <th scope="row">Movimiento</th>
+            <td>Drift de <span class="soft">22–40 s</span>, <code>ease-in-out infinite alternate</code>: <code>translate3d</code> de ±4–8 % y <code>scale</code> 1 → 1.05–1.10; respiración de opacidad 0.6 → 1 en 30 s en el resplandor central. Solo <code>transform</code>/<code>opacity</code>.</td>
+          </tr>
+          <tr>
+            <th scope="row">Fallback reduced-motion</th>
+            <td>Con <code>prefers-reduced-motion: reduce</code> se anula toda animación/transición: cada bloom queda en su posición autorada (arriba-izquierda, flanco derecho, abajo-izquierda, arriba-derecha, abajo-derecha y centro-bajo) y la composición conserva grano, viñeta y centro calmado; el cursor del H1 queda sólido (sin parpadeo) y el pulso del dot ONLINE queda fijo. El fondo se lee estático y legible.</td>
+          </tr>
+          <tr>
+            <th scope="row">Rendimiento</th>
+            <td>Compositor-only: <code>transform</code>/<code>opacity</code>; ningún <code>filter</code>/<code>blur</code> se anima (el suavizado es inherente a las paradas radiales anchas) y no hay cambios de layout. 6 capas de gradiente + 2 capas estáticas por sección.</td>
+          </tr>
+          <tr>
+            <th scope="row">Cuándo usarlo</th>
+            <td>Portada/hero y secciones de impacto con poco texto central; tarjetas y barras de estado con scrim propio. No como fondo único de listas densas sin panel.</td>
+          </tr>
+          <tr>
+            <th scope="row">Riesgos</th>
+            <td>Contraste en zonas brillantes: cualquier texto apoyado directamente sobre un bloom necesita scrim (peor caso medido: texto secundario sobre la tarjeta, <span class="soft">5.46:1</span>); el ámbar puede competir con badges <code>warning</code>; en móvil el drift se percibe más rápido.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>STARKHACK · estudio de fondos · dirección 1/4 — autocontenido, sin dependencias externas</span>
+    <span>solo CSS · tokens de design/system.md</span>
+  </footer>
+
+</main>
+
+</body>
+</html>

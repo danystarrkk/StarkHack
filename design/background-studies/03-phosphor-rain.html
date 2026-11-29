@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>03 · Lluvia Fósforo — estudio de fondo</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0e15;
+    --surface: #10141c;
+    --border: #1b1f29;
+    --text: #e0e2ec;
+    --muted: #879299;
+    --accent: #39bae6;
+    --accent-soft: #6ad5ff;
+    --success: #7edc73;
+    --warning: #e6b450;
+    --danger: #f07178;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- Cabecera del artboard ---------- */
+  .strip { border-bottom: 1px solid var(--border); background: var(--bg); }
+  .strip-inner {
+    max-width: 1200px; margin: 0 auto; padding: 22px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+  }
+  .strip-title { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: .02em; }
+  .strip-sub { margin: 5px 0 0; font-size: 12.5px; color: var(--muted); }
+  .badge-top {
+    font-size: 11px; letter-spacing: .1em; color: var(--accent);
+    border: 1px solid rgba(57,186,230,.4); background: rgba(57,186,230,.08);
+    padding: 5px 10px; border-radius: 4px; white-space: nowrap;
+  }
+
+  /* ---------- Escenario puro de fondo ---------- */
+  .stage {
+    position: relative; overflow: hidden;
+    min-height: 70vh; border-bottom: 1px solid var(--border);
+  }
+
+  /* ---------- Lluvia de fósforo: 3 planos de profundidad ---------- */
+  .rain {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg,
+      rgba(11,14,21,0) 0%, rgba(11,14,21,.16) 5%, rgba(11,14,21,.52) 11%,
+      #0b0e15 19%, #0b0e15 81%,
+      rgba(11,14,21,.52) 89%, rgba(11,14,21,.16) 95%, rgba(11,14,21,0) 100%);
+    mask-image: linear-gradient(180deg,
+      rgba(11,14,21,0) 0%, rgba(11,14,21,.16) 5%, rgba(11,14,21,.52) 11%,
+      #0b0e15 19%, #0b0e15 81%,
+      rgba(11,14,21,.52) 89%, rgba(11,14,21,.16) 95%, rgba(11,14,21,0) 100%);
+  }
+  /* Viñeta: los bordes se disuelven en el fondo; el centro queda despejado. */
+  .rain::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 120% 112% at 50% 50%,
+        rgba(11,14,21,0) 56%, rgba(11,14,21,.18) 84%, rgba(11,14,21,.38) 100%),
+      radial-gradient(ellipse 50% 62% at 50% 48%,
+        rgba(11,14,21,.6) 0%, rgba(11,14,21,.28) 55%, rgba(11,14,21,0) 80%);
+  }
+
+  /* Planos: lejano (tenue, lento, desenfocado) · medio · próximo (grande, rápido, brillante) */
+  .col {
+    position: absolute; top: 0; height: 100%;
+    --tc: 57,186,230; --dur: 38s; --fs: 14px; --a: .08;
+    --ta: .3; --th: 4.5em; --ha: .45; --oa: .72;
+  }
+  .col.far  { --dur: 55s; --fs: 11px;  --ta: .16; --th: 3.2em; --ha: .3;  --oa: .55; }
+  .col.mid  { --dur: 38s; --fs: 14px;  --ta: .3;  --th: 4.5em; --ha: .45; --oa: .72; }
+  .col.near { --dur: 24s; --fs: 19px;  --tc: 106,213,255; --ta: .44; --th: 6em; --ha: .6; --oa: .85; }
+  .col.gr   { --tc: 126,220,115; }
+
+  .g {
+    position: absolute; left: 0; top: var(--t, 0%); white-space: nowrap;
+    font-family: var(--mono); font-size: var(--fs, 14px); font-weight: 600;
+    letter-spacing: .06em; line-height: 1;
+    color: rgba(var(--tc), var(--a, .08));
+    animation: caer var(--dur, 38s) linear infinite;
+    animation-delay: var(--d, 0s);
+  }
+  .far .g { filter: blur(.4px); }
+  .near .g { text-shadow: 0 0 6px rgba(var(--tc), calc(var(--a) * 1.5)); }
+
+  /* Estela de fósforo: la gota cae con cola luminosa hacia arriba. */
+  .g::before {
+    content: ""; position: absolute; left: 50%; bottom: calc(100% - .08em);
+    width: .42em; height: var(--th, 4.5em);
+    transform: translateX(-50%);
+    border-radius: .18em .18em .3em .3em;
+    background: linear-gradient(180deg, rgba(var(--tc), 0) 0%, rgba(var(--tc), var(--ta, .3)) 100%);
+    box-shadow: 0 0 7px rgba(var(--tc), calc(var(--ta, .3) * .55));
+  }
+  .g.head {
+    color: rgba(var(--tc), var(--ha, .45));
+    font-weight: 700;
+    text-shadow: 0 0 9px rgba(var(--tc), calc(var(--ha, .45) * .7));
+  }
+  /* Glifo activo: más brillante, sin parpadeo propio (máx. 1 por columna). */
+  .g.on {
+    color: rgba(var(--tc), var(--oa, .72));
+    font-weight: 700; letter-spacing: .1em;
+    text-shadow:
+      0 0 10px rgba(var(--tc), calc(var(--oa, .72) * .6)),
+      0 0 22px rgba(var(--tc), calc(var(--oa, .72) * .3));
+  }
+  .g.on.warn {
+    color: rgba(230,180,80,.85);
+    text-shadow:
+      0 0 10px rgba(230,180,80,.5),
+      0 0 22px rgba(230,180,80,.25);
+  }
+
+  /* Recorrido del escenario (70vh fijo) y de la demo (alto según contenido). */
+  @keyframes caer {
+    from { transform: translate3d(0, -90vh, 0); }
+    to   { transform: translate3d(0, 140vh, 0); }
+  }
+  @keyframes caer-demo {
+    from { transform: translate3d(0, -160vh, 0); }
+    to   { transform: translate3d(0, 180vh, 0); }
+  }
+  .demo .g { animation-name: caer-demo; }
+
+  /* ---------- Demo de contenido sobre el fondo ---------- */
+  .demo {
+    position: relative; overflow: hidden;
+    min-height: 70vh; display: flex; flex-direction: column;
+    border-bottom: 1px solid var(--border);
+  }
+  .sb {
+    position: relative; z-index: 2;
+    display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap;
+    padding: 10px 32px;
+    background: rgba(11,14,21,.92);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .sb .brand { font-weight: 700; letter-spacing: .1em; color: var(--text); }
+  .sb .brand b { color: var(--accent); font-weight: 700; }
+  .sb .dot-sep { color: var(--muted); }
+  .snav { display: flex; gap: 14px; flex-wrap: wrap; }
+  .snav a { color: var(--muted); }
+  .snav a:hover { color: var(--accent); text-decoration: none; }
+  .sb .live {
+    margin-left: auto; color: var(--success);
+    font-size: 11px; letter-spacing: .1em;
+  }
+  .demo-body {
+    position: relative; z-index: 2;
+    max-width: 1200px; width: 100%; margin: 0 auto;
+    padding: 40px 32px 56px;
+    display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 28px; align-items: start;
+  }
+  .hero {
+    padding: 36px 40px 40px; border-radius: 8px;
+    background: linear-gradient(100deg, rgba(11,14,21,.95) 0%, rgba(11,14,21,.9) 62%, rgba(11,14,21,.78) 100%);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .hero h1 {
+    margin: 0 0 18px; font-size: clamp(30px, 4.2vw, 50px);
+    line-height: 1.12; letter-spacing: -.5px; font-weight: 700;
+  }
+  .cursor {
+    display: inline-block; width: .55ch; height: .92em;
+    background: var(--accent); box-shadow: 0 0 8px var(--accent);
+    margin-left: .12ch; vertical-align: -.08em;
+    animation: blink 1s step-start infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .lede { margin: 0 0 26px; max-width: 58ch; font-size: 14.5px; color: var(--text); }
+  .btn {
+    display: inline-block; font-family: var(--mono); font-size: 13px;
+    padding: 11px 20px; border-radius: 4px; cursor: pointer;
+    background: rgba(57,186,230,.12); border: 1px solid var(--accent);
+    color: var(--accent); transition: background .2s, transform .2s;
+  }
+  .btn:hover { background: rgba(57,186,230,.2); transform: translateY(-2px); text-decoration: none; }
+
+  .card {
+    position: relative; padding: 18px 20px 20px;
+    background: rgba(16,20,28,.92); border: 1px solid var(--border); border-radius: 8px;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .card::before {
+    content: ""; position: absolute; top: -1px; left: 16px; right: 16px; height: 1px;
+    background: linear-gradient(90deg, rgba(57,186,230,.3), transparent);
+  }
+  .card-label {
+    font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  .w-row { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; margin-top: 12px; }
+  .w-title { font-size: 16px; font-weight: 700; color: var(--text); }
+  .w-meta { font-size: 12px; color: var(--muted); }
+  .diff {
+    margin-left: auto; font-size: 10.5px; padding: 3px 9px; border-radius: 3px;
+    color: var(--warning); background: rgba(230,180,80,.08);
+    border: 1px solid rgba(230,180,80,.4); white-space: nowrap;
+  }
+
+  /* ---------- Ficha técnica ---------- */
+  .ficha-sec { max-width: 1200px; margin: 0 auto; padding: 48px 32px 56px; }
+  .panel-title {
+    display: flex; align-items: center; gap: 12px; margin: 0 0 20px;
+    font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
+  }
+  .panel-title .idx { color: var(--accent); }
+  .panel-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+  .ficha { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ficha th, .ficha td {
+    text-align: left; vertical-align: top;
+    padding: 14px 16px; border-bottom: 1px solid var(--border);
+  }
+  .ficha tr:last-child th, .ficha tr:last-child td { border-bottom: 0; }
+  .ficha th {
+    width: 220px; font-weight: 600; color: var(--accent);
+    background: rgba(16,20,28,.7);
+  }
+  .ficha td { color: var(--text); }
+  .ficha code { color: var(--accent-soft); font-family: var(--mono); }
+
+  footer {
+    border-top: 1px solid var(--border);
+    max-width: 1200px; margin: 0 auto; padding: 20px 32px 40px;
+    font-size: 11.5px; color: var(--muted);
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1000px) {
+    .strip-inner { padding: 18px 20px; }
+    .sb { padding: 10px 20px; }
+    .demo-body { padding: 28px 20px 44px; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .hero { padding: 28px 26px 32px; }
+    .ficha-sec { padding: 40px 20px 48px; }
+    footer { padding: 20px 20px 36px; }
+    .ficha { font-size: 12.5px; }
+  }
+  @media (max-width: 700px) {
+    .strip-inner { flex-direction: column; align-items: flex-start; }
+    .sb { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .sb .live { margin-left: 0; }
+    .hero { padding: 24px 18px 28px; }
+    .hero h1 { font-size: clamp(26px, 7vw, 34px); }
+    .diff { margin-left: 0; }
+    .ficha th, .ficha td { display: block; width: auto; border-bottom: 0; padding: 0 14px; }
+    .ficha tr { display: block; border-bottom: 1px solid var(--border); padding: 12px 0; }
+    .ficha tr:last-child { border-bottom: 0; }
+    .ficha td { padding-top: 6px; }
+  }
+
+  /* ---------- Accesibilidad de movimiento ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="strip">
+  <div class="strip-inner">
+    <div>
+      <h1 class="strip-title">03 · Lluvia Fósforo</h1>
+      <p class="strip-sub">Glifos hex y shell en tres planos de profundidad, con estelas que caen: densa en los bordes, calma en el centro.</p>
+    </div>
+    <span class="badge-top">// FONDO — DIRECCIÓN 3/4</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- 1) Escenario puro: solo el fondo, sin contenido -->
+  <section class="stage" aria-hidden="true">
+    <div class="rain">
+      <div class="col far" style="left:1.5%;--fs:11px;--a:.05">
+        <span class="g" style="--t:4%;--d:-3s">7F</span>
+        <span class="g" style="--t:26%;--d:-19s">::</span>
+        <span class="g head" style="--t:49%;--d:-38s">A3</span>
+        <span class="g" style="--t:71%;--d:-51s">0</span>
+        <span class="g on" style="--t:88%;--d:-33s">B9</span>
+      </div>
+      <div class="col mid" style="left:5%;--fs:14px;--a:.08">
+        <span class="g" style="--t:7%;--d:-5s">./</span>
+        <span class="g" style="--t:34%;--d:-14s">9C</span>
+        <span class="g head" style="--t:61%;--d:-27s">B2</span>
+        <span class="g" style="--t:86%;--d:-33s">$</span>
+      </div>
+      <div class="col near" style="left:8.5%;--fs:19px;--a:.14">
+        <span class="g" style="--t:5%;--d:-2s">#</span>
+        <span class="g" style="--t:31%;--d:-9s">E7</span>
+        <span class="g" style="--t:45%;--d:-19s">B8</span>
+        <span class="g head" style="--t:64%;--d:-16s">3F</span>
+        <span class="g" style="--t:87%;--d:-22s">0C</span>
+      </div>
+      <div class="col far gr" style="left:12.5%;--fs:12px;--a:.06">
+        <span class="g" style="--t:9%;--d:-8s">5D</span>
+        <span class="g" style="--t:37%;--d:-24s">F3</span>
+        <span class="g head" style="--t:63%;--d:-41s">|</span>
+        <span class="g" style="--t:89%;--d:-54s">0A</span>
+      </div>
+      <div class="col mid" style="left:17%;--fs:15px;--a:.09">
+        <span class="g" style="--t:6%;--d:-2s">C</span>
+        <span class="g" style="--t:19%;--d:-9s">F</span>
+        <span class="g head" style="--t:40%;--d:-16s">./</span>
+        <span class="g" style="--t:64%;--d:-25s">8E</span>
+        <span class="g on" style="--t:86%;--d:-36s">1B</span>
+      </div>
+      <div class="col far" style="left:22%;--fs:10.5px;--a:.05">
+        <span class="g" style="--t:11%;--d:-12s">2B</span>
+        <span class="g head" style="--t:42%;--d:-30s">F0</span>
+        <span class="g" style="--t:66%;--d:-47s">::</span>
+        <span class="g" style="--t:89%;--d:-6s">9</span>
+      </div>
+      <div class="col near" style="left:27%;--fs:21px;--a:.13">
+        <span class="g" style="--t:4%;--d:-1s">E1</span>
+        <span class="g head" style="--t:35%;--d:-11s">&gt;_</span>
+        <span class="g" style="--t:62%;--d:-18s">7D</span>
+        <span class="g" style="--t:73%;--d:-5s">$</span>
+        <span class="g" style="--t:88%;--d:-23s">#</span>
+      </div>
+      <div class="col mid gr" style="left:31.5%;--fs:13.5px;--a:.07">
+        <span class="g" style="--t:8%;--d:-4s">$</span>
+        <span class="g" style="--t:36%;--d:-19s">6C</span>
+        <span class="g head" style="--t:65%;--d:-30s">A9</span>
+        <span class="g on warn" style="--t:90%;--d:-9s">D</span>
+      </div>
+      <div class="col mid" style="left:67.5%;--fs:14px;--a:.07">
+        <span class="g" style="--t:6%;--d:-7s">B4</span>
+        <span class="g head" style="--t:32%;--d:-21s">5</span>
+        <span class="g" style="--t:58%;--d:-34s">./</span>
+        <span class="g" style="--t:85%;--d:-13s">E</span>
+      </div>
+      <div class="col near gr" style="left:72%;--fs:18px;--a:.14">
+        <span class="g" style="--t:11%;--d:-3s">9F</span>
+        <span class="g" style="--t:24%;--d:-17s">0</span>
+        <span class="g head" style="--t:40%;--d:-13s">&gt;_</span>
+        <span class="g" style="--t:67%;--d:-20s">2C</span>
+        <span class="g on" style="--t:89%;--d:-7s">A</span>
+      </div>
+      <div class="col far" style="left:76.5%;--fs:11px;--a:.05">
+        <span class="g" style="--t:5%;--d:-16s">0</span>
+        <span class="g head" style="--t:30%;--d:-35s">DE</span>
+        <span class="g" style="--t:62%;--d:-50s">|</span>
+        <span class="g" style="--t:87%;--d:-22s">7</span>
+      </div>
+      <div class="col mid gr" style="left:81%;--fs:15px;--a:.09">
+        <span class="g" style="--t:9%;--d:-1s">F3</span>
+        <span class="g" style="--t:33%;--d:-11s">3</span>
+        <span class="g" style="--t:47%;--d:-6s">7E</span>
+        <span class="g head" style="--t:60%;--d:-28s">::</span>
+        <span class="g" style="--t:86%;--d:-17s">CB</span>
+      </div>
+      <div class="col far" style="left:85.5%;--fs:12px;--a:.06">
+        <span class="g head" style="--t:7%;--d:-5s">8E</span>
+        <span class="g" style="--t:35%;--d:-27s">$</span>
+        <span class="g" style="--t:63%;--d:-44s">4B</span>
+        <span class="g on warn" style="--t:88%;--d:-14s">F</span>
+      </div>
+      <div class="col near" style="left:90%;--fs:20px;--a:.13">
+        <span class="g" style="--t:4%;--d:-6s">C2</span>
+        <span class="g head" style="--t:34%;--d:-15s">D0</span>
+        <span class="g" style="--t:61%;--d:-21s">./</span>
+        <span class="g" style="--t:74%;--d:-1s">5</span>
+        <span class="g" style="--t:87%;--d:-10s">6</span>
+      </div>
+      <div class="col mid" style="left:94%;--fs:13.5px;--a:.08">
+        <span class="g" style="--t:12%;--d:-3s">|</span>
+        <span class="g head" style="--t:43%;--d:-18s">1D</span>
+        <span class="g" style="--t:68%;--d:-31s">A5</span>
+        <span class="g" style="--t:90%;--d:-8s">#</span>
+      </div>
+      <div class="col far gr" style="left:98%;--fs:11.5px;--a:.05">
+        <span class="g" style="--t:6%;--d:-10s">3C</span>
+        <span class="g" style="--t:20%;--d:-38s">2E</span>
+        <span class="g head" style="--t:36%;--d:-29s">B</span>
+        <span class="g" style="--t:64%;--d:-46s">0</span>
+        <span class="g on" style="--t:89%;--d:-1s">F7</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2) Mismo fondo + contenido real: prueba de legibilidad -->
+  <section class="demo" aria-labelledby="demo-h">
+    <div class="rain" aria-hidden="true">
+      <div class="col far" style="left:1.5%;--fs:11px;--a:.05">
+        <span class="g" style="--t:4%;--d:-3s">7F</span>
+        <span class="g" style="--t:26%;--d:-19s">::</span>
+        <span class="g head" style="--t:49%;--d:-38s">A3</span>
+        <span class="g" style="--t:71%;--d:-51s">0</span>
+        <span class="g on" style="--t:88%;--d:-33s">B9</span>
+      </div>
+      <div class="col mid" style="left:5%;--fs:14px;--a:.08">
+        <span class="g" style="--t:7%;--d:-5s">./</span>
+        <span class="g" style="--t:34%;--d:-14s">9C</span>
+        <span class="g head" style="--t:61%;--d:-27s">B2</span>
+        <span class="g" style="--t:86%;--d:-33s">$</span>
+      </div>
+      <div class="col near" style="left:8.5%;--fs:19px;--a:.14">
+        <span class="g" style="--t:5%;--d:-2s">#</span>
+        <span class="g" style="--t:31%;--d:-9s">E7</span>
+        <span class="g" style="--t:45%;--d:-19s">B8</span>
+        <span class="g head" style="--t:64%;--d:-16s">3F</span>
+        <span class="g" style="--t:87%;--d:-22s">0C</span>
+      </div>
+      <div class="col far gr" style="left:12.5%;--fs:12px;--a:.06">
+        <span class="g" style="--t:9%;--d:-8s">5D</span>
+        <span class="g" style="--t:37%;--d:-24s">F3</span>
+        <span class="g head" style="--t:63%;--d:-41s">|</span>
+        <span class="g" style="--t:89%;--d:-54s">0A</span>
+      </div>
+      <div class="col mid" style="left:17%;--fs:15px;--a:.09">
+        <span class="g" style="--t:6%;--d:-2s">C</span>
+        <span class="g" style="--t:19%;--d:-9s">F</span>
+        <span class="g head" style="--t:40%;--d:-16s">./</span>
+        <span class="g" style="--t:64%;--d:-25s">8E</span>
+        <span class="g on" style="--t:86%;--d:-36s">1B</span>
+      </div>
+      <div class="col far" style="left:22%;--fs:10.5px;--a:.05">
+        <span class="g" style="--t:11%;--d:-12s">2B</span>
+        <span class="g head" style="--t:42%;--d:-30s">F0</span>
+        <span class="g" style="--t:66%;--d:-47s">::</span>
+        <span class="g" style="--t:89%;--d:-6s">9</span>
+      </div>
+      <div class="col near" style="left:27%;--fs:21px;--a:.13">
+        <span class="g" style="--t:4%;--d:-1s">E1</span>
+        <span class="g head" style="--t:35%;--d:-11s">&gt;_</span>
+        <span class="g" style="--t:62%;--d:-18s">7D</span>
+        <span class="g" style="--t:73%;--d:-5s">$</span>
+        <span class="g" style="--t:88%;--d:-23s">#</span>
+      </div>
+      <div class="col mid gr" style="left:31.5%;--fs:13.5px;--a:.07">
+        <span class="g" style="--t:8%;--d:-4s">$</span>
+        <span class="g" style="--t:36%;--d:-19s">6C</span>
+        <span class="g head" style="--t:65%;--d:-30s">A9</span>
+        <span class="g on warn" style="--t:90%;--d:-9s">D</span>
+      </div>
+      <div class="col mid" style="left:67.5%;--fs:14px;--a:.07">
+        <span class="g" style="--t:6%;--d:-7s">B4</span>
+        <span class="g head" style="--t:32%;--d:-21s">5</span>
+        <span class="g" style="--t:58%;--d:-34s">./</span>
+        <span class="g" style="--t:85%;--d:-13s">E</span>
+      </div>
+      <div class="col near gr" style="left:72%;--fs:18px;--a:.14">
+        <span class="g" style="--t:11%;--d:-3s">9F</span>
+        <span class="g" style="--t:24%;--d:-17s">0</span>
+        <span class="g head" style="--t:40%;--d:-13s">&gt;_</span>
+        <span class="g" style="--t:67%;--d:-20s">2C</span>
+        <span class="g on" style="--t:89%;--d:-7s">A</span>
+      </div>
+      <div class="col far" style="left:76.5%;--fs:11px;--a:.05">
+        <span class="g" style="--t:5%;--d:-16s">0</span>
+        <span class="g head" style="--t:30%;--d:-35s">DE</span>
+        <span class="g" style="--t:62%;--d:-50s">|</span>
+        <span class="g" style="--t:87%;--d:-22s">7</span>
+      </div>
+      <div class="col mid gr" style="left:81%;--fs:15px;--a:.09">
+        <span class="g" style="--t:9%;--d:-1s">F3</span>
+        <span class="g" style="--t:33%;--d:-11s">3</span>
+        <span class="g" style="--t:47%;--d:-6s">7E</span>
+        <span class="g head" style="--t:60%;--d:-28s">::</span>
+        <span class="g" style="--t:86%;--d:-17s">CB</span>
+      </div>
+      <div class="col far" style="left:85.5%;--fs:12px;--a:.06">
+        <span class="g head" style="--t:7%;--d:-5s">8E</span>
+        <span class="g" style="--t:35%;--d:-27s">$</span>
+        <span class="g" style="--t:63%;--d:-44s">4B</span>
+        <span class="g on warn" style="--t:88%;--d:-14s">F</span>
+      </div>
+      <div class="col near" style="left:90%;--fs:20px;--a:.13">
+        <span class="g" style="--t:4%;--d:-6s">C2</span>
+        <span class="g head" style="--t:34%;--d:-15s">D0</span>
+        <span class="g" style="--t:61%;--d:-21s">./</span>
+        <span class="g" style="--t:74%;--d:-1s">5</span>
+        <span class="g" style="--t:87%;--d:-10s">6</span>
+      </div>
+      <div class="col mid" style="left:94%;--fs:13.5px;--a:.08">
+        <span class="g" style="--t:12%;--d:-3s">|</span>
+        <span class="g head" style="--t:43%;--d:-18s">1D</span>
+        <span class="g" style="--t:68%;--d:-31s">A5</span>
+        <span class="g" style="--t:90%;--d:-8s">#</span>
+      </div>
+      <div class="col far gr" style="left:98%;--fs:11.5px;--a:.05">
+        <span class="g" style="--t:6%;--d:-10s">3C</span>
+        <span class="g" style="--t:20%;--d:-38s">2E</span>
+        <span class="g head" style="--t:36%;--d:-29s">B</span>
+        <span class="g" style="--t:64%;--d:-46s">0</span>
+        <span class="g on" style="--t:89%;--d:-1s">F7</span>
+      </div>
+    </div>
+
+    <div class="sb">
+      <span class="brand">×͜× STARK<b>HACK</b></span><span class="dot-sep"> · </span><nav class="snav" aria-label="Navegación de muestra"><a href="#">Home</a> <a href="#">Writeups</a> <a href="#">Projects</a> <a href="#">Certifications</a> <a href="#">About</a></nav><span class="dot-sep"> · </span><span class="live">● STARK • ONLINE</span>
+    </div>
+
+    <div class="demo-body">
+      <div class="hero">
+        <h1 id="demo-h">stark rompe cajas y construye herramientas<span class="cursor" aria-hidden="true"></span></h1>
+        <p class="lede">Writeups de las máquinas que rompo, herramientas que construyo y notas de seguridad ofensiva — todo documentado desde la terminal.</p>
+        <a class="btn" href="#">ver writeups</a>
+      </div>
+
+      <article class="card" aria-label="Writeup de muestra">
+        <span class="card-label">// writeup destacado</span>
+        <div class="w-row">
+          <span class="w-title">Jackpot</span>
+          <span class="w-meta">2026-11-08</span>
+          <span class="w-meta">TryHackMe</span>
+          <span class="diff">Medium</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 3) Ficha técnica -->
+  <section class="ficha-sec" aria-labelledby="ficha-h">
+    <h2 class="panel-title" id="ficha-h"><span class="idx">[03]</span> ficha técnica — Lluvia Fósforo</h2>
+    <table class="ficha">
+      <tbody>
+        <tr>
+          <th scope="row">Técnica</th>
+          <td>Tres planos de profundidad con columnas absolutas: <em>lejano</em> (10.5–12 px, 5–6 % de alfa, <code>blur(.4px)</code>), <em>medio</em> (13.5–15 px, 7–9 %) y <em>próximo</em> (18–21 px, 13–14 % en <code>#6ad5ff</code> con halo). Glifos hex y shell (<code>&gt;_</code>, <code>./</code>, <code>|</code>, <code>::</code>, <code>$</code>, <code>#</code>). Cada gota lleva estela por <code>::before</code>: degradado vertical cian/verde que se apaga hacia arriba más halo <code>box-shadow</code>. Cabeceras de gota en <code>#6ad5ff</code> y hasta 1 glifo «activo» por columna (6 en total, 2 en ámbar <code>#e6b450</code>), brillante sin parpadeo propio.</td>
+        </tr>
+        <tr>
+          <th scope="row">Movimiento</th>
+          <td>16 columnas por escenario con duración por plano — 55 s (lejano) / 38 s (medio) / 24 s (próximo): parallax claramente distinto — y <code>animation-delay</code> negativos entre −1 s y −54 s, únicos por glifo, para que ninguna columna se sincronice. Solo <code>transform: translate3d()</code> (nunca <code>top</code> ni opacidad): el escenario recorre −90vh→140vh y la demo −160vh→180vh, recorrido mayor para cubrir secciones de hasta ~175vh de alto sin cortes visibles. Lineal e infinito.</td>
+        </tr>
+        <tr>
+          <th scope="row">Fallback reduced-motion</th>
+          <td>Con <code>prefers-reduced-motion: reduce</code> se anula toda animación: queda la composición estática por el <code>top</code> de cada span (4–90 % del alto) — las mismas 16 columnas, sus estelas, los tres planos y el centro 34–66 % despejado. La lluvia conserva profundidad, densidad y legibilidad sin moverse.</td>
+        </tr>
+        <tr>
+          <th scope="row">Rendimiento</th>
+          <td>Solo <code>transform</code> en el compositor para las 144 spans de glifo; nada anima opacidad, <code>top</code> ni filtros. Presupuesto de nodos: 176 elementos de lluvia en total (88 por escenario: 16 columnas + 72 glifos). Lo costoso es estático y puntual: <code>blur(.4px)</code> solo en la capa lejana (52 glifos) y halos <code>text-shadow</code>/<code>box-shadow</code> por gota brillante. Cero imágenes, cero JS, cero CDNs; scrims, máscara y viñeta son degradados fijos.</td>
+        </tr>
+        <tr>
+          <th scope="row">Cuándo usarlo</th>
+          <td>Home/hero con energía de marca terminal y contenido corto y estructurado; portafolios y landings donde el fondo aporta profundidad sin competir con el texto. Menos ideal en páginas densas de lectura larga (directorio de writeups): el movimiento continuo fatiga la lectura.</td>
+        </tr>
+        <tr>
+          <th scope="row">Riesgos</th>
+          <td>Densidad vs. distracción: las 16 columnas viven fuera de la banda central 34–66 % — más estrecha que la versión anterior porque los glifos próximos son más grandes — y el alfa máximo es 14 %. Legibilidad: todo el texto directo va sobre scrim/blur; contraste mínimo verificado sobre el peor pixel (texto <code>#879299</code> bajo el scrim de la tarjeta con una cabeza de gota próxima asomando por debajo): 5.35:1 (AA exige 4.5:1). En secciones de contenido más altas que ~175vh el borde superior enmascara el reinicio del loop. En pantallas pequeñas, reducir columnas.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  <span>03 · Lluvia Fósforo — estudio de fondo para el rediseño STARKHACK</span>
+  <span>tokens: design/system.md · fondos: 4 direcciones</span>
+</footer>
+
+</body>
+</html>

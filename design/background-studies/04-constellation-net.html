@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>04 · Red de Constelación — estudio de fondo</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0e15;
+    --surface: #10141c;
+    --border: #1b1f29;
+    --text: #e0e2ec;
+    --muted: #879299;
+    --accent: #39bae6;
+    --accent-soft: #6ad5ff;
+    --success: #7edc73;
+    --warning: #e6b450;
+    --danger: #f07178;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-size: 14px; line-height: 1.6; overflow-x: hidden;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* ── Cabecera del artboard ─────────────────────────────── */
+  .board-head { background: var(--bg); border-bottom: 1px solid var(--border); padding: 28px 0 24px; }
+  .badge {
+    display: inline-block; font-size: 11px; letter-spacing: .14em;
+    color: var(--accent); border: 1px solid rgba(57,186,230,.4);
+    background: rgba(57,186,230,.08); padding: 4px 10px; border-radius: 3px;
+  }
+  .board-head h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.15; margin: 14px 0 8px; letter-spacing: -.5px; }
+  .subtitle { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+  /* ── Campo de fondo (compartido por ambas secciones) ────── */
+  .stage, .demo { position: relative; min-height: 70vh; overflow: hidden; }
+  .bgfield {
+    position: absolute; inset: 0; overflow: hidden;
+    background:
+      radial-gradient(56% 46% at 21% 17%, rgba(57,186,230,.07), transparent 70%),
+      radial-gradient(52% 46% at 82% 79%, rgba(106,213,255,.05), transparent 70%),
+      var(--bg);
+  }
+  .net { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .net text {
+    font-size: 11px; letter-spacing: .1em; fill: var(--muted);
+    opacity: .09; user-select: none;
+  }
+
+  /* Viñeta: los nodos se funden en el borde hacia #0b0e15 */
+  .vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(118% 92% at 50% 42%,
+      rgba(11,14,21,0) 38%, rgba(11,14,21,.34) 70%, rgba(11,14,21,.8) 100%);
+  }
+
+  /* Tres planos de profundidad: lejano lento y tenue, cercano rápido y brillante */
+  .layer-c { opacity: .8;  animation: driftFar 95s ease-in-out infinite; }
+  .layer-b { opacity: .9;  animation: driftMid 58s ease-in-out infinite; }
+  .layer-a { opacity: 1;   animation: driftNear 34s ease-in-out infinite; }
+  @keyframes driftNear { 0%, 100% { transform: translate(-9px, 7px); }  50% { transform: translate(11px, -9px); } }
+  @keyframes driftMid  { 0%, 100% { transform: translate(13px, -8px); } 50% { transform: translate(-12px, 9px); } }
+  @keyframes driftFar  { 0%, 100% { transform: translate(7px, 5px); }   50% { transform: translate(-8px, -6px); } }
+
+  /* Nodos: respiro lento desfasado por clase (3.4–6 s, solo opacity + scale) */
+  .node {
+    fill: var(--accent); opacity: .92;
+    transform-box: fill-box; transform-origin: center;
+    animation-name: pulse; animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  .node.ok { fill: var(--success); opacity: 1; }
+  .node.alert { fill: var(--warning); opacity: 1; }
+  .node-far {
+    fill: var(--accent); opacity: .5;
+    animation-name: breatheFar; animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.4); } }
+  @keyframes breatheFar { 0%, 100% { opacity: .34; } 50% { opacity: .6; } }
+
+  /* Halos: gradiente radial estático que respira junto a su nodo */
+  .halo { opacity: .78; animation-name: haloBreathe; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+  @keyframes haloBreathe { 0%, 100% { opacity: .42; } 50% { opacity: .95; } }
+
+  .s0 { animation-duration: 3.4s; animation-delay: -.6s; }
+  .s1 { animation-duration: 3.9s; animation-delay: -2.1s; }
+  .s2 { animation-duration: 4.4s; animation-delay: -3.3s; }
+  .s3 { animation-duration: 4.9s; animation-delay: -1.4s; }
+  .s4 { animation-duration: 5.3s; animation-delay: -4.2s; }
+  .s5 { animation-duration: 5.7s; animation-delay: -2.7s; }
+  .s6 { animation-duration: 6s;   animation-delay: -5.1s; }
+  .s7 { animation-duration: 3.6s; animation-delay: -1.9s; }
+
+  /* Paquetes con estela de gradiente: recorren su arista en local +x (rotate del padre) */
+  .packet { opacity: .8; animation-timing-function: linear; animation-iteration-count: infinite; }
+  .pk1 { animation-name: routeP1; animation-duration: 12s;   animation-delay: -3.5s; }
+  .pk2 { animation-name: routeP2; animation-duration: 15.5s; animation-delay: -9s; }
+  .pk3 { animation-name: routeP3; animation-duration: 17.5s; animation-delay: -1.2s; }
+  @keyframes routeP1 {
+    0%   { transform: translate(0, 0); opacity: 0; }
+    8%   { opacity: 1; }
+    86%  { opacity: 1; }
+    100% { transform: translate(144px, 0); opacity: 0; }
+  }
+  @keyframes routeP2 {
+    0%   { transform: translate(0, 0); opacity: 0; }
+    6%   { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { transform: translate(286px, 0); opacity: 0; }
+  }
+  @keyframes routeP3 {
+    0%   { transform: translate(0, 0); opacity: 0; }
+    5%   { opacity: 1; }
+    92%  { opacity: 1; }
+    100% { transform: translate(321px, 0); opacity: 0; }
+  }
+
+  /* Aristas de tráfico: se iluminan en ciclo (solo opacity) */
+  .busy {
+    stroke: var(--accent-soft); stroke-width: 1.4; opacity: .1;
+    animation-name: traffic; animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  .busy.green { stroke: var(--success); }
+  .b1 { animation-duration: 9s;    animation-delay: -3s; }
+  .b2 { animation-duration: 12.5s; animation-delay: -7s; }
+  @keyframes traffic { 0%, 100% { opacity: .05; } 42%, 58% { opacity: .2; } }
+
+  /* ── Demo de contenido sobre el fondo ───────────────────── */
+  .scrim {
+    position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(180deg, rgba(11,14,21,.94) 0%, rgba(11,14,21,.89) 40%, rgba(11,14,21,.89) 72%, rgba(11,14,21,.93) 100%);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+  .demo-inner { position: relative; z-index: 2; min-height: 70vh; display: flex; flex-direction: column; }
+
+  .statusbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    padding: 12px 32px; font-size: 12.5px;
+    background: rgba(11,14,21,.94); border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .statusbar .brand { font-weight: 700; letter-spacing: .1em; color: var(--text); }
+  .statusbar .brand .g { color: var(--accent); margin-right: 6px; }
+  .statusbar .sep { color: var(--muted); }
+  .links { display: flex; gap: 16px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+  .links a { color: var(--muted); }
+  .links a:hover { color: var(--accent); text-decoration: none; }
+  .live { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; letter-spacing: .08em; color: var(--success); }
+  .live .dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--success);
+    box-shadow: 0 0 6px rgba(126,220,115,.9);
+    animation: pulseDot 2.2s ease-in-out infinite;
+  }
+  @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+  .hero-block {
+    display: grid; grid-template-columns: 1.35fr .95fr; gap: 32px;
+    align-items: start; padding-top: 46px; padding-bottom: 56px;
+  }
+  .kicker { font-size: 12px; color: var(--muted); margin: 0 0 16px; letter-spacing: .04em; }
+  .kicker .ok { color: var(--success); }
+  .hero-title { font-size: clamp(30px, 4.6vw, 54px); line-height: 1.12; margin: 0 0 16px; letter-spacing: -1px; font-weight: 700; }
+  .cursor {
+    display: inline-block; width: .55ch; height: .95em; background: var(--accent);
+    margin-left: .12ch; vertical-align: -.14em;
+    box-shadow: 0 0 10px rgba(57,186,230,.85);
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .lede { color: var(--text); font-size: 14.5px; max-width: 58ch; margin: 0 0 24px; }
+  .btn {
+    display: inline-block; padding: 11px 20px; border-radius: 4px; font-size: 13px;
+    color: var(--accent); background: rgba(57,186,230,.12);
+    border: 1px solid var(--accent); transition: background .2s;
+  }
+  .btn:hover { background: rgba(57,186,230,.2); text-decoration: none; }
+
+  .card {
+    background: rgba(16,20,28,.9); border: 1px solid var(--border); border-radius: 8px;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); overflow: hidden;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; gap: 12px; align-items: center;
+    padding: 10px 16px; font-size: 11px; letter-spacing: .08em; color: var(--muted);
+    background: rgba(11,14,21,.5); border-bottom: 1px solid var(--border);
+  }
+  .card-head .count { color: var(--accent); }
+  .wrow { padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+  .wrow .wtitle { font-size: 16px; font-weight: 700; color: var(--text); }
+  .wrow .wmeta { font-size: 12.5px; color: var(--muted); }
+  .wrow .wmeta .diff { color: var(--warning); }
+
+  /* ── Ficha técnica ──────────────────────────────────────── */
+  .ficha { background: var(--bg); border-top: 1px solid var(--border); padding: 52px 0 40px; }
+  .ficha h2 {
+    font-size: 13px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 18px; font-weight: 500;
+  }
+  .ficha h2 .idx { color: var(--accent); margin-right: 10px; }
+  .table-wrap {
+    border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    background: rgba(16,20,28,.92);
+  }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+  th, td { padding: 14px 18px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+  tr:last-child th, tr:last-child td { border-bottom: 0; }
+  th[scope="row"] {
+    width: 230px; color: var(--accent); font-weight: 500;
+    letter-spacing: .06em; background: rgba(11,14,21,.45);
+  }
+  td { color: var(--text); }
+
+  .board-foot {
+    border-top: 1px solid var(--border); padding: 20px 0 44px;
+    font-size: 12px; color: var(--muted);
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+
+  /* ── Responsive ─────────────────────────────────────────── */
+  @media (max-width: 1000px) {
+    .hero-block { grid-template-columns: 1fr; gap: 26px; padding-top: 34px; padding-bottom: 44px; }
+    .wrap { padding: 0 22px; }
+    .statusbar { padding: 12px 22px; }
+  }
+  @media (max-width: 700px) {
+    .statusbar { font-size: 11.5px; gap: 8px 14px; }
+    .links { gap: 12px; }
+    .hero-title { font-size: clamp(26px, 8vw, 34px); letter-spacing: -.5px; }
+    .hero-block { padding-top: 26px; padding-bottom: 36px; }
+    .table-wrap tr { display: block; border-bottom: 1px solid var(--border); }
+    .table-wrap tr:last-child { border-bottom: 0; }
+    .table-wrap th, .table-wrap td { display: block; width: auto; padding: 12px 16px; border-bottom: 0; }
+    .table-wrap th { padding-bottom: 2px; }
+    .table-wrap td { padding-top: 4px; }
+    .board-foot { flex-direction: column; gap: 6px; }
+  }
+
+  /* ── Movimiento reducido: grafo estático, nada late ─────── */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="board-head">
+  <div class="wrap">
+    <span class="badge">// FONDO — DIRECCIÓN 4/4</span>
+    <h1>04 · Red de Constelación</h1>
+    <p class="subtitle">Grafo de subnet en tres planos de profundidad: constelaciones densas fuera del centro, halos que respiran y paquetes con estela cruzando las aristas.</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- 1 · Escenario de fondo a pantalla completa (solo fondo) -->
+  <section class="stage" aria-hidden="true">
+    <div class="bgfield">
+      <svg class="net" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          <radialGradient id="hcS">
+            <stop offset="0" stop-color="#6ad5ff" stop-opacity=".55"/>
+            <stop offset=".45" stop-color="#6ad5ff" stop-opacity=".16"/>
+            <stop offset="1" stop-color="#6ad5ff" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="hgS">
+            <stop offset="0" stop-color="#7edc73" stop-opacity=".5"/>
+            <stop offset=".45" stop-color="#7edc73" stop-opacity=".14"/>
+            <stop offset="1" stop-color="#7edc73" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="haS">
+            <stop offset="0" stop-color="#e6b450" stop-opacity=".5"/>
+            <stop offset=".45" stop-color="#e6b450" stop-opacity=".14"/>
+            <stop offset="1" stop-color="#e6b450" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="tlS" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#6ad5ff" stop-opacity="0"/>
+            <stop offset=".55" stop-color="#6ad5ff" stop-opacity=".26"/>
+            <stop offset="1" stop-color="#6ad5ff" stop-opacity=".85"/>
+          </linearGradient>
+        </defs>
+
+        <!-- planeta lejano: nodos diminutos, aristas 5–8%, deriva 95s -->
+        <g class="layer layer-c">
+          <g stroke="#39bae6" stroke-width=".75">
+            <line x1="180" y1="240" x2="250" y2="450" stroke-opacity=".07"/>
+            <line x1="250" y1="450" x2="460" y2="540" stroke-opacity=".06"/>
+            <line x1="460" y1="540" x2="560" y2="700" stroke-opacity=".07"/>
+            <line x1="560" y1="700" x2="330" y2="860" stroke-opacity=".06"/>
+            <line x1="700" y1="320" x2="840" y2="430" stroke-opacity=".07"/>
+            <line x1="840" y1="430" x2="980" y2="350" stroke-opacity=".07"/>
+            <line x1="700" y1="320" x2="980" y2="350" stroke-opacity=".05"/>
+            <line x1="980" y1="350" x2="1150" y2="300" stroke-opacity=".07"/>
+            <line x1="1150" y1="300" x2="1300" y2="480" stroke-opacity=".06"/>
+            <line x1="1300" y1="480" x2="1220" y2="700" stroke-opacity=".07"/>
+            <line x1="1220" y1="700" x2="1080" y2="860" stroke-opacity=".06"/>
+            <line x1="180" y1="240" x2="400" y2="60" stroke-opacity=".07"/>
+            <line x1="400" y1="60" x2="860" y2="60" stroke-opacity=".05"/>
+            <line x1="860" y1="60" x2="1150" y2="300" stroke-opacity=".06"/>
+            <line x1="60" y1="620" x2="180" y2="240" stroke-opacity=".06"/>
+            <line x1="60" y1="620" x2="250" y2="450" stroke-opacity=".07"/>
+            <line x1="60" y1="620" x2="330" y2="860" stroke-opacity=".05"/>
+            <line x1="1420" y1="180" x2="1150" y2="300" stroke-opacity=".05"/>
+            <line x1="1420" y1="180" x2="1300" y2="480" stroke-opacity=".06"/>
+            <line x1="460" y1="540" x2="700" y2="320" stroke-opacity=".05"/>
+            <line x1="400" y1="60" x2="700" y2="320" stroke-opacity=".06"/>
+          </g>
+          <g>
+            <circle class="node-far s4" cx="180" cy="240" r="1.7"/>
+            <circle class="node-far s1" cx="400" cy="60" r="1.6"/>
+            <circle class="node-far s6" cx="860" cy="60" r="1.4"/>
+            <circle class="node-far s3" cx="700" cy="320" r="2"/>
+            <circle class="node-far s7" cx="980" cy="350" r="1.8"/>
+            <circle class="node-far s2" cx="1150" cy="300" r="1.7"/>
+            <circle class="node-far s5" cx="1420" cy="180" r="1.5"/>
+            <circle class="node-far s0" cx="250" cy="450" r="1.8"/>
+            <circle class="node-far s6" cx="460" cy="540" r="1.6"/>
+            <circle class="node-far s4" cx="1300" cy="480" r="1.9"/>
+            <circle class="node-far s2" cx="60" cy="620" r="1.6"/>
+            <circle class="node-far s7" cx="560" cy="700" r="1.7"/>
+            <circle class="node-far s1" cx="330" cy="860" r="1.5"/>
+            <circle class="node-far s3" cx="1220" cy="700" r="1.8"/>
+            <circle class="node-far s5" cx="1080" cy="860" r="1.6"/>
+            <circle class="node-far s0" cx="840" cy="430" r="1.6"/>
+          </g>
+        </g>
+
+        <!-- plano medio: densidad actual, aristas 9–13%, deriva 58s -->
+        <g class="layer layer-b">
+          <g stroke="#39bae6" stroke-width="1">
+            <line x1="520" y1="170" x2="700" y2="200" stroke-opacity=".11"/>
+            <line x1="700" y1="200" x2="880" y2="170" stroke-opacity=".12"/>
+            <line x1="880" y1="170" x2="1060" y2="230" stroke-opacity=".11"/>
+            <line x1="1060" y1="230" x2="1240" y2="120" stroke-opacity=".1"/>
+            <line x1="1240" y1="120" x2="1330" y2="380" stroke-opacity=".09"/>
+            <line x1="1060" y1="230" x2="1040" y2="470" stroke-opacity=".1"/>
+            <line x1="1040" y1="470" x2="1330" y2="380" stroke-opacity=".1"/>
+            <line x1="140" y1="560" x2="280" y2="650" stroke-opacity=".12"/>
+            <line x1="280" y1="650" x2="380" y2="760" stroke-opacity=".11"/>
+            <line x1="380" y1="760" x2="520" y2="860" stroke-opacity=".1"/>
+            <line x1="520" y1="860" x2="700" y2="790" stroke-opacity=".11"/>
+            <line x1="700" y1="790" x2="880" y2="760" stroke-opacity=".12"/>
+            <line x1="880" y1="760" x2="1040" y2="470" stroke-opacity=".09"/>
+            <line x1="80" y1="760" x2="140" y2="560" stroke-opacity=".1"/>
+            <line x1="80" y1="760" x2="280" y2="650" stroke-opacity=".09"/>
+            <line x1="520" y1="170" x2="140" y2="560" stroke-opacity=".09"/>
+          </g>
+          <g>
+            <circle class="halo s3" cx="280" cy="650" r="14" fill="url(#hcS)"/>
+            <circle class="halo s6" cx="700" cy="790" r="16" fill="url(#hgS)"/>
+            <circle class="halo s4" cx="1040" cy="470" r="14" fill="url(#hcS)"/>
+          </g>
+          <g>
+            <circle class="node s2" cx="520" cy="170" r="3"/>
+            <circle class="node s6" cx="700" cy="200" r="2.6"/>
+            <circle class="node s4" cx="880" cy="170" r="3"/>
+            <circle class="node s0" cx="1060" cy="230" r="2.8"/>
+            <circle class="node s7" cx="1240" cy="120" r="3"/>
+            <circle class="node s3" cx="1330" cy="380" r="2.8"/>
+            <circle class="node s4" cx="1040" cy="470" r="3.2"/>
+            <circle class="node s1" cx="140" cy="560" r="3"/>
+            <circle class="node s3" cx="280" cy="650" r="3.4"/>
+            <circle class="node s5" cx="80" cy="760" r="2.6"/>
+            <circle class="node ok s6" cx="380" cy="760" r="3.4"/>
+            <circle class="node s0" cx="520" cy="860" r="2.8"/>
+            <circle class="node ok s2" cx="700" cy="790" r="3.4"/>
+            <circle class="node s7" cx="880" cy="760" r="3"/>
+          </g>
+          <line class="busy green b2" x1="280" y1="650" x2="380" y2="760"/>
+        </g>
+
+        <!-- plano cercano: nodos grandes, aristas 14–20%, deriva 34s -->
+        <g class="layer layer-a">
+          <g stroke="#39bae6" stroke-width="1">
+            <line x1="140" y1="110" x2="300" y2="70" stroke-opacity=".18"/>
+            <line x1="140" y1="110" x2="230" y2="190" stroke-opacity=".2"/>
+            <line x1="300" y1="70" x2="230" y2="190" stroke-opacity=".16"/>
+            <line x1="300" y1="70" x2="430" y2="130" stroke-opacity=".17"/>
+            <line x1="230" y1="190" x2="430" y2="130" stroke-opacity=".15"/>
+            <line x1="230" y1="190" x2="110" y2="300" stroke-opacity=".18"/>
+            <line x1="230" y1="190" x2="350" y2="270" stroke-opacity=".2"/>
+            <line x1="110" y1="300" x2="350" y2="270" stroke-opacity=".16"/>
+            <line x1="110" y1="300" x2="190" y2="400" stroke-opacity=".17"/>
+            <line x1="350" y1="270" x2="430" y2="130" stroke-opacity=".14"/>
+            <line x1="350" y1="270" x2="480" y2="220" stroke-opacity=".16"/>
+            <line x1="350" y1="270" x2="420" y2="360" stroke-opacity=".17"/>
+            <line x1="480" y1="220" x2="430" y2="130" stroke-opacity=".15"/>
+            <line x1="420" y1="360" x2="190" y2="400" stroke-opacity=".14"/>
+            <line x1="190" y1="400" x2="110" y2="300" stroke-opacity=".13"/>
+            <line x1="430" y1="130" x2="620" y2="80" stroke-opacity=".15"/>
+            <line x1="620" y1="80" x2="780" y2="60" stroke-opacity=".14"/>
+            <line x1="780" y1="60" x2="940" y2="110" stroke-opacity=".15"/>
+            <line x1="940" y1="110" x2="1180" y2="540" stroke-opacity=".12"/>
+            <line x1="940" y1="110" x2="1380" y2="300" stroke-opacity=".12"/>
+            <line x1="1380" y1="300" x2="1390" y2="560" stroke-opacity=".14"/>
+            <line x1="1020" y1="600" x2="1180" y2="540" stroke-opacity=".18"/>
+            <line x1="1020" y1="600" x2="1100" y2="720" stroke-opacity=".2"/>
+            <line x1="1020" y1="600" x2="960" y2="780" stroke-opacity=".16"/>
+            <line x1="1180" y1="540" x2="1300" y2="660" stroke-opacity=".17"/>
+            <line x1="1180" y1="540" x2="1390" y2="560" stroke-opacity=".14"/>
+            <line x1="1300" y1="660" x2="1100" y2="720" stroke-opacity=".18"/>
+            <line x1="1300" y1="660" x2="1260" y2="800" stroke-opacity=".16"/>
+            <line x1="1100" y1="720" x2="1260" y2="800" stroke-opacity=".17"/>
+            <line x1="1100" y1="720" x2="960" y2="780" stroke-opacity=".16"/>
+            <line x1="960" y1="780" x2="1050" y2="860" stroke-opacity=".15"/>
+            <line x1="1260" y1="800" x2="1050" y2="860" stroke-opacity=".14"/>
+            <line x1="1390" y1="560" x2="1300" y2="660" stroke-opacity=".15"/>
+            <line x1="960" y1="780" x2="860" y2="830" stroke-opacity=".14"/>
+            <line x1="860" y1="830" x2="640" y2="840" stroke-opacity=".13"/>
+            <line x1="640" y1="840" x2="420" y2="360" stroke-opacity=".11"/>
+            <line x1="110" y1="300" x2="60" y2="470" stroke-opacity=".15"/>
+            <line x1="60" y1="470" x2="190" y2="400" stroke-opacity=".13"/>
+            <line x1="140" y1="110" x2="70" y2="190" stroke-opacity=".14"/>
+            <line x1="70" y1="190" x2="60" y2="470" stroke-opacity=".12"/>
+            <line x1="480" y1="220" x2="620" y2="80" stroke-opacity=".14"/>
+          </g>
+          <g>
+            <circle class="halo s0" cx="140" cy="110" r="20" fill="url(#hcS)"/>
+            <circle class="halo s5" cx="230" cy="190" r="26" fill="url(#hgS)"/>
+            <circle class="halo s1" cx="350" cy="270" r="22" fill="url(#hcS)"/>
+            <circle class="halo s2" cx="430" cy="130" r="18" fill="url(#haS)"/>
+            <circle class="halo s2" cx="420" cy="360" r="16" fill="url(#hcS)"/>
+            <circle class="halo s3" cx="940" cy="110" r="18" fill="url(#hcS)"/>
+            <circle class="halo s1" cx="1020" cy="600" r="24" fill="url(#hcS)"/>
+            <circle class="halo s4" cx="1180" cy="540" r="18" fill="url(#hcS)"/>
+            <circle class="halo s6" cx="1300" cy="660" r="24" fill="url(#hgS)"/>
+            <circle class="halo s0" cx="1100" cy="720" r="26" fill="url(#haS)"/>
+          </g>
+          <g>
+            <circle class="node s0" cx="140" cy="110" r="4.6"/>
+            <circle class="node s3" cx="300" cy="70" r="3.4"/>
+            <circle class="node ok s5" cx="230" cy="190" r="5.4"/>
+            <circle class="node alert s2" cx="430" cy="130" r="3.4"/>
+            <circle class="node s7" cx="110" cy="300" r="3.6"/>
+            <circle class="node s1" cx="350" cy="270" r="4.4"/>
+            <circle class="node s4" cx="480" cy="220" r="3.2"/>
+            <circle class="node s6" cx="190" cy="400" r="3.4"/>
+            <circle class="node s2" cx="420" cy="360" r="3"/>
+            <circle class="node s5" cx="620" cy="80" r="3.2"/>
+            <circle class="node s0" cx="780" cy="60" r="2.8"/>
+            <circle class="node s3" cx="940" cy="110" r="3.6"/>
+            <circle class="node s7" cx="1380" cy="300" r="3.2"/>
+            <circle class="node s1" cx="1020" cy="600" r="4.6"/>
+            <circle class="node s4" cx="1180" cy="540" r="3.4"/>
+            <circle class="node ok s6" cx="1300" cy="660" r="5.2"/>
+            <circle class="node alert s0" cx="1100" cy="720" r="5"/>
+            <circle class="node s3" cx="1260" cy="800" r="3.4"/>
+            <circle class="node s5" cx="960" cy="780" r="3.6"/>
+            <circle class="node s2" cx="1390" cy="560" r="3"/>
+            <circle class="node s7" cx="1050" cy="860" r="3.2"/>
+            <circle class="node s4" cx="640" cy="840" r="3"/>
+            <circle class="node s1" cx="860" cy="830" r="3.2"/>
+            <circle class="node s6" cx="60" cy="470" r="3.2"/>
+            <circle class="node s2" cx="70" cy="190" r="2.8"/>
+          </g>
+
+          <!-- micro-etiquetas técnicas al 9% de opacidad (textura, aria-hidden) -->
+          <g>
+            <text x="244" y="170">node-07</text>
+            <text x="362" y="254">gw-02</text>
+            <text x="1034" y="586">10.10.11.0/24</text>
+            <text x="1114" y="702">core-01</text>
+          </g>
+
+          <line class="busy b1" x1="1020" y1="600" x2="1100" y2="720"/>
+
+          <!-- paquetes con estela: rotate del padre alinea +x con la arista -->
+          <g transform="translate(230,190) rotate(33.69)">
+            <g class="packet pk1">
+              <rect x="-84" y="-1.1" width="84" height="2.2" fill="url(#tlS)"/>
+              <circle r="7" fill="#6ad5ff" opacity=".14"/>
+              <circle r="2.6" fill="#6ad5ff"/>
+            </g>
+          </g>
+          <g transform="translate(1020,600) rotate(12.09)">
+            <g class="packet pk2">
+              <rect x="-96" y="-1.1" width="96" height="2.2" fill="url(#tlS)"/>
+              <circle r="7" fill="#6ad5ff" opacity=".14"/>
+              <circle r="2.6" fill="#6ad5ff"/>
+            </g>
+          </g>
+          <g transform="translate(620,80) rotate(5.36)">
+            <g class="packet pk3">
+              <rect x="-104" y="-1.1" width="104" height="2.2" fill="url(#tlS)"/>
+              <circle r="7" fill="#6ad5ff" opacity=".14"/>
+              <circle r="2.6" fill="#6ad5ff"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+      <div class="vignette"></div>
+    </div>
+  </section>
+
+  <!-- 2 · Demo: el mismo fondo con contenido real encima -->
+  <section class="demo" aria-label="Muestra de contenido sobre el fondo">
+    <div class="bgfield" aria-hidden="true">
+      <svg class="net" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          <radialGradient id="hcD">
+            <stop offset="0" stop-color="#6ad5ff" stop-opacity=".55"/>
+            <stop offset=".45" stop-color="#6ad5ff" stop-opacity=".16"/>
+            <stop offset="1" stop-color="#6ad5ff" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="hgD">
+            <stop offset="0" stop-color="#7edc73" stop-opacity=".5"/>
+            <stop offset=".45" stop-color="#7edc73" stop-opacity=".14"/>
+            <stop offset="1" stop-color="#7edc73" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="haD">
+            <stop offset="0" stop-color="#e6b450" stop-opacity=".5"/>
+            <stop offset=".45" stop-color="#e6b450" stop-opacity=".14"/>
+            <stop offset="1" stop-color="#e6b450" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="tlD" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#6ad5ff" stop-opacity="0"/>
+            <stop offset=".55" stop-color="#6ad5ff" stop-opacity=".26"/>
+            <stop offset="1" stop-color="#6ad5ff" stop-opacity=".85"/>
+          </linearGradient>
+        </defs>
+
+        <!-- planeta lejano: nodos diminutos, aristas 5–8%, deriva 95s -->
+        <g class="layer layer-c">
+          <g stroke="#39bae6" stroke-width=".75">
+            <line x1="180" y1="240" x2="250" y2="450" stroke-opacity=".07"/>
+            <line x1="250" y1="450" x2="460" y2="540" stroke-opacity=".06"/>
+            <line x1="460" y1="540" x2="560" y2="700" stroke-opacity=".07"/>
+            <line x1="560" y1="700" x2="330" y2="860" stroke-opacity=".06"/>
+            <line x1="700" y1="320" x2="840" y2="430" stroke-opacity=".07"/>
+            <line x1="840" y1="430" x2="980" y2="350" stroke-opacity=".07"/>
+            <line x1="700" y1="320" x2="980" y2="350" stroke-opacity=".05"/>
+            <line x1="980" y1="350" x2="1150" y2="300" stroke-opacity=".07"/>
+            <line x1="1150" y1="300" x2="1300" y2="480" stroke-opacity=".06"/>
+            <line x1="1300" y1="480" x2="1220" y2="700" stroke-opacity=".07"/>
+            <line x1="1220" y1="700" x2="1080" y2="860" stroke-opacity=".06"/>
+            <line x1="180" y1="240" x2="400" y2="60" stroke-opacity=".07"/>
+            <line x1="400" y1="60" x2="860" y2="60" stroke-opacity=".05"/>
+            <line x1="860" y1="60" x2="1150" y2="300" stroke-opacity=".06"/>
+            <line x1="60" y1="620" x2="180" y2="240" stroke-opacity=".06"/>
+            <line x1="60" y1="620" x2="250" y2="450" stroke-opacity=".07"/>
+            <line x1="60" y1="620" x2="330" y2="860" stroke-opacity=".05"/>
+            <line x1="1420" y1="180" x2="1150" y2="300" stroke-opacity=".05"/>
+            <line x1="1420" y1="180" x2="1300" y2="480" stroke-opacity=".06"/>
+            <line x1="460" y1="540" x2="700" y2="320" stroke-opacity=".05"/>
+            <line x1="400" y1="60" x2="700" y2="320" stroke-opacity=".06"/>
+          </g>
+          <g>
+            <circle class="node-far s4" cx="180" cy="240" r="1.7"/>
+            <circle class="node-far s1" cx="400" cy="60" r="1.6"/>
+            <circle class="node-far s6" cx="860" cy="60" r="1.4"/>
+            <circle class="node-far s3" cx="700" cy="320" r="2"/>
+            <circle class="node-far s7" cx="980" cy="350" r="1.8"/>
+            <circle class="node-far s2" cx="1150" cy="300" r="1.7"/>
+            <circle class="node-far s5" cx="1420" cy="180" r="1.5"/>
+            <circle class="node-far s0" cx="250" cy="450" r="1.8"/>
+            <circle class="node-far s6" cx="460" cy="540" r="1.6"/>
+            <circle class="node-far s4" cx="1300" cy="480" r="1.9"/>
+            <circle class="node-far s2" cx="60" cy="620" r="1.6"/>
+            <circle class="node-far s7" cx="560" cy="700" r="1.7"/>
+            <circle class="node-far s1" cx="330" cy="860" r="1.5"/>
+            <circle class="node-far s3" cx="1220" cy="700" r="1.8"/>
+            <circle class="node-far s5" cx="1080" cy="860" r="1.6"/>
+            <circle class="node-far s0" cx="840" cy="430" r="1.6"/>
+          </g>
+        </g>
+
+        <!-- plano medio: densidad actual, aristas 9–13%, deriva 58s -->
+        <g class="layer layer-b">
+          <g stroke="#39bae6" stroke-width="1">
+            <line x1="520" y1="170" x2="700" y2="200" stroke-opacity=".11"/>
+            <line x1="700" y1="200" x2="880" y2="170" stroke-opacity=".12"/>
+            <line x1="880" y1="170" x2="1060" y2="230" stroke-opacity=".11"/>
+            <line x1="1060" y1="230" x2="1240" y2="120" stroke-opacity=".1"/>
+            <line x1="1240" y1="120" x2="1330" y2="380" stroke-opacity=".09"/>
+            <line x1="1060" y1="230" x2="1040" y2="470" stroke-opacity=".1"/>
+            <line x1="1040" y1="470" x2="1330" y2="380" stroke-opacity=".1"/>
+            <line x1="140" y1="560" x2="280" y2="650" stroke-opacity=".12"/>
+            <line x1="280" y1="650" x2="380" y2="760" stroke-opacity=".11"/>
+            <line x1="380" y1="760" x2="520" y2="860" stroke-opacity=".1"/>
+            <line x1="520" y1="860" x2="700" y2="790" stroke-opacity=".11"/>
+            <line x1="700" y1="790" x2="880" y2="760" stroke-opacity=".12"/>
+            <line x1="880" y1="760" x2="1040" y2="470" stroke-opacity=".09"/>
+            <line x1="80" y1="760" x2="140" y2="560" stroke-opacity=".1"/>
+            <line x1="80" y1="760" x2="280" y2="650" stroke-opacity=".09"/>
+            <line x1="520" y1="170" x2="140" y2="560" stroke-opacity=".09"/>
+          </g>
+          <g>
+            <circle class="halo s3" cx="280" cy="650" r="14" fill="url(#hcD)"/>
+            <circle class="halo s6" cx="700" cy="790" r="16" fill="url(#hgD)"/>
+            <circle class="halo s4" cx="1040" cy="470" r="14" fill="url(#hcD)"/>
+          </g>
+          <g>
+            <circle class="node s2" cx="520" cy="170" r="3"/>
+            <circle class="node s6" cx="700" cy="200" r="2.6"/>
+            <circle class="node s4" cx="880" cy="170" r="3"/>
+            <circle class="node s0" cx="1060" cy="230" r="2.8"/>
+            <circle class="node s7" cx="1240" cy="120" r="3"/>
+            <circle class="node s3" cx="1330" cy="380" r="2.8"/>
+            <circle class="node s4" cx="1040" cy="470" r="3.2"/>
+            <circle class="node s1" cx="140" cy="560" r="3"/>
+            <circle class="node s3" cx="280" cy="650" r="3.4"/>
+            <circle class="node s5" cx="80" cy="760" r="2.6"/>
+            <circle class="node ok s6" cx="380" cy="760" r="3.4"/>
+            <circle class="node s0" cx="520" cy="860" r="2.8"/>
+            <circle class="node ok s2" cx="700" cy="790" r="3.4"/>
+            <circle class="node s7" cx="880" cy="760" r="3"/>
+          </g>
+          <line class="busy green b2" x1="280" y1="650" x2="380" y2="760"/>
+        </g>
+
+        <!-- plano cercano: nodos grandes, aristas 14–20%, deriva 34s -->
+        <g class="layer layer-a">
+          <g stroke="#39bae6" stroke-width="1">
+            <line x1="140" y1="110" x2="300" y2="70" stroke-opacity=".18"/>
+            <line x1="140" y1="110" x2="230" y2="190" stroke-opacity=".2"/>
+            <line x1="300" y1="70" x2="230" y2="190" stroke-opacity=".16"/>
+            <line x1="300" y1="70" x2="430" y2="130" stroke-opacity=".17"/>
+            <line x1="230" y1="190" x2="430" y2="130" stroke-opacity=".15"/>
+            <line x1="230" y1="190" x2="110" y2="300" stroke-opacity=".18"/>
+            <line x1="230" y1="190" x2="350" y2="270" stroke-opacity=".2"/>
+            <line x1="110" y1="300" x2="350" y2="270" stroke-opacity=".16"/>
+            <line x1="110" y1="300" x2="190" y2="400" stroke-opacity=".17"/>
+            <line x1="350" y1="270" x2="430" y2="130" stroke-opacity=".14"/>
+            <line x1="350" y1="270" x2="480" y2="220" stroke-opacity=".16"/>
+            <line x1="350" y1="270" x2="420" y2="360" stroke-opacity=".17"/>
+            <line x1="480" y1="220" x2="430" y2="130" stroke-opacity=".15"/>
+            <line x1="420" y1="360" x2="190" y2="400" stroke-opacity=".14"/>
+            <line x1="190" y1="400" x2="110" y2="300" stroke-opacity=".13"/>
+            <line x1="430" y1="130" x2="620" y2="80" stroke-opacity=".15"/>
+            <line x1="620" y1="80" x2="780" y2="60" stroke-opacity=".14"/>
+            <line x1="780" y1="60" x2="940" y2="110" stroke-opacity=".15"/>
+            <line x1="940" y1="110" x2="1180" y2="540" stroke-opacity=".12"/>
+            <line x1="940" y1="110" x2="1380" y2="300" stroke-opacity=".12"/>
+            <line x1="1380" y1="300" x2="1390" y2="560" stroke-opacity=".14"/>
+            <line x1="1020" y1="600" x2="1180" y2="540" stroke-opacity=".18"/>
+            <line x1="1020" y1="600" x2="1100" y2="720" stroke-opacity=".2"/>
+            <line x1="1020" y1="600" x2="960" y2="780" stroke-opacity=".16"/>
+            <line x1="1180" y1="540" x2="1300" y2="660" stroke-opacity=".17"/>
+            <line x1="1180" y1="540" x2="1390" y2="560" stroke-opacity=".14"/>
+            <line x1="1300" y1="660" x2="1100" y2="720" stroke-opacity=".18"/>
+            <line x1="1300" y1="660" x2="1260" y2="800" stroke-opacity=".16"/>
+            <line x1="1100" y1="720" x2="1260" y2="800" stroke-opacity=".17"/>
+            <line x1="1100" y1="720" x2="960" y2="780" stroke-opacity=".16"/>
+            <line x1="960" y1="780" x2="1050" y2="860" stroke-opacity=".15"/>
+            <line x1="1260" y1="800" x2="1050" y2="860" stroke-opacity=".14"/>
+            <line x1="1390" y1="560" x2="1300" y2="660" stroke-opacity=".15"/>
+            <line x1="960" y1="780" x2="860" y2="830" stroke-opacity=".14"/>
+            <line x1="860" y1="830" x2="640" y2="840" stroke-opacity=".13"/>
+            <line x1="640" y1="840" x2="420" y2="360" stroke-opacity=".11"/>
+            <line x1="110" y1="300" x2="60" y2="470" stroke-opacity=".15"/>
+            <line x1="60" y1="470" x2="190" y2="400" stroke-opacity=".13"/>
+            <line x1="140" y1="110" x2="70" y2="190" stroke-opacity=".14"/>
+            <line x1="70" y1="190" x2="60" y2="470" stroke-opacity=".12"/>
+            <line x1="480" y1="220" x2="620" y2="80" stroke-opacity=".14"/>
+          </g>
+          <g>
+            <circle class="halo s0" cx="140" cy="110" r="20" fill="url(#hcD)"/>
+            <circle class="halo s5" cx="230" cy="190" r="26" fill="url(#hgD)"/>
+            <circle class="halo s1" cx="350" cy="270" r="22" fill="url(#hcD)"/>
+            <circle class="halo s2" cx="430" cy="130" r="18" fill="url(#haD)"/>
+            <circle class="halo s2" cx="420" cy="360" r="16" fill="url(#hcD)"/>
+            <circle class="halo s3" cx="940" cy="110" r="18" fill="url(#hcD)"/>
+            <circle class="halo s1" cx="1020" cy="600" r="24" fill="url(#hcD)"/>
+            <circle class="halo s4" cx="1180" cy="540" r="18" fill="url(#hcD)"/>
+            <circle class="halo s6" cx="1300" cy="660" r="24" fill="url(#hgD)"/>
+            <circle class="halo s0" cx="1100" cy="720" r="26" fill="url(#haD)"/>
+          </g>
+          <g>
+            <circle class="node s0" cx="140" cy="110" r="4.6"/>
+            <circle class="node s3" cx="300" cy="70" r="3.4"/>
+            <circle class="node ok s5" cx="230" cy="190" r="5.4"/>
+            <circle class="node alert s2" cx="430" cy="130" r="3.4"/>
+            <circle class="node s7" cx="110" cy="300" r="3.6"/>
+            <circle class="node s1" cx="350" cy="270" r="4.4"/>
+            <circle class="node s4" cx="480" cy="220" r="3.2"/>
+            <circle class="node s6" cx="190" cy="400" r="3.4"/>
+            <circle class="node s2" cx="420" cy="360" r="3"/>
+            <circle class="node s5" cx="620" cy="80" r="3.2"/>
+            <circle class="node s0" cx="780" cy="60" r="2.8"/>
+            <circle class="node s3" cx="940" cy="110" r="3.6"/>
+            <circle class="node s7" cx="1380" cy="300" r="3.2"/>
+            <circle class="node s1" cx="1020" cy="600" r="4.6"/>
+            <circle class="node s4" cx="1180" cy="540" r="3.4"/>
+            <circle class="node ok s6" cx="1300" cy="660" r="5.2"/>
+            <circle class="node alert s0" cx="1100" cy="720" r="5"/>
+            <circle class="node s3" cx="1260" cy="800" r="3.4"/>
+            <circle class="node s5" cx="960" cy="780" r="3.6"/>
+            <circle class="node s2" cx="1390" cy="560" r="3"/>
+            <circle class="node s7" cx="1050" cy="860" r="3.2"/>
+            <circle class="node s4" cx="640" cy="840" r="3"/>
+            <circle class="node s1" cx="860" cy="830" r="3.2"/>
+            <circle class="node s6" cx="60" cy="470" r="3.2"/>
+            <circle class="node s2" cx="70" cy="190" r="2.8"/>
+          </g>
+
+          <!-- micro-etiquetas técnicas al 9% de opacidad (textura, aria-hidden) -->
+          <g>
+            <text x="244" y="170">node-07</text>
+            <text x="362" y="254">gw-02</text>
+            <text x="1034" y="586">10.10.11.0/24</text>
+            <text x="1114" y="702">core-01</text>
+          </g>
+
+          <line class="busy b1" x1="1020" y1="600" x2="1100" y2="720"/>
+
+          <!-- paquetes con estela: rotate del padre alinea +x con la arista -->
+          <g transform="translate(230,190) rotate(33.69)">
+            <g class="packet pk1">
+              <rect x="-84" y="-1.1" width="84" height="2.2" fill="url(#tlD)"/>
+              <circle r="7" fill="#6ad5ff" opacity=".14"/>
+              <circle r="2.6" fill="#6ad5ff"/>
+            </g>
+          </g>
+          <g transform="translate(1020,600) rotate(12.09)">
+            <g class="packet pk2">
+              <rect x="-96" y="-1.1" width="96" height="2.2" fill="url(#tlD)"/>
+              <circle r="7" fill="#6ad5ff" opacity=".14"/>
+              <circle r="2.6" fill="#6ad5ff"/>
+            </g>
+          </g>
+          <g transform="translate(620,80) rotate(5.36)">
+            <g class="packet pk3">
+              <rect x="-104" y="-1.1" width="104" height="2.2" fill="url(#tlD)"/>
+              <circle r="7" fill="#6ad5ff" opacity=".14"/>
+              <circle r="2.6" fill="#6ad5ff"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+      <div class="vignette"></div>
+    </div>
+
+    <div class="scrim" aria-hidden="true"></div>
+
+    <div class="demo-inner">
+      <nav class="statusbar" aria-label="Barra de estado de ejemplo">
+        <span class="brand"><span class="g" aria-hidden="true">×͜×</span> STARKHACK</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <ul class="links">
+          <li><a href="#">Home</a></li>
+          <li><a href="#">Writeups</a></li>
+          <li><a href="#">Projects</a></li>
+          <li><a href="#">Certifications</a></li>
+          <li><a href="#">About</a></li>
+        </ul>
+        <span class="sep" aria-hidden="true">·</span>
+        <span class="live"><span class="dot" aria-hidden="true"></span>STARK • ONLINE</span>
+      </nav>
+
+      <div class="wrap hero-block">
+        <div>
+          <p class="kicker">[ sesión <span class="ok">establecida</span> ] · uid 1000(stark) · tty/0 · 2026-11-28</p>
+          <h1 class="hero-title">stark rompe cajas y construye herramientas<span class="cursor" aria-hidden="true"></span></h1>
+          <p class="lede">Portfolio de stark — pentester en formación y frontend developer. Escribo writeups de las máquinas que rompo, automatizo lo que me cansa de hacer a mano y documento cada hallazgo.</p>
+          <a class="btn" href="#">ver writeups</a>
+        </div>
+
+        <article class="card" aria-label="Writeup destacado">
+          <div class="card-head">
+            <span>./writeups --last</span>
+            <span class="count">19 PUBLICADOS</span>
+          </div>
+          <div class="wrow">
+            <span class="wtitle">Jackpot</span>
+            <span class="wmeta"><time datetime="2026-11-08">2026-11-08</time> · TryHackMe · <span class="diff">Medium</span></span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Ficha técnica -->
+  <section class="ficha" aria-labelledby="ficha-title">
+    <div class="wrap">
+      <h2 id="ficha-title"><span class="idx">[FICHA]</span> técnica — 04 · Red de Constelación</h2>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Ficha técnica del fondo Red de Constelación</caption>
+          <tbody>
+            <tr>
+              <th scope="row">Técnica</th>
+              <td>Grafo de subnet en SVG inline repartido en tres planos de profundidad: lejano (16 nodos de 1.4–2 px, 21 aristas de 0.75 px al 5–8%), medio (14 nodos, 16 aristas al 9–13%) y cercano (25 nodos, 41 aristas al 14–20%). En total 55 nodos —49 cian, 4 verdes de éxito y 2 ámbar de alerta— con 13 halos de gradiente radial, 4 micro-etiquetas de host/IP al 9% de opacidad y viñeta de bordes. Todo el marcado estático en el HTML; sin JS y sin recursos externos.</td>
+            </tr>
+            <tr>
+              <th scope="row">Movimiento</th>
+              <td>Deriva parallax por plano: lejano 95 s, medio 58 s, cercano 34 s, en sentidos opuestos. Respiro de nodos y halos 3.4–6 s en 8 fases desfasadas (solo opacity + scale). Tres paquetes con estela de gradiente recorren aristas completas en 12 s / 15.5 s / 17.5 s con retardos negativos (nunca sincronizados); 2 aristas de tráfico se iluminan en ciclo cada 9 s y 12.5 s. Solo transform y opacity en toda la animación.</td>
+            </tr>
+            <tr>
+              <th scope="row">Fallback reduced-motion</th>
+              <td>Con <code>prefers-reduced-motion: reduce</code> se apaga toda animación y queda el grafo estático compuesto: los tres planos en su posición de reposo, los 55 nodos y 13 halos con su opacidad base, los 3 paquetes detenidos al inicio de su ruta con la estela visible y las 2 aristas de tráfico al 10%. Nada parpadea; la composición sigue legible.</td>
+            </tr>
+            <tr>
+              <th scope="row">Rendimiento</th>
+              <td>Solo transform y opacity en movimiento; ningún filtro animado (los halos son gradientes radiales estáticos y la estela es un rectángulo con linear-gradient SVG). El blur del scrim del demo es estático. Cada copia del grafo usa 76 animaciones CSS baratas, sin reflow ni repaint de layout.</td>
+            </tr>
+            <tr>
+              <th scope="row">Cuándo usarlo</th>
+              <td>Fondos a pantalla completa cuando la marca quiere leerse técnica y de redes: la actividad se concentra en el tercio superior-izquierdo y el inferior-derecho, y la banda central queda despejada para el contenido. Bueno para home y secciones de writeups con scrim propio.</td>
+            </tr>
+            <tr>
+              <th scope="row">Riesgos</th>
+              <td>Tres planos y dos copias del grafo (escenario + demo) multiplican el coste de composición en móviles de gama baja. Las micro-etiquetas al 9% son textura decorativa, no información legible (viven en secciones aria-hidden). El contraste del texto de contenido depende del scrim, no del grafo: sin él no se sostiene 4.5:1. Los paquetes de 12–18 s pueden robar atención si se apilan con otros fondos animados.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="board-foot">
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;width:100%">
+    <span>STARKHACK · estudio de fondos · 04/4 · SVG inline + CSS puro</span>
+    <span>tokens: design/system.md · sin recursos externos</span>
+  </div>
+</footer>
+
+</body>
+</html>

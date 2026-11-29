@@ -36,7 +36,7 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
     {
       command: 'banner',
       output: (
-        <div className="text-[#39bae6] space-y-1">
+        <div className="text-[#60a7bf] space-y-1">
           <pre className="text-[10px] leading-tight font-mono">
 {`   _____ _____ ___  ______ _   __ _   _   ___  _____ _   __
   /  ___|_   _/ _ \\ | ___ \\ | / /| | | | / _ \\/  __ \\ | / /
@@ -49,7 +49,7 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
             STARK MAINFRAME OS v4.19-RELEASE • TTY/pty0 • CONEXIÓN SEGURA TLS 1.3
           </p>
           <p className="text-[#5a6673] text-[11px]">
-            Escribe <span className="text-[#6ad5ff] font-bold">help</span> para ver la lista de comandos disponibles o <span className="text-[#6ad5ff] font-bold">exit</span> para cerrar.
+            Escribe <span className="text-[#8cc6dd] font-bold">help</span> para ver la lista de comandos disponibles o <span className="text-[#8cc6dd] font-bold">exit</span> para cerrar.
           </p>
         </div>
       ),
@@ -125,7 +125,7 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
   // Honest pipeline state shared by the three content commands.
   const pipelineStatusNode: React.ReactNode =
     status === 'error' ? (
-      <p className="text-[11px] text-[#f07178]">
+      <p className="text-[11px] text-[#d38e91]">
         &gt; ERROR: NO SE PUDO CARGAR EL ÍNDICE DE CONTENIDO: {loadError}
       </p>
     ) : (
@@ -152,18 +152,18 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
       case 'help':
         resultNode = (
           <div className="space-y-1 text-xs text-[#bdc8cf]">
-            <p className="text-[#39bae6] font-semibold">// COMANDOS DEL SISTEMA:</p>
+            <p className="text-[#60a7bf] font-semibold">// COMANDOS DEL SISTEMA:</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px] pt-1">
-              <div><span className="text-[#6ad5ff] font-semibold">whoami</span> - Imprime identidad y privilegios</div>
-              <div><span className="text-[#6ad5ff] font-semibold">cat bio.txt</span> - Muestra la biografía completa</div>
-              <div><span className="text-[#6ad5ff] font-semibold">writeups</span> - Lista auditorías y máquinas pwned</div>
-              <div><span className="text-[#6ad5ff] font-semibold">projects</span> - Muestra proyectos y repositorios</div>
-              <div><span className="text-[#6ad5ff] font-semibold">certs</span> - Lista certificaciones de seguridad</div>
-              <div><span className="text-[#6ad5ff] font-semibold">recon &lt;ip&gt;</span> - Escaneo de puertos simulado</div>
-              <div><span className="text-[#6ad5ff] font-semibold">sudo su</span> - Intento de escalada de privilegios</div>
-              <div><span className="text-[#6ad5ff] font-semibold">matrix</span> - Alternar lluvia digital Matrix</div>
-              <div><span className="text-[#6ad5ff] font-semibold">clear</span> - Limpia la pantalla</div>
-              <div><span className="text-[#6ad5ff] font-semibold">exit</span> - Cierra la terminal</div>
+              <div><span className="text-[#8cc6dd] font-semibold">whoami</span> - Imprime identidad y privilegios</div>
+              <div><span className="text-[#8cc6dd] font-semibold">cat bio.txt</span> - Muestra la biografía completa</div>
+              <div><span className="text-[#8cc6dd] font-semibold">writeups</span> - Lista auditorías y máquinas pwned</div>
+              <div><span className="text-[#8cc6dd] font-semibold">projects</span> - Muestra proyectos y repositorios</div>
+              <div><span className="text-[#8cc6dd] font-semibold">certs</span> - Lista certificaciones de seguridad</div>
+              <div><span className="text-[#8cc6dd] font-semibold">recon &lt;ip&gt;</span> - Escaneo de puertos simulado</div>
+              <div><span className="text-[#8cc6dd] font-semibold">sudo su</span> - Intento de escalada de privilegios</div>
+              <div><span className="text-[#8cc6dd] font-semibold">matrix</span> - Alternar lluvia digital Matrix</div>
+              <div><span className="text-[#8cc6dd] font-semibold">clear</span> - Limpia la pantalla</div>
+              <div><span className="text-[#8cc6dd] font-semibold">exit</span> - Cierra la terminal</div>
             </div>
           </div>
         );
@@ -172,9 +172,9 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
       case 'whoami':
         resultNode = (
           <div className="text-xs text-[#bdc8cf] space-y-1">
-            <p><span className="text-[#39bae6]">USER:</span> Stark (UID: 1000, GID: 1000)</p>
-            <p><span className="text-[#39bae6]">ROL:</span> Security Researcher & CTF Pwnder</p>
-            <p><span className="text-[#7edc73]">PRIVILEGES:</span> ELEVATED (cap_sys_admin, sudo nopasswd)</p>
+            <p><span className="text-[#60a7bf]">USER:</span> Stark (UID: 1000, GID: 1000)</p>
+            <p><span className="text-[#60a7bf]">ROL:</span> Security Researcher & CTF Pwnder</p>
+            <p><span className="text-[#91c48b]">PRIVILEGES:</span> ELEVATED (cap_sys_admin, sudo nopasswd)</p>
             <p><span className="text-[#5a6673]">FINGERPRINT:</span> 0x9B4E281F0CA4881737461726B</p>
           </div>
         );
@@ -189,19 +189,19 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
           );
         } else if (arg === 'flag.txt' || arg === 'flag') {
           resultNode = (
-            <p className="text-xs text-[#7edc73] font-bold">
+            <p className="text-xs text-[#91c48b] font-bold">
               [+] HTB&#123;st4rk_m41nfr4m3_4cc3ss_gr4nt3d_2024&#125;
             </p>
           );
         } else {
-          resultNode = <span className="text-[#f07178]">cat: {arg}: No such file or directory</span>;
+          resultNode = <span className="text-[#d38e91]">cat: {arg}: No such file or directory</span>;
         }
         break;
 
       case 'writeups':
         resultNode = (
           <div className="space-y-1.5 text-xs">
-            <p className="text-[#39bae6] font-semibold">// ÚLTIMOS WRITEUPS AUDITADOS:</p>
+            <p className="text-[#60a7bf] font-semibold">// ÚLTIMOS WRITEUPS AUDITADOS:</p>
             {status === 'ready'
               ? writeupLines.map((line) =>
                   line.kind === 'empty' ? (
@@ -223,7 +223,7 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
       case 'projects':
         resultNode = (
           <div className="space-y-1.5 text-xs">
-            <p className="text-[#39bae6] font-semibold">// REPOSITORIOS DESTACADOS:</p>
+            <p className="text-[#60a7bf] font-semibold">// REPOSITORIOS DESTACADOS:</p>
             {status === 'ready'
               ? projectLines.map((line) =>
                   line.kind === 'empty' ? (
@@ -233,7 +233,7 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
                   ) : (
                     <div key={line.id} className="flex items-center justify-between text-[11px] text-[#bdc8cf]">
                       <span>• {line.title}{line.groupLabel !== undefined ? ` (${line.groupLabel})` : ''}</span>
-                      <span className="text-[#e6b450]">{line.date ?? ''}</span>
+                      <span className="text-[#c4a972]">{line.date ?? ''}</span>
                     </div>
                   )
                 )
@@ -245,7 +245,7 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
       case 'certs':
         resultNode = (
           <div className="space-y-1.5 text-xs">
-            <p className="text-[#39bae6] font-semibold">// ACREDITACIONES:</p>
+            <p className="text-[#60a7bf] font-semibold">// ACREDITACIONES:</p>
             {status === 'ready'
               ? certificateLines.map((line) =>
                   line.kind === 'empty' ? (
@@ -270,16 +270,16 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
         const target = arg || '10.10.11.234';
         resultNode = (
           <div className="space-y-1 text-xs font-mono">
-            <p className="text-[#39bae6]">Starting Nmap 7.94 ( https://nmap.org ) at {new Date().toLocaleTimeString()}</p>
+            <p className="text-[#60a7bf]">Starting Nmap 7.94 ( https://nmap.org ) at {new Date().toLocaleTimeString()}</p>
             <p className="text-[#879299]">Nmap scan report for {target}</p>
             <p className="text-[#bdc8cf]">Host is up (0.042s latency).</p>
             <div className="rounded border border-[#1b1f29] bg-[#07090e] p-2 mt-1 text-[11px] space-y-0.5">
               <p className="text-[#5a6673]">PORT     STATE SERVICE VERSION</p>
-              <p className="text-[#7edc73]">80/tcp   open  http    nginx 1.18.0</p>
-              <p className="text-[#7edc73]">443/tcp  open  ssl/http nginx 1.18.0 (TLSv1.3)</p>
-              <p className="text-[#7edc73]">8080/tcp open  http-proxy Node.js Express framework</p>
+              <p className="text-[#91c48b]">80/tcp   open  http    nginx 1.18.0</p>
+              <p className="text-[#91c48b]">443/tcp  open  ssl/http nginx 1.18.0 (TLSv1.3)</p>
+              <p className="text-[#91c48b]">8080/tcp open  http-proxy Node.js Express framework</p>
             </div>
-            <p className="text-[#7edc73] pt-1">Nmap done: 1 IP address (1 host up) scanned in 1.45 seconds</p>
+            <p className="text-[#91c48b] pt-1">Nmap done: 1 IP address (1 host up) scanned in 1.45 seconds</p>
           </div>
         );
         break;
@@ -287,20 +287,20 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
       case 'sudo':
         if (arg.includes('su') || arg.includes('root')) {
           resultNode = (
-            <div className="text-xs text-[#e6b450]">
+            <div className="text-xs text-[#c4a972]">
               <p>[i] stark ya posee privilegios de root en esta sesión (UID 0 interceptado).</p>
-              <p className="text-[#7edc73]">Bienvenido a las profundidades de la matrix.</p>
+              <p className="text-[#91c48b]">Bienvenido a las profundidades de la matrix.</p>
             </div>
           );
         } else {
-          resultNode = <span className="text-[#f07178]">sudo: orden no reconocida</span>;
+          resultNode = <span className="text-[#d38e91]">sudo: orden no reconocida</span>;
         }
         break;
 
       case 'matrix':
         setIsMatrixActive((prev) => !prev);
         resultNode = (
-          <p className="text-xs text-[#7edc73]">
+          <p className="text-xs text-[#91c48b]">
             {isMatrixActive ? '[-] Efecto Matrix desactivado.' : '[+] Modo Matrix activado. Hack the planet!'}
           </p>
         );
@@ -318,7 +318,7 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
 
       default:
         resultNode = (
-          <span className="text-[#f07178] text-xs">
+          <span className="text-[#d38e91] text-xs">
             zsh: command not found: {cmd}. Escribe 'help' para ver las órdenes válidas.
           </span>
         );
@@ -351,8 +351,8 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-5 backdrop-blur-md motion-modal-in">
-      <div className="relative flex h-[80vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border border-[#39bae6]/40 bg-[#07090e] shadow-[0_0_35px_rgba(57,186,230,0.25)]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-5 backdrop-blur-md shadow-elevated motion-modal-in">
+      <div className="relative flex h-[80vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border border-[#60a7bf]/40 bg-[#07090e] shadow-elevated">
         {/* Title Bar */}
         <div className="flex items-center justify-between border-b border-[#1b1f29] bg-[#10141c] px-4 py-2.5">
           <div className="flex items-center gap-3">
@@ -362,7 +362,7 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
               <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
             </div>
             <div className="flex items-center gap-2 font-mono text-xs text-[#879299]">
-              <TerminalIcon className="h-3.5 w-3.5 text-[#39bae6]" />
+              <TerminalIcon className="h-3.5 w-3.5 text-[#60a7bf]" />
               <span className="text-white font-semibold">stark@deep-sea:~ (interactive pty/0)</span>
             </div>
           </div>
@@ -370,13 +370,13 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={() => setHistory([])}
-              className="text-[10px] font-mono text-[#5a6673] hover:text-[#bdc8cf] px-1.5 py-0.5 rounded border border-[#1b1f29]"
+              className="text-[10px] font-mono text-[#5a6673] hover:text-[#bdc8cf] px-1.5 py-0.5 rounded border border-[#1b1f29] transition-all duration-350 ease-elegant active:scale-[0.98] active:duration-200 focus-visible:ring-1 focus-visible:ring-[#8cc6dd]"
             >
               CLEAR
             </button>
             <button
               onClick={onClose}
-              className="rounded p-1 text-[#879299] hover:bg-[#1b1f29] hover:text-white"
+              className="rounded p-1 text-[#879299] hover:bg-[#1b1f29] hover:text-white transition-all duration-350 ease-elegant active:scale-[0.98] active:duration-200 focus-visible:ring-1 focus-visible:ring-[#8cc6dd]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -385,7 +385,7 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
 
         {/* Matrix Canvas Overlay if active */}
         {isMatrixActive && (
-          <div className="pointer-events-none absolute inset-0 z-10 opacity-20 overflow-hidden font-mono text-[10px] text-[#7edc73] leading-none select-none">
+          <div className="pointer-events-none absolute inset-0 z-10 opacity-20 overflow-hidden font-mono text-[10px] text-[#91c48b] leading-none select-none">
             {Array.from({ length: 30 }).map((_, i) => (
               <div
                 key={i}
@@ -409,7 +409,7 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
           {history.map((item, idx) => (
             <div key={idx} className="space-y-1">
               <div className="flex items-center gap-2 text-[#879299]">
-                <span className="text-[#39bae6]">stark@deep-sea:~$</span>
+                <span className="text-[#60a7bf]">stark@deep-sea:~$</span>
                 <span className="text-white font-semibold">{item.command}</span>
               </div>
               <div className="pl-4">{item.output}</div>
@@ -418,14 +418,14 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
 
           {/* Active Input Line */}
           <form onSubmit={handleCommand} className="flex items-center gap-2 pt-1">
-            <span className="text-[#39bae6] shrink-0">stark@deep-sea:~$</span>
+            <span className="text-[#60a7bf] shrink-0">stark@deep-sea:~$</span>
             <input
               ref={inputRef}
               type="text"
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="flex-1 bg-transparent font-mono text-xs text-white outline-none caret-[#39bae6]"
+              className="flex-1 bg-transparent font-mono text-xs text-white outline-none caret-[#60a7bf] focus-visible:ring-1 focus-visible:ring-[#8cc6dd]"
               autoFocus
             />
           </form>
@@ -443,7 +443,7 @@ export const MainframeTerminalModal: React.FC<MainframeTerminalModalProps> = ({
                 setInputVal(suggestion);
                 inputRef.current?.focus();
               }}
-              className="rounded bg-[#10141c] border border-[#1b1f29] px-2 py-0.5 text-[#879299] hover:border-[#39bae6] hover:text-[#6ad5ff]"
+              className="rounded bg-[#10141c] border border-[#1b1f29] px-2 py-0.5 text-[#879299] hover:border-[#60a7bf] hover:text-[#8cc6dd] transition-all duration-350 ease-elegant active:scale-[0.98] active:duration-200 focus-visible:ring-1 focus-visible:ring-[#8cc6dd]"
             >
               {suggestion}
             </button>

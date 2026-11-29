@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>06 · Projects + Certifications + About — lienzo de rediseño (Terminal Fósforo)</title>
+<style>
+  /* ===== Tokens (design/system.md — únicamente) ===== */
+  :root {
+    color-scheme: dark;
+    --bg: #0b0e15;
+    --surface: #10141c;
+    --elevated: #141821;
+    --deep: #13151a;
+    --card-deep: #1c212b;
+    --search-bg: #0d0f14;
+    --border: #1b1f29;
+    --border-strong: #242936;
+    --nord0: #2e3440;
+    --text: #e0e2ec;
+    --text2: #bdc8cf;
+    --muted: #879299;
+    --cyan: #39bae6;
+    --cyan-soft: #6ad5ff;
+    --green: #7edc73;
+    --amber: #e6b450;
+    --amber-soft: #f4c05b;
+    --red: #f07178;
+    --red-soft: #ffb4ab;
+    --nav-h: 57px;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+  ul { list-style: none; padding: 0; }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  [id] { scroll-margin-top: 78px; }
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .ic { width: 1em; height: 1em; flex: none; display: inline-block; vertical-align: -0.125em; }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+
+  /* ===== Captions de ruta + títulos de panel [0N] (style source 01) ===== */
+  .route {
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .route b { color: var(--cyan); font-weight: 700; }
+  .route::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+  .top-caption { padding-top: 14px; }
+
+  .panel-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .panel-title .idx { color: var(--cyan); }
+  .panel-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(57,186,230,.55), rgba(126,220,115,.35), transparent);
+  }
+
+  /* ===== Navbar (fiel a src/components/Navbar.tsx) ===== */
+  .statusbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(11,14,21,.94);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(6px);
+  }
+  .nav-row {
+    max-width: 1200px;
+    margin: 0 auto;
+    height: var(--nav-h);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand-zone { display: flex; align-items: center; gap: 12px; flex: none; }
+  .mascot {
+    width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(57,186,230,.4);
+    background: var(--surface);
+    border-radius: 4px;
+    color: var(--cyan);
+    font-size: 15px; font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(57,186,230,.25);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .mascot:hover { border-color: var(--cyan); box-shadow: 0 0 16px rgba(57,186,230,.5); }
+  .wordmark {
+    font-size: 16px; font-weight: 700; letter-spacing: .12em;
+    color: var(--text);
+  }
+  .wordmark span { color: var(--cyan); }
+  .wordmark:hover { text-decoration: none; color: var(--text); }
+  .nav-right { display: flex; align-items: center; justify-content: flex-end; gap: 22px; min-width: 0; }
+  .navlinks { display: flex; gap: 26px; align-items: center; }
+  .navlinks a {
+    position: relative;
+    font-size: 12px;
+    letter-spacing: .08em;
+    color: var(--muted);
+    padding: 4px 0;
+    transition: color .2s;
+  }
+  .navlinks a:hover { color: var(--cyan-soft); text-decoration: none; }
+  .navlinks a.active { color: var(--cyan); }
+  .navlinks a.active::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -4px;
+    height: 2px;
+    background: var(--cyan);
+    box-shadow: 0 0 8px rgba(57,186,230,.6);
+  }
+  .online {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 11px;
+    letter-spacing: .1em;
+    color: var(--green);
+    flex: none;
+  }
+  .online .sep { color: var(--muted); }
+  .online .dot.lit { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; font-size: 11px; line-height: 1; text-shadow: 0 0 6px var(--green); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; display: inline-block; }
+  .dot.g { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .dot.c { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+  .dot.a { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+  .dot.r { background: var(--red-soft); box-shadow: 0 0 6px var(--red-soft); }
+  .hamburger {
+    display: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    border-radius: 4px;
+    padding: 7px;
+    cursor: pointer;
+    line-height: 0;
+  }
+  .hamburger .ic { width: 18px; height: 18px; }
+  .mobile-menu { border-bottom: 1px solid var(--border); background: var(--surface); padding: 10px 32px 14px; }
+  .mobile-menu ul { display: flex; flex-direction: column; gap: 4px; }
+  .mobile-menu a {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    letter-spacing: .08em;
+    color: var(--text2);
+  }
+  .mobile-menu a:hover { background: var(--elevated); text-decoration: none; }
+  .mobile-menu a.active { background: var(--border); color: var(--cyan); }
+  .mobile-menu .mm-live { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; font-size: 11px; color: var(--green); }
+
+  /* ===== Bloques ===== */
+  main { display: block; padding-bottom: 24px; }
+  .block { padding: 56px 0 8px; }
+  .block + .block { border-top: 1px solid var(--border); margin-top: 40px; }
+
+  /* ===== Telemetría superior ===== */
+  .telemetry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    margin-bottom: 26px;
+  }
+  .tel-left { display: flex; align-items: center; gap: 9px; color: var(--muted); letter-spacing: .1em; }
+  .tel-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .tel-box {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 4px;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .tel-box b { color: var(--cyan); font-weight: 600; }
+  .tel-pipe {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 10.5px;
+    letter-spacing: .12em;
+    color: var(--green);
+  }
+  .tel-pipe .sep { color: var(--muted); }
+
+  /* ===== Títulos H1 + chips ===== */
+  .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; margin-bottom: 26px; }
+  .display {
+    font-size: clamp(34px, 5vw, 54px);
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -1px;
+    background: linear-gradient(90deg, #6ad5ff, #95e6cb, #7edc73);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 25px rgba(106,213,255,.3));
+  }
+  .display.alt { background-image: linear-gradient(90deg, #ffffff, #6ad5ff, #7edc73); }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 4px;
+    padding: 5px 11px;
+    font-size: 12px;
+    color: var(--cyan);
+  }
+  .chip.amber { color: var(--amber); }
+  .chip.green { color: var(--green); border-color: rgba(126,220,115,.3); background: rgba(126,220,115,.08); }
+  .chip.cyan-soft { border-color: rgba(57,186,230,.3); background: rgba(57,186,230,.1); }
+
+  /* ===== Filtros ===== */
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+    margin-bottom: 26px;
+  }
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .filter-label { font-size: 11px; color: var(--muted); margin-right: 4px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 4px;
+    padding: 5px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: color .2s, border-color .2s, background .2s;
+  }
+  .pill:hover { color: var(--text); border-color: var(--border-strong); }
+  .pill.active {
+    background: var(--cyan);
+    border-color: var(--cyan);
+    color: var(--bg);
+    font-weight: 700;
+    box-shadow: 0 0 12px rgba(57,186,230,.4);
+  }
+  .pill.active .dot { background: var(--bg); box-shadow: none; }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .pill.herr { color: var(--red-soft); }
+  .pill.herr .dot { background: var(--red-soft); box-shadow: 0 0 6px var(--red-soft); }
+  .pill.script { color: var(--green); }
+  .pill.script .dot { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .pill.auto { color: var(--amber); }
+  .pill.auto .dot { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+  .pill.herr.active { background: rgba(255,180,171,.16); border-color: rgba(255,180,171,.5); color: var(--red-soft); box-shadow: 0 0 10px rgba(255,180,171,.25); }
+  .pill.script.active { background: rgba(126,220,115,.16); border-color: rgba(126,220,115,.5); color: var(--green); box-shadow: 0 0 10px rgba(126,220,115,.25); }
+  .pill.auto.active { background: rgba(230,180,80,.16); border-color: rgba(230,180,80,.5); color: var(--amber); box-shadow: 0 0 10px rgba(230,180,80,.25); }
+  .pill.herr.active .dot { background: var(--red-soft); }
+  .pill.script.active .dot { background: var(--green); }
+  .pill.auto.active .dot { background: var(--amber); }
+  .count { font-size: 11px; letter-spacing: .1em; color: var(--muted); }
+  .count b { color: var(--text2); font-weight: 700; }
+
+  /* ===== Grid de tarjetas de proyecto ===== */
+  .grid-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .pcard {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    transition: border-color .2s, transform .2s, background .2s, box-shadow .2s;
+  }
+  .pcard:hover { border-color: var(--border-strong); background: var(--elevated); transform: translateY(-3px); box-shadow: 0 8px 24px -8px rgba(0,0,0,.7); }
+  .pcard-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .group-badge {
+    display: inline-block;
+    border: 1px solid;
+    border-radius: 3px;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .06em;
+  }
+  .group-badge.auto { color: var(--amber); border-color: rgba(230,180,80,.35); background: rgba(230,180,80,.14); }
+  .group-badge.herr { color: var(--red-soft); border-color: rgba(255,180,171,.35); background: rgba(255,180,171,.12); }
+  .group-badge.script { color: var(--green); border-color: rgba(126,220,115,.35); background: rgba(126,220,115,.13); }
+  .status-strip { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; color: var(--green); font-weight: 600; letter-spacing: .06em; }
+
+  .cover {
+    position: relative;
+    height: 128px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background-color: #0d1017;
+    background-image: radial-gradient(circle at 1px 1px, rgba(57,186,230,.20) 1px, transparent 0);
+    background-size: 16px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .cover::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 34%;
+    background: linear-gradient(180deg, transparent, rgba(11,14,21,.75));
+    pointer-events: none;
+  }
+  .cover-icon {
+    position: relative;
+    z-index: 1;
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid;
+    border-radius: 4px;
+    background: #0d1017;
+    font-size: 20px;
+  }
+  .cover-icon .ic { width: 20px; height: 20px; }
+  .cover-icon.cyan { color: var(--cyan); border-color: rgba(57,186,230,.35); box-shadow: 0 0 14px rgba(57,186,230,.25); }
+  .cover-icon.green { color: var(--green); border-color: rgba(126,220,115,.35); box-shadow: 0 0 14px rgba(126,220,115,.25); }
+  .cover-icon.amber { color: var(--amber); border-color: rgba(230,180,80,.35); box-shadow: 0 0 14px rgba(230,180,80,.25); }
+  .cover-corner {
+    position: absolute;
+    top: 8px; left: 10px;
+    z-index: 1;
+    font-size: 9.5px;
+    letter-spacing: .16em;
+    color: var(--muted);
+  }
+
+  .pcard-title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .pcard-title h3 { font-size: 19px; font-weight: 700; letter-spacing: -.4px; color: #ffffff; line-height: 1.25; }
+  .pcard:hover .pcard-title h3 { color: var(--cyan-soft); }
+  .num { font-size: 12px; color: var(--muted); flex: none; }
+  .desc { font-size: 12px; line-height: 1.7; color: var(--muted); margin-bottom: 14px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border);
+    background: #0d1017;
+    border-radius: 3px;
+    padding: 2px 8px;
+    font-size: 10px;
+    color: var(--text2);
+  }
+  .tag i { color: var(--cyan); font-style: normal; }
+  .btn-card {
+    margin-top: auto;
+    width: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1px solid var(--border-strong);
+    background: #0d1017;
+    color: var(--text2);
+    border-radius: 4px;
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .2s, color .2s, box-shadow .2s, background .2s;
+  }
+  .btn-card .ic { color: var(--cyan); transition: transform .2s; }
+  .btn-card:hover { border-color: var(--cyan); color: var(--cyan-soft); background: var(--surface); box-shadow: 0 0 12px rgba(57,186,230,.25); }
+  .btn-card:hover .ic { transform: translateX(3px); }
+
+  /* ===== CTA inferior ===== */
+  .cta { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 28px 0 6px; }
+  .btn-cta {
+    display: inline-flex; align-items: center; gap: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--cyan);
+    border-radius: 4px;
+    padding: 11px 24px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    cursor: pointer;
+    transition: border-color .2s, background .2s, box-shadow .2s;
+  }
+  .btn-cta:hover { border-color: var(--cyan); background: var(--elevated); box-shadow: 0 0 16px rgba(57,186,230,.25); }
+  .cta-note { font-size: 11px; color: var(--muted); letter-spacing: .08em; }
+
+  /* ===== Vista B: breadcrumb + buscador ===== */
+  .crumb-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+    margin-bottom: 22px;
+  }
+  .crumb-left { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 4px;
+    padding: 6px 13px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color .2s, color .2s;
+  }
+  .btn-ghost:hover { border-color: var(--cyan); color: var(--text); }
+  .btn-ghost .ic { transition: transform .2s; }
+  .btn-ghost:hover .ic { transform: translateX(-3px); }
+  .crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .crumb .c-cyan { color: var(--cyan); font-weight: 700; }
+  .crumb .c-strong { color: var(--text2); font-weight: 600; }
+  .crumb .c-white { color: #ffffff; font-weight: 700; }
+
+  .searchbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 4px 14px;
+    margin-bottom: 24px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .searchbar:focus-within { border-color: var(--cyan); box-shadow: 0 0 16px rgba(57,186,230,.2); }
+  .searchbar .ic { color: var(--muted); width: 16px; height: 16px; }
+  .searchbar:focus-within .ic { color: var(--cyan); }
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 10px 0;
+  }
+  .search-input:focus { outline: none; }
+  .search-input::placeholder { color: var(--muted); opacity: 1; }
+  .btn-clear {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    cursor: pointer;
+    padding: 6px 4px;
+    transition: color .2s;
+  }
+  .btn-clear:hover { color: var(--red-soft); }
+
+  /* ===== Estado vacío ===== */
+  .empty-wrap { margin-top: 34px; border-top: 1px dashed var(--border); padding-top: 20px; }
+  .empty-label { font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .empty-label b { color: var(--amber); font-weight: 700; }
+  .empty-box {
+    border: 1px dashed var(--border-strong);
+    background: rgba(16,20,28,.6);
+    border-radius: 12px;
+    padding: 44px 24px;
+    text-align: center;
+  }
+  .empty-box .ic { width: 30px; height: 30px; color: var(--muted); margin-bottom: 12px; }
+  .empty-box h3 { font-size: 16px; font-weight: 700; color: #ffffff; margin-bottom: 6px; }
+  .empty-box p { font-size: 12px; color: var(--muted); max-width: 460px; margin: 0 auto 18px; }
+  .btn-outline {
+    border: 1px solid rgba(57,186,230,.4);
+    background: rgba(57,186,230,.1);
+    color: var(--cyan);
+    border-radius: 4px;
+    padding: 9px 18px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+  .btn-outline:hover { background: rgba(57,186,230,.2); border-color: var(--cyan); }
+
+  /* ===== Detalle de proyecto ===== */
+  .detail-shell {
+    position: relative;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: #10131a;
+    box-shadow: 0 24px 48px -24px rgba(0,0,0,.8);
+  }
+  .dprogress { height: 3px; background: #1d2027; border-radius: 12px 12px 0 0; overflow: hidden; }
+  .dprogress span { display: block; height: 100%; width: 38%; background: linear-gradient(90deg, var(--cyan), var(--cyan-soft), var(--green)); }
+  .detail-header {
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 30;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(16,19,26,.96);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 18px;
+    border-radius: 0;
+  }
+  .dh-left { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; min-width: 0; }
+  .dh-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .btn-mini {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--elevated);
+    color: var(--muted);
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .2s, color .2s;
+  }
+  .btn-mini:hover { border-color: var(--cyan); color: var(--cyan-soft); }
+  .btn-mini.ok { color: var(--green); border-color: rgba(126,220,115,.4); }
+  .btn-mini.ok:hover { border-color: var(--green); color: var(--green); }
+  .btn-mini .ic { width: 14px; height: 14px; }
+  .btn-repo {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid rgba(57,186,230,.4);
+    background: rgba(57,186,230,.1);
+    color: var(--cyan-soft);
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .btn-repo:hover { background: rgba(57,186,230,.2); border-color: var(--cyan); text-decoration: none; }
+  .btn-repo .ic { width: 13px; height: 13px; }
+
+  .detail-body { padding: 26px 22px 30px; }
+  .hero-d {
+    position: relative;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: linear-gradient(180deg, #141822, #10141c 55%, #0c0e14);
+    padding: 26px 24px;
+    margin-bottom: 30px;
+    overflow: hidden;
+  }
+  .hero-d::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: .05;
+    background-image: linear-gradient(to right, var(--cyan) 1px, transparent 1px), linear-gradient(to bottom, var(--cyan) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+  }
+  .hero-d > * { position: relative; z-index: 1; }
+  .chips-d { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .chip-d {
+    display: inline-flex; align-items: center; gap: 8px;
+    border-radius: 4px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .chip-d.group { border: 1px solid rgba(57,186,230,.3); background: rgba(57,186,230,.1); color: var(--cyan); }
+  .chip-d.date { border: 1px solid var(--border-strong); background: var(--bg); color: var(--muted); }
+  .idline { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .detail-h1 {
+    font-size: clamp(30px, 4.4vw, 54px);
+    line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    background: linear-gradient(90deg, #ffffff, #6ad5ff, #7edc73);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 14px;
+  }
+  .detail-desc { font-size: 15px; line-height: 1.7; color: var(--text2); max-width: 780px; margin-bottom: 16px; }
+  .dtags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dtag { border: 1px solid var(--border-strong); background: var(--elevated); border-radius: 4px; padding: 4px 10px; font-size: 11px; color: var(--muted); }
+
+  .detail-grid { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 30px; align-items: start; }
+  .md-card { border: 1px solid var(--border); background: rgba(18,22,32,.7); border-radius: 12px; padding: 30px 28px; min-width: 0; }
+  .md-h2 {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 17px; font-weight: 700; color: var(--green);
+    margin: 26px 0 10px;
+    scroll-margin-top: 120px;
+  }
+  .md-h2::before { content: "##"; color: var(--cyan); font-size: 13px; }
+  .md-card > .md-h2:first-child { margin-top: 0; }
+  .md-p { font-size: 13.5px; line-height: 1.8; color: var(--text2); margin-bottom: 12px; }
+  .md-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .md-list li { position: relative; padding-left: 20px; font-size: 13px; line-height: 1.7; color: var(--text2); }
+  .md-list li::before { content: "▸"; position: absolute; left: 0; color: var(--cyan); }
+  .md-list li code, .md-p code { background: var(--bg); border: 1px solid var(--border); border-radius: 3px; padding: 1px 6px; font-size: 12px; color: var(--cyan-soft); }
+
+  .codeblock { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 14px 0 18px; background: #0d1017; }
+  .code-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: #121620;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    flex-wrap: wrap;
+  }
+  .code-bar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .dots { display: inline-flex; gap: 6px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .dots i:nth-child(1) { background: #ff5f56; opacity: .8; }
+  .dots i:nth-child(2) { background: #ffbd2e; opacity: .8; }
+  .dots i:nth-child(3) { background: #27c93f; opacity: .8; }
+  .lang { background: var(--border); color: var(--cyan-soft); font-size: 10px; font-weight: 700; letter-spacing: .1em; padding: 2px 7px; border-radius: 3px; }
+  .fname { font-size: 11px; color: var(--text); font-weight: 600; }
+  .btn-copy {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid var(--border-strong);
+    background: #191e2b;
+    color: var(--muted);
+    border-radius: 4px;
+    padding: 5px 11px;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    transition: border-color .2s, color .2s;
+  }
+  .btn-copy:hover { border-color: var(--cyan); color: var(--cyan-soft); }
+  .btn-copy .ic { width: 13px; height: 13px; color: var(--cyan); }
+  .codeblock pre { margin: 0; padding: 16px; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.75; color: var(--text2); }
+  .codeblock pre .prompt { color: var(--cyan-soft); font-weight: 700; }
+  .codeblock pre .cmt { color: var(--muted); font-style: italic; }
+
+  /* Sidebar del detalle */
+  .side { display: flex; flex-direction: column; gap: 20px; min-width: 0; position: sticky; top: calc(var(--nav-h) + 70px); }
+  .side-card { border: 1px solid var(--border-strong); background: #121620; border-radius: 12px; padding: 18px; }
+  .side-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .side-head h3 { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #ffffff; }
+  .side-head h3 .ic { color: var(--cyan); width: 15px; height: 15px; }
+  .side-head .sec-count { background: var(--border); color: var(--muted); font-size: 10px; padding: 2px 8px; border-radius: 3px; }
+  .toc { display: flex; flex-direction: column; gap: 4px; }
+  .toc a {
+    display: block;
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: var(--green);
+    border-left: 3px solid transparent;
+  }
+  .toc a:hover { background: #181d29; text-decoration: none; }
+  .toc a.active { background: rgba(57,186,230,.15); color: var(--cyan-soft); font-weight: 700; border-left-color: var(--cyan); }
+  .toc-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--border);
+    margin-top: 12px;
+    padding-top: 9px;
+    font-size: 10px;
+    letter-spacing: .1em;
+    color: var(--muted);
+  }
+  .toc-foot b { color: var(--cyan); font-size: 12px; }
+  .side-link {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border: 1px solid var(--border);
+    background: #0c0f16;
+    border-radius: 8px;
+    padding: 11px 13px;
+    margin-bottom: 8px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    transition: border-color .2s, background .2s;
+  }
+  .side-link:hover { border-color: rgba(126,220,115,.4); background: #141924; text-decoration: none; color: var(--green); }
+  .side-link .ic { width: 13px; height: 13px; color: var(--muted); }
+  .side-link:hover .ic { color: var(--green); }
+  .side-link .lk-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; color: var(--green); font-weight: 700; }
+  .side-link .lk-badge .dot { width: 5px; height: 5px; }
+  .tool {
+    border: 1px solid var(--border);
+    background: #0c0f16;
+    border-radius: 8px;
+    padding: 12px 13px;
+    margin-bottom: 10px;
+    transition: border-color .2s, background .2s;
+  }
+  .tool:hover { border-color: rgba(244,192,91,.4); background: #141924; }
+  .tool-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 5px; }
+  .tool-top span { font-size: 12px; font-weight: 700; color: #ffffff; }
+  .tool:hover .tool-top span { color: var(--amber-soft); }
+  .tool-top .ic { width: 13px; height: 13px; color: var(--muted); }
+  .tool p { font-size: 11px; line-height: 1.6; color: var(--muted); margin-bottom: 9px; }
+  .chip-dev {
+    display: inline-block;
+    border: 1px solid rgba(57,186,230,.3);
+    background: rgba(57,186,230,.1);
+    color: var(--cyan-soft);
+    border-radius: 3px;
+    padding: 2px 8px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .06em;
+  }
+  .chip-ref {
+    display: inline-block;
+    border: 1px solid var(--border);
+    background: var(--elevated);
+    color: var(--muted);
+    border-radius: 3px;
+    padding: 2px 8px;
+    font-size: 9.5px;
+    letter-spacing: .06em;
+  }
+
+  /* ===== Certificaciones ===== */
+  .cert-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .cert-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    transition: border-color .2s, transform .2s, background .2s, box-shadow .2s;
+  }
+  .cert-card:hover { border-color: var(--border-strong); background: var(--elevated); transform: translateY(-2px); box-shadow: 0 12px 32px -8px rgba(0,0,0,.85); }
+  .cert-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px; margin-bottom: 10px; }
+  .cert-head-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .cat-pill {
+    display: inline-block;
+    border: 1px solid;
+    border-radius: 3px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+  }
+  .cat-pill.hack4u { color: var(--green); border-color: rgba(126,220,115,.35); background: rgba(126,220,115,.14); }
+  .cat-pill.hm { color: var(--amber); border-color: rgba(230,180,80,.35); background: rgba(230,180,80,.14); }
+  .cat-pill.uni { color: var(--red-soft); border-color: rgba(255,180,171,.35); background: rgba(255,180,171,.12); }
+  .pending-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid rgba(244,192,91,.45);
+    background: rgba(244,192,91,.14);
+    color: var(--amber-soft);
+    border-radius: 3px;
+    padding: 3px 9px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .06em;
+  }
+
+  /* Diploma (CSS art) */
+  .diploma {
+    position: relative;
+    height: 300px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    background-color: #07090e;
+    background-image: radial-gradient(circle at 1px 1px, rgba(57,186,230,.13) 1px, transparent 0);
+    background-size: 18px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 14px;
+    overflow: hidden;
+    user-select: none;
+    margin-bottom: 14px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .cert-card:hover .diploma { border-color: rgba(57,186,230,.6); box-shadow: 0 0 35px rgba(57,186,230,.22); }
+  .diploma::before { content: ""; position: absolute; inset: 6px; border: 1px dashed rgba(57,186,230,.3); border-radius: 4px; pointer-events: none; }
+  .diploma::after { content: ""; position: absolute; inset: 13px; border: 1px solid var(--border); border-radius: 3px; pointer-events: none; }
+  .dip-watermark {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 150px; height: 150px;
+    color: #ffffff;
+    opacity: .06;
+    pointer-events: none;
+  }
+  .dip-watermark .ic { width: 100%; height: 100%; stroke-width: 1.2; }
+  .dip-row { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .dip-row.b { border-top: 1px solid var(--border); padding-top: 10px; align-items: flex-end; }
+  .dip-issuer { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .dip-mark {
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(126,220,115,.4);
+    background: #0d1017;
+    border-radius: 6px;
+    color: var(--green);
+    font-size: 15px; font-weight: 700;
+    flex: none;
+    box-shadow: 0 4px 10px rgba(0,0,0,.5);
+  }
+  .dip-mark.amber { border-color: rgba(230,180,80,.4); color: var(--amber); }
+  .dip-kicker { font-size: 8.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .dip-issuer-name { font-size: 13px; font-weight: 700; color: #ffffff; }
+  .dip-status { text-align: right; font-size: 9.5px; flex: none; }
+  .dip-status .ok { color: var(--green); font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .dip-status .ok .ic { width: 12px; height: 12px; }
+  .dip-status .warn { color: var(--amber-soft); font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .dip-status .warn .ic { width: 12px; height: 12px; }
+  .dip-status .when { color: var(--text2); font-weight: 600; }
+  .dip-center { position: relative; z-index: 1; text-align: center; padding: 0 8px; }
+  .dip-center .cert-of { font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .dip-center h4 { font-size: 18px; line-height: 1.3; font-weight: 700; color: #ffffff; margin-bottom: 8px; }
+  .dip-to { font-size: 11px; color: var(--muted); }
+  .dip-to b { color: var(--text); letter-spacing: .08em; }
+  .dip-to b span { color: var(--cyan); }
+  .dip-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; font-size: 10px; margin-top: 7px; color: var(--muted); }
+  .dip-meta b { font-weight: 700; }
+  .dip-meta .em { color: var(--cyan); }
+  .dip-meta .du { color: var(--green); }
+  .dip-meta .pe { color: var(--amber-soft); }
+  .dip-foot-k { font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .dip-foot-v { font-size: 10.5px; font-weight: 700; color: var(--text); display: inline-flex; align-items: center; gap: 5px; }
+  .dip-foot-v .ic { width: 11px; height: 11px; color: var(--cyan); }
+  .dip-foot-v.pending { color: var(--amber-soft); }
+  .dip-foot-v.pending .ic { color: var(--amber-soft); }
+  .dip-seal { text-align: center; flex: none; }
+  .dip-seal .medal {
+    width: 36px; height: 36px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--green);
+    background: #0d1017;
+    border-radius: 50%;
+    color: var(--green);
+    box-shadow: 0 0 12px rgba(126,220,115,.35);
+  }
+  .dip-seal .medal.amber { border-color: var(--amber-soft); color: var(--amber-soft); box-shadow: 0 0 12px rgba(244,192,91,.35); }
+  .dip-seal .medal .ic { width: 17px; height: 17px; }
+  .dip-seal span { display: block; font-size: 8px; color: var(--muted); margin-top: 3px; letter-spacing: .06em; }
+  .dip-id { text-align: right; flex: none; }
+  .dip-id .val { font-size: 10px; font-weight: 700; color: var(--cyan); display: inline-flex; align-items: center; gap: 5px; justify-content: flex-end; }
+  .dip-id .val .ic { width: 11px; height: 11px; }
+  .dip-id .val.pending { color: var(--amber-soft); }
+
+  .cert-title { font-size: 21px; font-weight: 700; line-height: 1.3; letter-spacing: -.4px; color: #ffffff; padding: 0 4px; margin-bottom: 8px; }
+  .cert-card:hover .cert-title { color: var(--cyan-soft); }
+  .cert-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 11px; padding: 0 4px; margin-bottom: 10px; }
+  .cert-meta .row { display: inline-flex; align-items: center; gap: 6px; }
+  .cert-meta .row .ic { width: 14px; height: 14px; flex: none; }
+  .cert-meta .row .k { color: var(--muted); }
+  .cert-meta .row .v { color: var(--text); font-weight: 600; }
+  .cert-meta .row.iss .ic, .cert-meta .row.iss .v { color: var(--cyan); }
+  .cert-meta .row.dur .ic, .cert-meta .row.dur .v { color: var(--green); }
+  .cert-meta .row.pend .ic, .cert-meta .row.pend .v { color: var(--amber-soft); }
+  .cert-meta .sep { color: var(--muted); }
+  .cert-desc { font-size: 12px; line-height: 1.7; color: var(--muted); padding: 0 4px; margin-bottom: 12px; }
+  .cert-tags { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 4px; margin-bottom: 16px; }
+  .btn-cert {
+    margin-top: auto;
+    width: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    border: 1px solid var(--border-strong);
+    background: #0d1017;
+    color: var(--text2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color .2s, color .2s, box-shadow .2s;
+  }
+  .btn-cert .ic { width: 14px; height: 14px; color: var(--cyan); transition: transform .2s; }
+  .btn-cert:hover { border-color: var(--cyan); color: var(--cyan-soft); box-shadow: 0 0 16px rgba(57,186,230,.25); }
+  .btn-cert:hover .ic { transform: translate(2px, -2px); }
+  .btn-cert.pending { border-color: rgba(244,192,91,.4); color: var(--amber-soft); }
+  .btn-cert.pending .ic { color: var(--amber-soft); }
+  .btn-cert.pending:hover { border-color: var(--amber-soft); box-shadow: 0 0 16px rgba(244,192,91,.25); }
+
+  /* ===== About ===== */
+  .about-crumb { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+  .about-crumb .bc-left { display: flex; align-items: center; gap: 9px; font-size: 12px; color: var(--muted); letter-spacing: .1em; }
+  .about-crumb .bc-left b { color: var(--cyan); }
+  .about-crumb .bc-right { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .profile { border: 1px solid var(--border); background: var(--surface); border-radius: 12px; overflow: hidden; box-shadow: 0 0 28px -4px rgba(0,0,0,.7); margin-bottom: 34px; }
+  .chrome {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--elevated);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    font-size: 12px;
+  }
+  .chrome .ttl { display: flex; align-items: center; gap: 9px; color: var(--cyan); font-weight: 700; }
+  .chrome .ttl .ic { width: 16px; height: 16px; }
+  .chrome .win-dots { display: flex; gap: 7px; }
+  .chrome .win-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); display: block; }
+  .profile-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .col-left { padding: 24px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 18px; }
+  .col-right { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+  .alias-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .alias-row h2 { font-size: 26px; font-weight: 700; letter-spacing: -.6px; color: #ffffff; }
+  .hex-chip { border: 1px solid rgba(57,186,230,.3); background: var(--elevated); color: var(--cyan); border-radius: 4px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
+  .avatar {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    max-width: 260px;
+    width: 100%;
+    margin: 0 auto;
+    border: 2px solid rgba(240,113,120,.45);
+    background-color: #0d1017;
+    background-image: radial-gradient(circle at 1px 1px, rgba(240,113,120,.18) 1px, transparent 0);
+    background-size: 14px 14px;
+    border-radius: 16px;
+    box-shadow: 0 0 28px rgba(240,113,120,.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .avatar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 35%, rgba(57,186,230,.18), transparent 62%);
+  }
+  .avatar .face { position: relative; z-index: 1; font-size: 54px; font-weight: 700; color: var(--cyan); text-shadow: 0 0 18px rgba(57,186,230,.6); }
+  .avatar .brk { position: absolute; z-index: 1; font-size: 12px; color: var(--red-soft); }
+  .avatar .brk.tl { top: 8px; left: 10px; }
+  .avatar .brk.tr { top: 8px; right: 10px; }
+  .avatar .brk.bl { bottom: 8px; left: 10px; }
+  .avatar .brk.br { bottom: 8px; right: 10px; }
+  .avatar .who { position: absolute; z-index: 1; bottom: 10px; font-size: 9.5px; letter-spacing: .2em; color: var(--text2); }
+
+  .meta { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 16px 0; display: flex; flex-direction: column; gap: 11px; font-size: 12px; }
+  .meta-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+  .meta-row .k { color: var(--muted); flex: none; }
+  .meta-row .v { font-weight: 700; text-align: right; color: #ffffff; }
+  .meta-row .v.cyan { color: var(--cyan); }
+  .meta-row .v.green { color: var(--green); }
+  .meta-row .v.text2 { color: var(--text2); font-weight: 600; }
+
+  .intro { font-size: 13px; line-height: 1.8; color: var(--text2); }
+  .intro b { color: #ffffff; }
+  .quote {
+    border-left: 2px solid var(--cyan);
+    background: rgba(13,16,23,.8);
+    border-radius: 0 4px 4px 0;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+  .quote .arrow { color: var(--cyan); font-weight: 700; margin-right: 8px; }
+  .after-quote { font-size: 13px; line-height: 1.8; color: var(--muted); }
+  .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .metric { border: 1px solid var(--border); background: rgba(13,16,23,.6); border-radius: 12px; padding: 18px 14px; text-align: center; }
+  .metric .val { font-size: 27px; font-weight: 700; line-height: 1.2; margin-bottom: 4px; }
+  .metric .val.c { color: var(--cyan); }
+  .metric .val.g { color: var(--green); }
+  .metric .val.a { color: var(--amber-soft); }
+  .metric .lbl { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+  .sec-title { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; color: #ffffff; letter-spacing: .04em; }
+  .sec-title .hash { color: var(--cyan); }
+  .sec-chip { font-size: 11.5px; color: var(--muted); letter-spacing: .08em; }
+  .section-gap { margin-top: 40px; }
+
+  .facets { display: grid; gap: 16px; margin-bottom: 16px; }
+  .facets.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .facets.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facet { border: 1px solid var(--border); background: var(--surface); border-radius: 12px; padding: 20px; transition: border-color .2s, transform .2s, background .2s; }
+  .facet:hover { border-color: var(--border-strong); background: var(--elevated); transform: translateY(-3px); }
+  .facet-code { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11.5px; letter-spacing: .12em; font-weight: 700; margin-bottom: 10px; }
+  .facet-code.c { color: var(--cyan); }
+  .facet-code.g { color: var(--green); }
+  .facet-code.a { color: var(--amber-soft); }
+  .facet h3 { font-size: 17px; font-weight: 700; color: #ffffff; letter-spacing: -.3px; margin-bottom: 8px; line-height: 1.3; }
+  .facet p { font-size: 12px; line-height: 1.7; color: var(--muted); margin-bottom: 14px; }
+  .facet-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+  .ftag { border: 1px solid var(--border); background: #0d1017; border-radius: 3px; padding: 3px 9px; font-size: 10px; color: var(--text2); }
+
+  .timeline { display: flex; flex-direction: column; gap: 14px; }
+  .tl-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color .2s, background .2s;
+  }
+  .tl-item:hover { border-color: var(--border-strong); background: var(--elevated); }
+  .tl-item.now { border-color: rgba(57,186,230,.35); }
+  .tl-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; margin-top: 6px; }
+  .tl-dot.c { background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+  .tl-dot.g { background: var(--green); box-shadow: 0 0 12px var(--green); }
+  .tl-dot.pulse { background: var(--green); box-shadow: 0 0 12px var(--green); animation: pulse 2s ease-in-out infinite; }
+  .tl-body { flex: 1; min-width: 0; }
+  .tl-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .tl-top h3 { font-size: 16.5px; font-weight: 700; color: #ffffff; letter-spacing: -.3px; line-height: 1.35; }
+  .tl-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid rgba(126,220,115,.4);
+    background: rgba(126,220,115,.12);
+    color: var(--green);
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    flex: none;
+  }
+  .tl-badge .dot { width: 7px; height: 7px; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s ease-in-out infinite; }
+  .tl-item p { font-size: 12px; line-height: 1.7; color: var(--muted); }
+
+  .contact-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .contact {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 18px;
+    transition: border-color .2s, background .2s, box-shadow .2s;
+  }
+  .contact:hover { border-color: var(--cyan); background: var(--elevated); box-shadow: 0 8px 20px rgba(0,0,0,.6); }
+  .contact-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+  .contact-top .ic { width: 18px; height: 18px; color: var(--cyan); }
+  .contact-badge { display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(126,220,115,.3); background: rgba(126,220,115,.1); color: var(--green); border-radius: 3px; padding: 2px 8px; font-size: 10px; font-weight: 700; letter-spacing: .06em; }
+  .contact-badge.cyan { border-color: rgba(57,186,230,.3); background: rgba(57,186,230,.1); color: var(--cyan); }
+  .contact h4 { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; color: #ffffff; margin-bottom: 4px; }
+  .contact .handle { font-size: 11.5px; color: var(--muted); word-break: break-all; }
+  .contact-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border: 1px solid var(--border-strong);
+    background: #0d1017;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 11.5px;
+    color: var(--text2);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .2s, color .2s;
+  }
+  .contact-btn:hover { border-color: var(--cyan); color: var(--cyan-soft); }
+  .contact-btn .state { display: inline-flex; align-items: center; gap: 5px; color: var(--green); font-weight: 700; font-size: 11px; flex: none; }
+  .contact-btn .state .ic { width: 13px; height: 13px; }
+  .contact-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--border); padding-top: 11px; font-size: 11.5px; color: var(--cyan); }
+  .contact-foot .ic { width: 13px; height: 13px; transition: transform .2s; }
+  .contact:hover .contact-foot .ic { transform: translateX(3px); }
+
+  /* ===== Footer ===== */
+  .board-footer {
+    border-top: 1px solid var(--border);
+    margin-top: 56px;
+    padding: 24px 0 48px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .board-footer .ok { color: var(--green); }
+
+  /* ===== Animaciones (todas anuladas con reduced-motion) ===== */
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 1000px) {
+    .grid-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .detail-grid { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; }
+    .profile-grid { grid-template-columns: minmax(0, 1fr); }
+    .col-left { border-right: 0; border-bottom: 1px solid var(--border); }
+    .facets.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wrap, .nav-row { padding-left: 24px; padding-right: 24px; }
+    .mobile-menu { padding-left: 24px; padding-right: 24px; }
+  }
+  @media (max-width: 700px) {
+    .navlinks, .online { display: none; }
+    .hamburger { display: inline-flex; }
+    .grid-cards, .cert-grid, .facets.three, .facets.two, .contact-grid, .metrics { grid-template-columns: minmax(0, 1fr); }
+    .wrap, .nav-row { padding-left: 16px; padding-right: 16px; }
+    .mobile-menu { padding-left: 16px; padding-right: 16px; }
+    .block { padding-top: 40px; }
+    .telemetry { flex-direction: column; align-items: flex-start; }
+    .filter-row { flex-direction: column; align-items: flex-start; }
+    .crumb-row { flex-direction: column; align-items: flex-start; }
+    .detail-header { flex-direction: column; align-items: flex-start; }
+    .dh-left .crumb { display: none; }
+    .md-card { padding: 22px 16px; }
+    .detail-body { padding: 18px 14px 22px; }
+    .hero-d { padding: 20px 16px; }
+    .col-left, .col-right { padding: 18px 16px; }
+    .diploma { height: 268px; padding: 12px; }
+    .dip-center h4 { font-size: 16px; }
+    .avatar { max-width: 220px; }
+    .tl-item { flex-direction: row; padding: 16px; }
+    .sec-head { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sprite SVG inline (sin recursos externos) -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-arrow-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-arrow-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+  <symbol id="i-fingerprint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></symbol>
+</svg>
+
+<!-- ===== BLOQUE 00 · NAVBAR ===== -->
+<div class="wrap top-caption">
+  <p class="route"><b>//</b> RUTA: / · NAVBAR GLOBAL (SE MUESTRA UNA SOLA VEZ)</p>
+</div>
+
+<header class="statusbar">
+  <div class="nav-row">
+    <div class="brand-zone">
+      <button class="mascot" type="button" aria-label="Abrir Shell Interactivo" title="Abrir Shell Interactivo">×͜×</button>
+      <a class="wordmark" href="#top">STARK<span>HACK</span></a>
+    </div>
+    <div class="nav-right">
+      <nav class="navlinks" aria-label="Navegación principal">
+        <a href="#top">Home</a>
+        <a href="#">Writeups</a>
+        <a href="#projects" class="active" aria-current="page">Projects</a>
+        <a href="#certifications">Certifications</a>
+        <a href="#about">About</a>
+      </nav>
+      <span class="online"><span class="dot g lit" aria-hidden="true">●</span> STARK <span class="sep">•</span> ONLINE</span>
+      <button class="hamburger" type="button" id="menu-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu">
+        <svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <ul>
+      <li><a href="#top">Home</a></li>
+      <li><a href="#">Writeups</a></li>
+      <li><a href="#projects" class="active" aria-current="page">Projects</a></li>
+      <li><a href="#certifications">Certifications</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+    <p class="mm-live"><span class="dot g"></span> STARK • ONLINE</p>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <!-- ===== BLOQUE 01 · /projects — VISTA A (DESTACADOS) ===== -->
+  <section class="block" id="projects" aria-labelledby="projects-h1">
+    <p class="route"><b>//</b> RUTA: /projects</p>
+    <div class="panel-title"><span class="idx">[01]</span> proyectos — vista destacada</div>
+
+    <div class="telemetry">
+      <div class="tel-left">
+        <span class="dot c"></span>
+        <span>// CODE VAULT &amp; OPEN SOURCE // SECURITY TOOLING</span>
+      </div>
+      <div class="tel-right">
+        <span class="tel-box"><span class="dot g"></span><b>[SYSTEM: SECURE]</b> > REPO // DB.12</span>
+        <span class="tel-pipe"><span class="dot g"></span><span class="sep">•</span> PIPELINE: CI/CD PASSED</span>
+      </div>
+    </div>
+
+    <div class="title-row">
+      <h1 class="display" id="projects-h1">PROJECTS</h1>
+      <div class="chips">
+        <span class="chip">LATEST RELEASES</span>
+        <span class="chip">ARCHIVOS COMPLETOS</span>
+        <span class="chip"><span class="dot c"></span>[ STATUS: ACTIVE_DEVELOPMENT ]</span>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <div class="filters" data-pillgroup>
+        <span class="filter-label">• FILTRO:</span>
+        <button class="pill active" type="button" aria-pressed="true"><span class="dot"></span>TODOS</button>
+        <button class="pill herr" type="button" aria-pressed="false"><span class="dot"></span>HERRAMIENTAS</button>
+        <button class="pill script" type="button" aria-pressed="false"><span class="dot"></span>SCRIPTS</button>
+        <button class="pill auto" type="button" aria-pressed="false"><span class="dot"></span>AUTOMATIZACIÓN</button>
+      </div>
+      <p class="count">MOSTRANDO: <b>3 RECIENTES</b> // 4 TOTALES</p>
+    </div>
+
+    <div class="grid-cards">
+      <!-- #01 Docker Hack Environment -->
+      <article class="pcard">
+        <div class="pcard-head">
+          <span class="group-badge auto">AUTOMATIZACIÓN</span>
+          <span class="status-strip"><span class="dot g"></span>• ACTIVO</span>
+        </div>
+        <div class="cover">
+          <span class="cover-corner">// COVER // CSS ART</span>
+          <span class="cover-icon cyan"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
+        </div>
+        <div class="pcard-title">
+          <h3>Docker Hack Environment</h3>
+          <span class="num">#01</span>
+        </div>
+        <p class="desc">Entorno de pentesting basado en Docker con Kali Linux e integración de terminal gráfica.</p>
+        <ul class="tags">
+          <li class="tag"><i>•</i>CLI Utilities</li>
+          <li class="tag"><i>•</i>Integrations</li>
+          <li class="tag"><i>•</i>Networking</li>
+        </ul>
+        <button class="btn-card" type="button">LEER REPO <svg class="ic" aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+      </article>
+
+      <!-- #02 VirtualBox to VMware -->
+      <article class="pcard">
+        <div class="pcard-head">
+          <span class="group-badge herr">HERRAMIENTA</span>
+          <span class="status-strip"><span class="dot g"></span>• ACTIVO</span>
+        </div>
+        <div class="cover">
+          <span class="cover-corner">// COVER // CSS ART</span>
+          <span class="cover-icon amber"><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg></span>
+        </div>
+        <div class="pcard-title">
+          <h3>VirtualBox to VMware</h3>
+          <span class="num">#02</span>
+        </div>
+        <p class="desc">Herramienta para preparar máquinas virtuales Linux y adaptar su configuración de red entre entornos de virtualización.</p>
+        <ul class="tags">
+          <li class="tag"><i>•</i>Linux</li>
+          <li class="tag"><i>•</i>Automation</li>
+          <li class="tag"><i>•</i>Virtualization</li>
+        </ul>
+        <button class="btn-card" type="button">LEER REPO <svg class="ic" aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+      </article>
+
+      <!-- #03 Colección de Herramientas Personalizadas -->
+      <article class="pcard">
+        <div class="pcard-head">
+          <span class="group-badge script">SCRIPT</span>
+          <span class="status-strip"><span class="dot g"></span>• ACTIVO</span>
+        </div>
+        <div class="cover">
+          <span class="cover-corner">// COVER // CSS ART</span>
+          <span class="cover-icon green"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg></span>
+        </div>
+        <div class="pcard-title">
+          <h3>Colección de Herramientas Personalizadas</h3>
+          <span class="num">#03</span>
+        </div>
+        <p class="desc">Colección de herramientas propias para automatizar tareas de análisis y resolución de retos CTF.</p>
+        <ul class="tags">
+          <li class="tag"><i>•</i>CLI Utilities</li>
+          <li class="tag"><i>•</i>Web</li>
+          <li class="tag"><i>•</i>Scanning</li>
+        </ul>
+        <button class="btn-card" type="button">LEER REPO <svg class="ic" aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+      </article>
+    </div>
+
+    <div class="cta">
+      <button class="btn-cta" type="button"><span class="dot c"></span>• EXPLORAR TODOS LOS REPOSITORIOS [->]</button>
+      <p class="cta-note">• 4 REPOSITORIOS INDEXADOS</p>
+    </div>
+  </section>
+
+  <!-- ===== BLOQUE 02 · /projects?archivo=1 — VISTA B (ARCHIVO) ===== -->
+  <section class="block" id="archivo" aria-labelledby="archivo-h2">
+    <p class="route"><b>//</b> RUTA: /projects?archivo=1</p>
+    <div class="panel-title"><span class="idx">[02]</span> proyectos — archivo completo</div>
+
+    <div class="crumb-row">
+      <div class="crumb-left">
+        <button class="btn-ghost" type="button"><span aria-hidden="true">←</span> VOLVER A DESTACADOS</button>
+        <p class="crumb"><span>//</span> <span class="c-cyan">TODOS LOS REPOSITORIOS</span> <span>//</span> <span class="c-strong">4 DE 4</span></p>
+      </div>
+      <div class="filters" data-pillgroup>
+        <span class="filter-label">• CATEGORÍA:</span>
+        <button class="pill active" type="button" aria-pressed="true"><span class="dot"></span>TODOS</button>
+        <button class="pill herr" type="button" aria-pressed="false"><span class="dot"></span>HERRAMIENTAS</button>
+        <button class="pill script" type="button" aria-pressed="false"><span class="dot"></span>SCRIPTS</button>
+        <button class="pill auto" type="button" aria-pressed="false"><span class="dot"></span>AUTOMATIZACIÓN</button>
+      </div>
+    </div>
+
+    <div class="searchbar">
+      <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+      <input class="search-input" type="text" placeholder="Buscar repositorio..." aria-label="Buscar repositorio" id="archivo-h2">
+      <button class="btn-clear" type="button">LIMPIAR</button>
+    </div>
+
+    <div class="grid-cards">
+      <!-- #01 -->
+      <article class="pcard">
+        <div class="pcard-head">
+          <span class="group-badge auto">AUTOMATIZACIÓN</span>
+          <span class="status-strip"><span class="dot g"></span>• ACTIVO</span>
+        </div>
+        <div class="cover">
+          <span class="cover-corner">// COVER // CSS ART</span>
+          <span class="cover-icon cyan"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
+        </div>
+        <div class="pcard-title">
+          <h3>Docker Hack Environment</h3>
+          <span class="num">#01</span>
+        </div>
+        <p class="desc">Entorno de pentesting basado en Docker con Kali Linux e integración de terminal gráfica.</p>
+        <ul class="tags">
+          <li class="tag"><i>•</i>CLI Utilities</li>
+          <li class="tag"><i>•</i>Integrations</li>
+          <li class="tag"><i>•</i>Networking</li>
+        </ul>
+        <button class="btn-card" type="button">LEER REPO <svg class="ic" aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+      </article>
+
+      <!-- #02 -->
+      <article class="pcard">
+        <div class="pcard-head">
+          <span class="group-badge herr">HERRAMIENTA</span>
+          <span class="status-strip"><span class="dot g"></span>• ACTIVO</span>
+        </div>
+        <div class="cover">
+          <span class="cover-corner">// COVER // CSS ART</span>
+          <span class="cover-icon amber"><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg></span>
+        </div>
+        <div class="pcard-title">
+          <h3>VirtualBox to VMware</h3>
+          <span class="num">#02</span>
+        </div>
+        <p class="desc">Herramienta para preparar máquinas virtuales Linux y adaptar su configuración de red entre entornos de virtualización.</p>
+        <ul class="tags">
+          <li class="tag"><i>•</i>Linux</li>
+          <li class="tag"><i>•</i>Automation</li>
+          <li class="tag"><i>•</i>Virtualization</li>
+        </ul>
+        <button class="btn-card" type="button">LEER REPO <svg class="ic" aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+      </article>
+
+      <!-- #03 -->
+      <article class="pcard">
+        <div class="pcard-head">
+          <span class="group-badge script">SCRIPT</span>
+          <span class="status-strip"><span class="dot g"></span>• ACTIVO</span>
+        </div>
+        <div class="cover">
+          <span class="cover-corner">// COVER // CSS ART</span>
+          <span class="cover-icon green"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg></span>
+        </div>
+        <div class="pcard-title">
+          <h3>Colección de Herramientas Personalizadas</h3>
+          <span class="num">#03</span>
+        </div>
+        <p class="desc">Colección de herramientas propias para automatizar tareas de análisis y resolución de retos CTF.</p>
+        <ul class="tags">
+          <li class="tag"><i>•</i>CLI Utilities</li>
+          <li class="tag"><i>•</i>Web</li>
+          <li class="tag"><i>•</i>Scanning</li>
+        </ul>
+        <button class="btn-card" type="button">LEER REPO <svg class="ic" aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+      </article>
+
+      <!-- #04 Entorno -->
+      <article class="pcard">
+        <div class="pcard-head">
+          <span class="group-badge auto">AUTOMATIZACIÓN</span>
+          <span class="status-strip"><span class="dot g"></span>• ACTIVO</span>
+        </div>
+        <div class="cover">
+          <span class="cover-corner">// COVER // CSS ART</span>
+          <span class="cover-icon cyan"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
+        </div>
+        <div class="pcard-title">
+          <h3>Entorno</h3>
+          <span class="num">#04</span>
+        </div>
+        <p class="desc">Automatización para instalar y configurar un entorno Linux personalizado orientado al desarrollo y la productividad.</p>
+        <ul class="tags">
+          <li class="tag"><i>•</i>CLI Utilities</li>
+          <li class="tag"><i>•</i>Integrations</li>
+        </ul>
+        <button class="btn-card" type="button">LEER REPO <svg class="ic" aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+      </article>
+    </div>
+
+    <div class="empty-wrap">
+      <p class="empty-label"><b>//</b> EJEMPLO: ESTADO VACÍO SIN COINCIDENCIAS</p>
+      <div class="empty-box">
+        <svg class="ic" aria-hidden="true"><use href="#i-terminal"/></svg>
+        <h3>No se encontraron repositorios</h3>
+        <p>No hay coincidencias para el filtro o término de búsqueda especificado.</p>
+        <button class="btn-outline" type="button">Restablecer Filtros</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== BLOQUE 03 · DETALLE DE PROYECTO ===== -->
+  <section class="block" id="detalle" aria-labelledby="detalle-h1">
+    <p class="route"><b>//</b> RUTA: /projects/docker-hack-environment</p>
+    <div class="panel-title"><span class="idx">[03]</span> proyecto — detalle &amp; readme</div>
+
+    <div class="detail-shell">
+      <div class="dprogress" role="img" aria-label="Progreso de lectura: 38%"><span></span></div>
+
+      <header class="detail-header">
+        <div class="dh-left">
+          <button class="btn-ghost" type="button"><span aria-hidden="true">←</span> VOLVER</button>
+          <nav class="crumb" aria-label="Migas de pan del proyecto">
+            <span class="c-cyan">// PROYECTOS</span>
+            <span>/</span>
+            <span class="c-strong">AUTOMATIZACIONES</span>
+            <span>/</span>
+            <span class="c-white">DOCKER HACK ENVIRONMENT</span>
+          </nav>
+        </div>
+        <div class="dh-right">
+          <button class="btn-mini ok" type="button" title="COPIAR DOCS">COPIADO ✓</button>
+          <button class="btn-mini" type="button"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg> COMPARTIR</button>
+          <a class="btn-repo" href="#"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg> GITHUB REPO ↗</a>
+        </div>
+      </header>
+
+      <div class="detail-body">
+        <div class="hero-d">
+          <div class="chips-d">
+            <span class="chip-d group"><span class="dot c"></span>AUTOMATIZACIÓN</span>
+            <span class="chip-d date">FECHA: 2026-06-12</span>
+          </div>
+          <p class="idline">ID: #01 // REPOSITORIO DE SEGURIDAD</p>
+          <h1 class="detail-h1" id="detalle-h1">Docker Hack Environment</h1>
+          <p class="detail-desc">Entorno de pentesting basado en Docker con Kali Linux e integración de terminal gráfica.</p>
+          <div class="dtags">
+            <span class="dtag">CLI Utilities</span>
+            <span class="dtag">Integrations</span>
+            <span class="dtag">Networking</span>
+          </div>
+        </div>
+
+        <div class="detail-grid">
+          <!-- README renderizado -->
+          <article class="md-card">
+            <h2 class="md-h2" id="sec-objetivo">Objetivo</h2>
+            <p class="md-p">Crear un entorno de pentesting contenerizado que permita utilizar herramientas de seguridad de Kali Linux desde el escritorio del sistema anfitrión, simplificando su puesta en marcha y administración.</p>
+
+            <h2 class="md-h2" id="sec-instalacion">Instalación</h2>
+            <p class="md-p">Requisitos: <code>Docker</code> y <code>Docker Compose</code> instalados en el sistema anfitrión. El despliegue se ejecuta desde la raíz del repositorio:</p>
+            <div class="codeblock">
+              <div class="code-bar">
+                <div class="code-bar-left">
+                  <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="lang">BASH</span>
+                  <span class="fname">stark@deep-sea:~/DockerHack-Entorno</span>
+                </div>
+                <button class="btn-copy" type="button" title="Copiar contenido al portapapeles">
+                  <svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg> COPIAR
+                </button>
+              </div>
+              <pre><code><span class="cmt"># 1) obtener el repositorio y entrar al directorio</span>
+<span class="prompt">$</span> git clone DockerHack-Entorno
+<span class="prompt">$</span> cd DockerHack-Entorno
+<span class="cmt"># 2) construir la imagen y levantar el entorno</span>
+<span class="prompt">$</span> ./dockerhack.sh build
+<span class="prompt">$</span> ./dockerhack.sh up --gui</code></pre>
+            </div>
+            <p class="md-p">El script <code>dockerhack.sh</code> gestiona el ciclo completo de ejecución: construcción de la imagen, publicación de puertos, montaje de volúmenes y arranque de la terminal gráfica integrada.</p>
+
+            <h2 class="md-h2" id="sec-uso">Uso</h2>
+            <ul class="md-list">
+              <li><code>./dockerhack.sh up --gui</code> — levanta el contenedor con la terminal gráfica conectada al escritorio anfitrión.</li>
+              <li><code>./dockerhack.sh down</code> — detiene y limpia el entorno de ejecución sin tocar las imágenes construidas.</li>
+              <li><code>./dockerhack.sh shell</code> — abre una sesión interactiva como root dentro del contenedor.</li>
+              <li><code>./dockerhack.sh update</code> — reconstruye la imagen con el último snapshot de herramientas de Kali.</li>
+            </ul>
+
+            <h2 class="md-h2" id="sec-conocimientos">Conocimientos aplicados</h2>
+            <ul class="md-list">
+              <li>Contenerización y construcción de imágenes con Docker.</li>
+              <li>Automatización de tareas mediante Bash.</li>
+              <li>Administración de sistemas Linux y herramientas de seguridad.</li>
+              <li>Configuración de redes y capacidades del entorno de ejecución.</li>
+              <li>Integración de aplicaciones gráficas con un entorno contenerizado.</li>
+            </ul>
+
+            <h2 class="md-h2" id="sec-resultado">Resultado</h2>
+            <p class="md-p">Un entorno de pentesting basado en Kali Linux que centraliza las herramientas de seguridad en un contenedor configurable y facilita su utilización desde el escritorio habitual mediante un flujo de inicio y detención automatizado.</p>
+          </article>
+
+          <!-- Sidebar -->
+          <aside class="side" aria-label="Panel lateral del proyecto">
+            <section class="side-card">
+              <div class="side-head">
+                <h3><svg class="ic" aria-hidden="true"><use href="#i-hash"/></svg> ÍNDICE DEL PROYECTO</h3>
+                <span class="sec-count">5 SECCIONES</span>
+              </div>
+              <nav class="toc" aria-label="Índice del proyecto">
+                <a href="#sec-objetivo">Objetivo</a>
+                <a href="#sec-instalacion" class="active">Instalación</a>
+                <a href="#sec-uso">Uso</a>
+                <a href="#sec-conocimientos">Conocimientos aplicados</a>
+                <a href="#sec-resultado">Resultado</a>
+              </nav>
+              <div class="toc-foot"><span>PROGRESO DE LECTURA</span> <b>38%</b></div>
+            </section>
+
+            <section class="side-card">
+              <div class="side-head">
+                <h3><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg> ENLACES DEL PROYECTO</h3>
+              </div>
+              <a class="side-link" href="#">
+                <span>Repositorio oficial</span>
+                <span class="lk-badge"><span class="dot g"></span>GITHUB <svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg></span>
+              </a>
+              <a class="side-link" href="#">
+                <span>Issues &amp; seguimiento</span>
+                <span class="lk-badge"><span class="dot g"></span>PUBLIC <svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg></span>
+              </a>
+            </section>
+
+            <section class="side-card">
+              <div class="side-head">
+                <h3><svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg> HERRAMIENTAS &amp; OTROS LINKS</h3>
+              </div>
+              <div class="tool">
+                <div class="tool-top">
+                  <span>DockerHack-Entorno</span>
+                  <svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg>
+                </div>
+                <p>Utilidad de terminal que automatiza el ciclo build / up / down del laboratorio contenerizado.</p>
+                <span class="chip-dev">★ [DESARROLLADA POR MÍ]</span>
+              </div>
+              <div class="tool">
+                <div class="tool-top">
+                  <span>Kali Linux Container</span>
+                  <svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg>
+                </div>
+                <p>Imagen base de referencia para entornos de práctica ofensiva en contenedores.</p>
+                <span class="chip-ref">[RECURSO / REF]</span>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== BLOQUE 04 · /certifications ===== -->
+  <section class="block" id="certifications" aria-labelledby="certs-h1">
+    <p class="route"><b>//</b> RUTA: /certifications</p>
+    <div class="panel-title"><span class="idx">[04]</span> certifications — bóveda de credenciales</div>
+
+    <div class="telemetry">
+      <div class="tel-left">
+        <span class="dot c"></span>
+        <span>// CREDENTIAL VAULT &amp; ACCREDITATIONS // VERIFIED CERTS</span>
+      </div>
+      <div class="tel-right">
+        <span class="tel-box"><span class="dot g"></span><b>[SYSTEM: SECURE]</b> > VAULT // DB.08</span>
+        <span class="tel-pipe"><span class="dot g"></span><span class="sep">•</span> STATUS: VERIFIED / ACTIVE</span>
+      </div>
+    </div>
+
+    <div class="title-row">
+      <h1 class="display alt" id="certs-h1">CERTIFICATIONS</h1>
+      <div class="chips">
+        <span class="chip">[ LATEST ACCREDITATIONS ]</span>
+        <span class="chip amber">[ STATUS: ACTIVE_CREDENTIALS ]</span>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <div class="filters" data-pillgroup>
+        <span class="filter-label">• FILTRO:</span>
+        <button class="pill active" type="button" aria-pressed="true"><span class="dot"></span>TODOS</button>
+        <button class="pill herr" type="button" aria-pressed="false"><span class="dot"></span>UNIVERSIDAD</button>
+        <button class="pill script" type="button" aria-pressed="false"><span class="dot"></span>HACK4U</button>
+        <button class="pill auto" type="button" aria-pressed="false"><span class="dot"></span>CISCO</button>
+        <button class="pill auto" type="button" aria-pressed="false"><span class="dot"></span>HACKER-MENTOR</button>
+      </div>
+      <p class="count">MOSTRANDO: <b>7 CERTIFICADOS</b> // 7 TOTALES</p>
+    </div>
+
+    <div class="cert-grid">
+      <!-- Cert #01 -->
+      <article class="cert-card">
+        <div class="cert-head">
+          <div class="cert-head-left">
+            <span class="cat-pill hack4u">HACK4U</span>
+          </div>
+          <span class="num">#01</span>
+        </div>
+
+        <div class="diploma">
+          <span class="dip-watermark" aria-hidden="true"><svg class="ic"><use href="#i-award"/></svg></span>
+          <div class="dip-row">
+            <div class="dip-issuer">
+              <span class="dip-mark">&lt;/&gt;</span>
+              <div>
+                <p class="dip-kicker">Acreditación de competencia técnica</p>
+                <p class="dip-issuer-name">HACK4U</p>
+              </div>
+            </div>
+            <div class="dip-status">
+              <span class="ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> VERIFICADO</span><br>
+              <span class="when">2025-04-18</span>
+            </div>
+          </div>
+
+          <div class="dip-center">
+            <p class="cert-of">Certificate of achievement</p>
+            <h4>Introducción al Hacking</h4>
+            <p class="dip-to">OTORGADO A: <b>STARK <span>(UID: 1000)</span></b></p>
+            <div class="dip-meta">
+              <span>EXPEDIDO EL: <b class="em">2025-04-18</b></span>
+              <span>DURACIÓN: <b class="du">40 h</b></span>
+            </div>
+          </div>
+
+          <div class="dip-row b">
+            <div>
+              <p class="dip-foot-k">Fecha de emisión</p>
+              <p class="dip-foot-v"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg> 2025-04-18</p>
+            </div>
+            <div class="dip-seal">
+              <span class="medal"><svg class="ic" aria-hidden="true"><use href="#i-award"/></svg></span>
+              <span>SELLO OFICIAL</span>
+            </div>
+            <div class="dip-id">
+              <p class="dip-foot-k">Identificador único</p>
+              <p class="val"><svg class="ic" aria-hidden="true"><use href="#i-fingerprint"/></svg> H4U-INT-0425</p>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="cert-title">Introducción al Hacking</h3>
+        <div class="cert-meta">
+          <span class="row iss"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span class="k">EMISIÓN:</span><span class="v">2025-04-18</span></span>
+          <span class="sep">•</span>
+          <span class="row dur"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="k">DURACIÓN:</span><span class="v">40 h</span></span>
+        </div>
+        <p class="cert-desc">Introducción práctica al hacking ético y al pentesting, abarcando reconocimiento, enumeración de servicios, análisis de redes, vulnerabilidades web, explotación en laboratorios, escalada de privilegios y movimiento entre sistemas.</p>
+        <ul class="cert-tags">
+          <li class="tag"><i>•</i>Ethical Hacking</li>
+          <li class="tag"><i>•</i>Pentesting</li>
+          <li class="tag"><i>•</i>Web Security</li>
+          <li class="tag"><i>•</i>Networking</li>
+          <li class="tag"><i>•</i>OWASP Top 10</li>
+          <li class="tag"><i>•</i>Linux</li>
+          <li class="tag"><i>•</i>Escalada de privilegios</li>
+          <li class="tag"><i>•</i>Pivoting</li>
+        </ul>
+        <button class="btn-cert" type="button">VER CREDENCIAL ↗</button>
+      </article>
+
+      <!-- Cert #05 -->
+      <article class="cert-card">
+        <div class="cert-head">
+          <div class="cert-head-left">
+            <span class="cat-pill hack4u">HACK4U</span>
+          </div>
+          <span class="num">#05</span>
+        </div>
+
+        <div class="diploma">
+          <span class="dip-watermark" aria-hidden="true"><svg class="ic"><use href="#i-award"/></svg></span>
+          <div class="dip-row">
+            <div class="dip-issuer">
+              <span class="dip-mark">&lt;/&gt;</span>
+              <div>
+                <p class="dip-kicker">Acreditación de competencia técnica</p>
+                <p class="dip-issuer-name">HACK4U</p>
+              </div>
+            </div>
+            <div class="dip-status">
+              <span class="ok"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> VERIFICADO</span><br>
+              <span class="when">2025-09-05</span>
+            </div>
+          </div>
+
+          <div class="dip-center">
+            <p class="cert-of">Certificate of achievement</p>
+            <h4>Python Ofensivo</h4>
+            <p class="dip-to">OTORGADO A: <b>STARK <span>(UID: 1000)</span></b></p>
+            <div class="dip-meta">
+              <span>EXPEDIDO EL: <b class="em">2025-09-05</b></span>
+              <span>DURACIÓN: <b class="du">30 h</b></span>
+            </div>
+          </div>
+
+          <div class="dip-row b">
+            <div>
+              <p class="dip-foot-k">Fecha de emisión</p>
+              <p class="dip-foot-v"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg> 2025-09-05</p>
+            </div>
+            <div class="dip-seal">
+              <span class="medal"><svg class="ic" aria-hidden="true"><use href="#i-award"/></svg></span>
+              <span>SELLO OFICIAL</span>
+            </div>
+            <div class="dip-id">
+              <p class="dip-foot-k">Identificador único</p>
+              <p class="val"><svg class="ic" aria-hidden="true"><use href="#i-fingerprint"/></svg> H4U-PYO-0925</p>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="cert-title">Python Ofensivo</h3>
+        <div class="cert-meta">
+          <span class="row iss"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span class="k">EMISIÓN:</span><span class="v">2025-09-05</span></span>
+          <span class="sep">•</span>
+          <span class="row dur"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="k">DURACIÓN:</span><span class="v">30 h</span></span>
+        </div>
+        <p class="cert-desc">Desarrollo de herramientas de ciberseguridad con Python, desde los fundamentos del lenguaje y la programación orientada a objetos hasta la automatización de tareas, el análisis de redes y la creación de utilidades para pruebas de seguridad.</p>
+        <ul class="cert-tags">
+          <li class="tag"><i>•</i>Python</li>
+          <li class="tag"><i>•</i>Security Automation</li>
+          <li class="tag"><i>•</i>Programming</li>
+          <li class="tag"><i>•</i>Networking</li>
+          <li class="tag"><i>•</i>Ethical Hacking</li>
+        </ul>
+        <button class="btn-cert" type="button">VER CREDENCIAL ↗</button>
+      </article>
+
+      <!-- Cert #07 (en curso) -->
+      <article class="cert-card">
+        <div class="cert-head">
+          <div class="cert-head-left">
+            <span class="cat-pill hm">HACKER-MENTOR</span>
+            <span class="pending-badge"><span class="dot a"></span>CURSANDO // PENDIENTE</span>
+          </div>
+          <span class="num">#07</span>
+        </div>
+
+        <div class="diploma">
+          <span class="dip-watermark" aria-hidden="true"><svg class="ic"><use href="#i-award"/></svg></span>
+          <div class="dip-row">
+            <div class="dip-issuer">
+              <span class="dip-mark amber"><svg class="ic" aria-hidden="true" style="width:20px;height:20px"><use href="#i-shield"/></svg></span>
+              <div>
+                <p class="dip-kicker">Acreditación de competencia técnica</p>
+                <p class="dip-issuer-name">HACKER-MENTOR</p>
+              </div>
+            </div>
+            <div class="dip-status">
+              <span class="warn"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg> EN CURSO</span><br>
+              <span class="when">EXPEDIENTE ACTIVO</span>
+            </div>
+          </div>
+
+          <div class="dip-center">
+            <p class="cert-of">Expediente académico // en curso</p>
+            <h4>Ethical Hacking y Pentesting — Training Gratuito</h4>
+            <p class="dip-to">OTORGADO A: <b>STARK <span>(UID: 1000)</span></b></p>
+            <div class="dip-meta">
+              <span>ESTADO: <b class="pe">CURSANDO (EN TRÁMITE)</b></span>
+            </div>
+          </div>
+
+          <div class="dip-row b">
+            <div>
+              <p class="dip-foot-k">Estado de emisión</p>
+              <p class="dip-foot-v pending"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg> Pendiente de titulación</p>
+            </div>
+            <div class="dip-seal">
+              <span class="medal amber"><svg class="ic" aria-hidden="true"><use href="#i-award"/></svg></span>
+              <span>EXPEDIENTE ACTIVO</span>
+            </div>
+            <div class="dip-id">
+              <p class="dip-foot-k">Expediente académico</p>
+              <p class="val pending"><svg class="ic" aria-hidden="true"><use href="#i-fingerprint"/></svg> HM-TRN-2026</p>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="cert-title">Ethical Hacking y Pentesting — Training Gratuito</h3>
+        <div class="cert-meta">
+          <span class="row pend"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="k">ESTADO:</span><span class="v">CURSANDO (EN TRÁMITE)</span></span>
+          <span class="sep">•</span>
+          <span class="row dur"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="k">DURACIÓN:</span><span class="v">3 días</span></span>
+        </div>
+        <p class="cert-desc">Entrenamiento introductorio de tres días en ciberseguridad, centrado en los fundamentos del hacking ético, las metodologías de pentesting y el reconocimiento de sistemas y servicios mediante ejercicios prácticos.</p>
+        <ul class="cert-tags">
+          <li class="tag"><i>•</i>Ethical Hacking</li>
+          <li class="tag"><i>•</i>Pentesting</li>
+          <li class="tag"><i>•</i>Networking</li>
+          <li class="tag"><i>•</i>Linux</li>
+          <li class="tag"><i>•</i>Web Security</li>
+        </ul>
+        <button class="btn-cert pending" type="button">VER CREDENCIAL ↗</button>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== BLOQUE 05 · /about ===== -->
+  <section class="block" id="about" aria-labelledby="about-h1">
+    <p class="route"><b>//</b> RUTA: /about</p>
+    <div class="panel-title"><span class="idx">[05]</span> about — dossier del operador</div>
+
+    <div class="about-crumb">
+      <div class="bc-left"><b>~#</b> HOME / OPERATOR / ABOUT_ME</div>
+      <div class="bc-right">
+        <span class="chip">[ DOSSIER: UNLOCKED ]</span>
+        <span class="chip green"><span class="dot g"></span>CLEARANCE: LEVEL_4 // PUBLIC_RECORD</span>
+      </div>
+    </div>
+
+    <div class="title-row">
+      <h1 class="display alt" id="about-h1">ABOUT ME</h1>
+      <div class="chips">
+        <span class="chip green">[ IDENTITY: VERIFIED ]</span>
+        <span class="chip">[ ROLE: SECURITY RESEARCHER ]</span>
+      </div>
+    </div>
+
+    <!-- Perfil -->
+    <div class="profile">
+      <div class="chrome">
+        <span class="ttl"><svg class="ic" aria-hidden="true"><use href="#i-terminal"/></svg> [ABOUT_ME // PRESENTACIÓN &amp; ENFOQUE]</span>
+        <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="profile-grid">
+        <div class="col-left">
+          <div class="alias-row">
+            <h2>STARK</h2>
+            <span class="hex-chip">0x4E7</span>
+          </div>
+
+          <div class="avatar" role="img" aria-label="Avatar de Stark (placeholder CSS)">
+            <span class="brk tl">[ ]</span>
+            <span class="brk tr">[ ]</span>
+            <span class="brk bl">[ ]</span>
+            <span class="brk br">[ ]</span>
+            <span class="face">×͜×</span>
+            <span class="who">UID 1000 // STARK</span>
+          </div>
+
+          <div class="meta">
+            <div class="meta-row"><span class="k">[ALIAS]</span><span class="v">stark</span></div>
+            <div class="meta-row"><span class="k">[PERFIL]</span><span class="v cyan">Ethical Hacker &amp; Developer</span></div>
+            <div class="meta-row"><span class="k">[INTERESES]</span><span class="v green">CTFs, automatización, Linux</span></div>
+            <div class="meta-row"><span class="k">[ESTADO]</span><span class="v text2">Disponible para colaborar</span></div>
+            <div class="meta-row"><span class="k">[UBICACIÓN]</span><span class="v text2">Remoto</span></div>
+          </div>
+        </div>
+
+        <div class="col-right">
+          <p class="intro">¡Hola! Soy <b>Stark</b>, investigador de seguridad y desarrollador con vocación multidisciplinar: me interesa entender cómo funcionan la tecnología y los sistemas desde su base, y documentar todo lo que aprendo por el camino.</p>
+
+          <div class="quote"><span class="arrow">></span>No creo en encasillarme en una sola etiqueta: construyo interfaces limpias y accesibles, automatizo flujos con Python y Bash, profundizo en protocolos de red y exploro la seguridad ofensiva con un enfoque analítico, ético y riguroso.</div>
+
+          <p class="after-quote">Este espacio es mi laboratorio personal y cuaderno de bitácora: proyectos, notas técnicas y writeups para compartir conocimiento y conectar con otros profesionales de la ciberseguridad.</p>
+
+          <div class="metrics">
+            <div class="metric"><div class="val c">5+</div><div class="lbl">Facetas técnicas dominadas</div></div>
+            <div class="metric"><div class="val g">Open</div><div class="lbl">Colaboraciones abiertas</div></div>
+            <div class="metric"><div class="val a">En Curso</div><div class="lbl">Proyectos en desarrollo</div></div>
+            <div class="metric"><div class="val g">100%</div><div class="lbl">Documentado y reproducible</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Habilidades -->
+    <div class="section-gap">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="hash">##</span> HABILIDADES &amp; DOMINIOS TÉCNICOS</h2>
+        <span class="sec-chip">[ 5 FACETAS MULTIDISCIPLINARES ]</span>
+      </div>
+
+      <div class="facets three">
+        <article class="facet">
+          <p class="facet-code c"><span>FACET_01 // FRONTEND</span></p>
+          <h3>DESARROLLO WEB</h3>
+          <p>Construcción de interfaces limpias, semánticas y reactivas con maquetación moderna y tooling web eficiente.</p>
+          <div class="facet-tags">
+            <span class="ftag">HTML5</span><span class="ftag">CSS3</span><span class="ftag">JavaScript (ES6+)</span><span class="ftag">Interfaces Web</span>
+          </div>
+        </article>
+
+        <article class="facet">
+          <p class="facet-code g"><span>FACET_02 // ETHICAL HACKING</span></p>
+          <h3>PENTESTING &amp; RED TEAM</h3>
+          <p>Metodologías de intrusión ética, análisis de vulnerabilidades web (OWASP), explotación controlada y redacción de writeups técnicos.</p>
+          <div class="facet-tags">
+            <span class="ftag">OWASP Top 10</span><span class="ftag">Web Pentesting</span><span class="ftag">Writeups Técnicos</span><span class="ftag">CTFs</span>
+          </div>
+        </article>
+
+        <article class="facet">
+          <p class="facet-code a"><span>FACET_03 // AUTOMATION</span></p>
+          <h3>SCRIPTING &amp; AUTOMATIZACIÓN</h3>
+          <p>Desarrollo ágil de scripts, automatización de tareas repetitivas, herramientas a medida y manipulación de sockets y librerías de red.</p>
+          <div class="facet-tags">
+            <span class="ftag">Python 3</span><span class="ftag">Bash Scripting</span><span class="ftag">Sockets &amp; Networking</span><span class="ftag">CLI Tooling</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="facets two">
+        <article class="facet">
+          <p class="facet-code c"><span>FACET_04 // NETWORKS</span></p>
+          <h3>REDES E INFRAESTRUCTURA</h3>
+          <p>Comprensión profunda de la pila TCP/IP, direccionamiento, análisis de tráfico con herramientas especializadas, topologías y seguridad de red.</p>
+          <div class="facet-tags">
+            <span class="ftag">TCP/IP</span><span class="ftag">Enrutamiento &amp; Subredes</span><span class="ftag">Análisis de Tráfico</span><span class="ftag">Firewalls</span>
+          </div>
+        </article>
+
+        <article class="facet">
+          <p class="facet-code g"><span>FACET_05 // OS &amp; SYSADMIN</span></p>
+          <h3>SISTEMAS OPERATIVOS &amp; LINUX</h3>
+          <p>Administración de entornos GNU/Linux, gestión de procesos y servicios, configuración de servidores, permisos del sistema y control avanzado en terminal.</p>
+          <div class="facet-tags">
+            <span class="ftag">GNU/Linux</span><span class="ftag">Administración de Servidores</span><span class="ftag">Gestión de Procesos</span><span class="ftag">Permisos &amp; SSH</span><span class="ftag">Sysadmin</span>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="section-gap">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="hash">##</span> CAREER &amp; ACADEMIC TIMELINE</h2>
+      </div>
+
+      <div class="timeline">
+        <article class="tl-item">
+          <span class="tl-dot c" aria-hidden="true"></span>
+          <div class="tl-body">
+            <div class="tl-top"><h3>Investigador Independiente &amp; Creador de Starkhack</h3></div>
+            <p>Publicación sistemática de guías de intrusión (writeups), análisis de exploits, diseño de utilidades de terminal para reconocimiento automatizado y divulgación técnica para la comunidad.</p>
+          </div>
+        </article>
+
+        <article class="tl-item">
+          <span class="tl-dot g" aria-hidden="true"></span>
+          <div class="tl-body">
+            <div class="tl-top"><h3>Especialización en Seguridad Ofensiva &amp; Red Team</h3></div>
+            <p>Realización y superación de certificaciones prácticas en Hack4u y plataformas de aprendizaje avanzado. Profundización en técnicas de escalada de privilegios complejas en Linux y pivoting.</p>
+          </div>
+        </article>
+
+        <article class="tl-item now">
+          <span class="tl-dot pulse" aria-hidden="true"></span>
+          <div class="tl-body">
+            <div class="tl-top">
+              <h3>Cursando Grado en Ingeniería en Tecnologías de la Información</h3>
+              <span class="tl-badge"><span class="dot"></span>En curso // Actualidad</span>
+            </div>
+            <p>Estudios universitarios de grado en progreso activo. Asimilación y profundización de fundamentos en redes de computadores, sistemas, seguridad de la información, protocolos criptográficos e ingeniería inversa.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- Contacto -->
+    <div class="section-gap">
+      <div class="sec-head">
+        <h2 class="sec-title"><span class="hash">##</span> CANALES Y REDES DE CONTACTO</h2>
+        <span class="sec-chip">[ 3 NODOS DISPONIBLES ]</span>
+      </div>
+
+      <div class="contact-grid">
+        <article class="contact">
+          <div>
+            <div class="contact-top">
+              <svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>
+              <span class="contact-badge"><span class="dot g"></span>ACTIVO</span>
+            </div>
+            <h4>CORREO DIRECTO</h4>
+            <p class="handle">stark@starkhack.local</p>
+          </div>
+          <button class="contact-btn" type="button" title="Copiar correo">
+            <span>stark@starkhack.local</span>
+            <span class="state"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>¡Copiado!</span>
+          </button>
+        </article>
+
+        <a class="contact" href="#">
+          <div>
+            <div class="contact-top">
+              <svg class="ic" aria-hidden="true"><use href="#i-code"/></svg>
+              <span class="contact-badge cyan">OPEN-SRC</span>
+            </div>
+            <h4>GITHUB REPOSITORIES</h4>
+            <p class="handle">github.com/danystarrkk</p>
+          </div>
+          <span class="contact-foot">Explorar código <svg class="ic" aria-hidden="true"><use href="#i-arrow-r"/></svg></span>
+        </a>
+
+        <a class="contact" href="#">
+          <div>
+            <div class="contact-top">
+              <svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>
+              <span class="contact-badge cyan">PERFIL</span>
+            </div>
+            <h4>LINKEDIN</h4>
+            <p class="handle">in/daniel-estrella-62ab62217</p>
+          </div>
+          <span class="contact-foot">Ver trayectoria <svg class="ic" aria-hidden="true"><use href="#i-arrow-r"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="board-footer wrap">
+  <span>© 2026 STARKHACK · lienzo de rediseño — Terminal Fósforo · 6 bloques</span>
+  <span class="ok">● SIN RECURSOS EXTERNOS · CSS/SVG EN LÍNEA · WCAG AA</span>
+</footer>
+
+<script>
+  (function () {
+    var btn = document.getElementById('menu-btn');
+    var menu = document.getElementById('mobile-menu');
+    if (btn && menu) {
+      btn.addEventListener('click', function () {
+        var open = menu.hasAttribute('hidden');
+        if (open) {
+          menu.removeAttribute('hidden');
+          btn.setAttribute('aria-expanded', 'true');
+        } else {
+          menu.setAttribute('hidden', '');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+    // Pills de filtro: cambio visual de activo dentro de cada grupo (lienzo estático).
+    Array.prototype.forEach.call(document.querySelectorAll('[data-pillgroup]'), function (group) {
+      group.addEventListener('click', function (event) {
+        var pill = event.target.closest ? event.target.closest('.pill') : null;
+        if (!pill || !group.contains(pill)) return;
+        Array.prototype.forEach.call(group.querySelectorAll('.pill'), function (p) {
+          p.classList.remove('active');
+          p.setAttribute('aria-pressed', 'false');
+        });
+        pill.classList.add('active');
+        pill.setAttribute('aria-pressed', 'true');
+      });
+    });
+  })();
+</script>
+</body>
+</html>

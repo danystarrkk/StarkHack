@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StarkHack — Design System Board</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #0b0e15; color: #e0e2ec;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 14px; line-height: 1.5;
+  }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 48px 56px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.5px; }
+  .sub { color: #879299; font-size: 13px; margin-bottom: 40px; }
+  h2 { font-size: 13px; letter-spacing: 0.18em; color: #39bae6; text-transform: uppercase; margin: 44px 0 16px; border-bottom: 1px solid #1b1f29; padding-bottom: 8px; }
+  h3 { font-size: 12px; letter-spacing: 0.1em; color: #879299; text-transform: uppercase; margin: 24px 0 10px; }
+  .grid { display: grid; gap: 12px; }
+  .g6 { grid-template-columns: repeat(6, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .swatch { border: 1px solid #1b1f29; border-radius: 8px; overflow: hidden; background: #10141c; }
+  .swatch .chip { height: 56px; }
+  .swatch .meta { padding: 8px 10px; font-size: 11px; }
+  .swatch .name { color: #e0e2ec; font-weight: 600; display: block; }
+  .swatch .val { color: #879299; display: block; }
+  .swatch .src { color: #5a6673; display: block; font-size: 10px; margin-top: 3px; }
+  .type-row { display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid #141821; padding: 10px 0; }
+  .type-row .label { width: 220px; flex: none; font-size: 11px; color: #5a6673; }
+  .type-row .sample { color: #e0e2ec; }
+  .t-hero { font-size: 32px; font-weight: 700; letter-spacing: -0.5px; }
+  .t-h2 { font-size: 22px; font-weight: 700; }
+  .t-h3 { font-size: 16px; font-weight: 600; }
+  .t-body { font-size: 14px; font-weight: 400; }
+  .t-label { font-size: 11px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: #879299; }
+  .t-data { font-size: 13px; color: #bdc8cf; }
+  .space-item { display: flex; align-items: center; gap: 12px; font-size: 11px; color: #879299; }
+  .space-bar { background: rgba(57,186,230,.25); border: 1px solid #39bae6; height: 14px; border-radius: 2px; }
+  .radius-demo { background: #10141c; border: 1px solid #1b1f29; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #879299; }
+  .shadow-demo { background: #10141c; border: 1px solid #1b1f29; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #879299; }
+  /* componentes */
+  .term { border: 1px solid #1b1f29; border-radius: 8px; background: #10141c; box-shadow: 0 25px 50px -12px rgba(0,0,0,.6); overflow: hidden; }
+  .term-bar { display: flex; align-items: center; justify-content: space-between; background: #141821; border-bottom: 1px solid #1b1f29; padding: 8px 16px; font-size: 11px; color: #879299; }
+  .dots span { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+  .term-body { padding: 20px; font-size: 13px; }
+  .prompt { color: #39bae6; font-weight: 700; }
+  .ok { color: #7edc73; }
+  .label-chip { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; color: #879299; border: 1px solid #1b1f29; background: #0d1017; padding: 5px 10px; border-radius: 4px; }
+  .card { background: #10141c; border: 1px solid #1b1f29; border-radius: 8px; padding: 16px; transition: border-color .2s, transform .2s; }
+  .card:hover { border-color: #242936; transform: translateY(-2px); }
+  .card:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid #39bae6; outline-offset: 2px; }
+  a { color: #39bae6; }
+  .btn { font: inherit; font-size: 13px; background: #0d1017; color: #e0e2ec; border: 1px solid #242936; border-radius: 4px; padding: 8px 14px; cursor: pointer; }
+  .btn:hover { border-color: #39bae6; color: #39bae6; }
+  .btn-primary { background: rgba(57,186,230,.12); border-color: #39bae6; color: #39bae6; }
+  .dot-state { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #7edc73; letter-spacing: .08em; }
+  .dot-state i { width: 6px; height: 6px; border-radius: 50%; background: #7edc73; box-shadow: 0 0 6px #7edc73; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>StarkHack — Design System</h1>
+  <p class="sub">Tokens extraídos de src/index.css y tailwind.config.js · fuentes reales del proyecto, sin valores inventados</p>
+
+  <h2>Colores — superficies y bordes</h2>
+  <div class="grid g6">
+    <div class="swatch"><div class="chip" style="background:#0b0e15;border-bottom:1px solid #1b1f29"></div><div class="meta"><span class="name">bg-base</span><span class="val">#0b0e15</span><span class="src">src/index.css · body</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#10141c"></div><div class="meta"><span class="name">bg-surface</span><span class="val">#10141c</span><span class="src">components</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#141821"></div><div class="meta"><span class="name">bg-elevated</span><span class="val">#141821</span><span class="src">components</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#0d1017"></div><div class="meta"><span class="name">bg-search</span><span class="val">#0d0f14</span><span class="src">tailwind.config</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#1b1f29"></div><div class="meta"><span class="name">border</span><span class="val">#1b1f29</span><span class="src">components</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#242936"></div><div class="meta"><span class="name">border-strong</span><span class="val">#242936</span><span class="src">hover · scrollbar</span></div></div>
+  </div>
+
+  <h3>Texto</h3>
+  <div class="grid g6">
+    <div class="swatch"><div class="chip" style="background:#e0e2ec"></div><div class="meta"><span class="name">text-primary</span><span class="val">#e0e2ec</span><span class="src">body</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#bdc8cf"></div><div class="meta"><span class="name">text-secondary</span><span class="val">#bdc8cf</span><span class="src">components</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#879299"></div><div class="meta"><span class="name">text-muted</span><span class="val">#879299</span><span class="src">components</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#5a6673"></div><div class="meta"><span class="name">text-faint</span><span class="val">#5a6673</span><span class="src">components</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#3d484e"></div><div class="meta"><span class="name">text-dim</span><span class="val">#3d484e</span><span class="src">separadores</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#13151a"></div><div class="meta"><span class="name">deep-bg</span><span class="val">#13151a</span><span class="src">tailwind.config</span></div></div>
+  </div>
+
+  <h3>Acentos y estados</h3>
+  <div class="grid g6">
+    <div class="swatch"><div class="chip" style="background:#39bae6"></div><div class="meta"><span class="name">accent</span><span class="val">#39bae6</span><span class="src">272 usos · prompts</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#6ad5ff"></div><div class="meta"><span class="name">accent-soft</span><span class="val">#6ad5ff</span><span class="src">components</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#7edc73"></div><div class="meta"><span class="name">success</span><span class="val">#7edc73</span><span class="src">TLS / OK</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#e6b450"></div><div class="meta"><span class="name">warning</span><span class="val">#e6b450</span><span class="src">estelas</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#f07178"></div><div class="meta"><span class="name">danger</span><span class="val">#f07178</span><span class="src">errores</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#11d452"></div><div class="meta"><span class="name">primary</span><span class="val">#11d452</span><span class="src">tailwind.config</span></div></div>
+  </div>
+
+  <h2>Tipografía</h2>
+  <p class="sub" style="margin:0">JetBrains Mono (body) · Inter (sans) · Space Grotesk declarado como display en tailwind.config pero sin cargar</p>
+  <div class="type-row"><span class="label">hero / 32 / 700</span><span class="sample t-hero">whoami</span></div>
+  <div class="type-row"><span class="label">h2 / 22 / 700</span><span class="sample t-h2">Writeups recientes</span></div>
+  <div class="type-row"><span class="label">h3 / 16 / 600</span><span class="sample t-h3">FACET_02 // ETHICAL HACKING</span></div>
+  <div class="type-row"><span class="label">body / 14 / 400</span><span class="sample t-body">Escribo lo que aprendo: writeups, scripts y entornos que uso a diario.</span></div>
+  <div class="type-row"><span class="label">label / 11 / 600 · tracking-wider</span><span class="sample t-label">[ 5 FACETAS MULTIDISCIPLINARES ]</span></div>
+  <div class="type-row"><span class="label">data / 13 · secondary</span><span class="sample t-data">UID: 1000(stark) · GID: 1000 · SESSION: #8F2A</span></div>
+
+  <h2>Espaciado (ritmo base 8)</h2>
+  <div class="grid g4">
+    <div class="space-item"><span style="width:56px">gap 6</span><div class="space-bar" style="width:6px"></div></div>
+    <div class="space-item"><span style="width:56px">pad 16</span><div class="space-bar" style="width:16px"></div></div>
+    <div class="space-item"><span style="width:56px">pad 24</span><div class="space-bar" style="width:24px"></div></div>
+    <div class="space-item"><span style="width:56px">sección 48</span><div class="space-bar" style="width:48px"></div></div>
+  </div>
+
+  <h2>Radio y sombra</h2>
+  <div class="grid g3">
+    <div class="radius-demo" style="border-radius:4px">rounded · 4px · cajas internas</div>
+    <div class="radius-demo" style="border-radius:8px">rounded-lg · 8px · tarjetas</div>
+    <div class="shadow-demo" style="border-radius:8px;box-shadow:0 25px 50px -12px rgba(0,0,0,.6)">shadow-2xl · terminal</div>
+  </div>
+
+  <h2>Componentes núcleo</h2>
+  <div class="grid g3">
+    <div class="term">
+      <div class="term-bar"><span><span class="dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></span> stark@deep-sea:~ (zsh)</span><span class="dot-state"><i></i>TLS 1.3 ENCRYPTED</span></div>
+      <div class="term-body"><span class="prompt">-&gt; ~</span> whoami<br><span style="color:#879299">stark · eth hacker · builder</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <span class="label-chip">[ label-chip ]</span>
+      <button class="btn">Botón secundario</button>
+      <button class="btn btn-primary">Botón acento</button>
+      <a href="#" style="font-size:13px">link de acento →</a>
+    </div>
+    <div class="card">
+      <div style="font-size:11px;color:#5a6673;letter-spacing:.1em">WRITEUP · MEDIUM</div>
+      <div style="font-weight:700;margin:6px 0 4px">Jackpot</div>
+      <div style="font-size:12px;color:#879299">TryHackMe · 2026-11-08</div>
+      <div style="margin-top:10px;font-size:11px;color:#39bae6">hover: border #242936 + translateY(-2px)</div>
+    </div>
+  </div>
+
+  <h2>Motion</h2>
+  <div class="grid g3">
+    <div class="card"><div style="font-size:12px;color:#879299">reveal-in · 550 ms · cubic-bezier(.16,.84,.44,1) · solo con .reveal-ready (degradación segura sin JS)</div></div>
+    <div class="card"><div style="font-size:12px;color:#879299">glow-breathe 18/24 s · dust-drift 30/48 s · 4 estelas 14–26 s desfasadas · cursor-blink 1 s</div></div>
+    <div class="card"><div style="font-size:12px;color:#879299">prefers-reduced-motion: reduce anula toda animación y deja los reveals visibles</div></div>
+  </div>
+</div>
+</body>
+</html>

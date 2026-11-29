@@ -6,14 +6,12 @@ description: Writeup de la máquina Mr Robot en TryHackMe.
 categories:
   - TryHackMe
 tags:
-  - Information Disclosure
-  - Broken Authentication
-  - Remote Code Execution
-  - Credential Exposure
-  - Misconfiguration
-  - Privilege Escalation
   - Brute Force
   - CMS Exploitation
+  - Credential Exposure
+  - Information Disclosure
+  - Privilege Escalation
+  - Remote Code Execution
 level: Medium
 ---
 

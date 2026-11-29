@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>04 · Shell + Home + Terminal + 404 — STARKHACK (Terminal Fósforo)</title>
+<style>
+  :root {
+    color-scheme: dark;
+    /* design/system.md — solo tokens del proyecto */
+    --bg: #0b0e15;
+    --surface: #10141c;
+    --elevated: #141821;
+    --deep: #07090e;
+    --btn: #0d1017;
+    --search: #0d0f14;
+    --border: #1b1f29;
+    --border-strong: #242936;
+    --text: #e0e2ec;
+    --text2: #bdc8cf;
+    --muted: #879299;
+    --cyan: #39bae6;
+    --cyan2: #6ad5ff;
+    --green: #7edc73;
+    --amber: #e6b450;
+    --red: #f07178;
+    --red-soft: #ffb4ab;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; scroll-padding-top: 104px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  h1, h2, h3, p { margin: 0; }
+  button { font-family: inherit; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* ---------- Fondo shell: blueprint grid + polvo + estelas (decorativo) ---------- */
+  .bgshell { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .bgshell .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(57, 186, 230, .05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(57, 186, 230, .05) 1px, transparent 1px);
+    background-size: 46px 46px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 40%, transparent 90%);
+    mask-image: radial-gradient(ellipse at 50% 30%, #000 40%, transparent 90%);
+  }
+  .bgshell .glow {
+    position: absolute; top: -14%; left: 50%; width: 900px; height: 620px;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(57, 186, 230, .10), transparent 65%);
+    animation: glow-breathe 18s ease-in-out infinite;
+  }
+  .bgshell .dust {
+    position: absolute; left: 0; right: 0; top: -140px; bottom: -140px;
+    background-image:
+      radial-gradient(1.6px 1.6px at 20% 30%, rgba(106, 213, 255, .55), transparent 100%),
+      radial-gradient(1.4px 1.4px at 70% 60%, rgba(106, 213, 255, .40), transparent 100%),
+      radial-gradient(1.2px 1.2px at 45% 85%, rgba(230, 180, 80, .35), transparent 100%);
+    background-size: 220px 220px, 320px 320px, 420px 420px;
+    animation: dust-drift 30s linear infinite;
+  }
+  .bgshell .dust.b { background-size: 260px 260px, 360px 360px, 480px 480px; animation-duration: 48s; opacity: .7; }
+  .bgshell .streak {
+    position: absolute; height: 1px; width: 34%;
+    background: linear-gradient(90deg, transparent, rgba(57, 186, 230, .38), transparent);
+    transform: rotate(-16deg);
+  }
+  .bgshell .s1 { top: 14%; left: -36%; animation: streak 17s linear infinite; }
+  .bgshell .s2 { top: 42%; left: -36%; animation: streak 22s linear infinite; animation-delay: -6s; opacity: .7; }
+  .bgshell .s3 { top: 68%; left: -36%; animation: streak 14s linear infinite; animation-delay: -10s; opacity: .8; }
+  .bgshell .s4 { top: 86%; left: -36%; animation: streak 26s linear infinite; animation-delay: -3s; opacity: .5; }
+  @keyframes glow-breathe { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+  @keyframes dust-drift { from { transform: translateY(0); } to { transform: translateY(220px); } }
+  @keyframes streak {
+    from { transform: rotate(-16deg) translateX(0); }
+    to { transform: rotate(-16deg) translateX(420%); }
+  }
+  @keyframes cursor-blink { 50% { opacity: 0; } }
+  @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+  /* ---------- Captions del canvas ---------- */
+  .cap {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px; letter-spacing: .14em; color: var(--muted);
+    margin: 0;
+  }
+  .cap::after { content: ""; flex: 1 1 auto; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+  .cap .idx { color: var(--cyan); font-weight: 700; }
+  .cap .slash { color: var(--cyan); font-weight: 700; }
+
+  .board { max-width: 1200px; margin: 0 auto; padding: 0 32px 64px; }
+
+  /* ---------- Cabecera del canvas ---------- */
+  .board-head { padding: 28px 0 4px; }
+  .board-title { font-size: clamp(22px, 3vw, 30px); font-weight: 700; letter-spacing: -.5px; color: var(--text); margin: 12px 0 8px; }
+  .board-sub { font-size: 13px; color: var(--text2); max-width: 780px; }
+  .board-sub b { color: var(--cyan); font-weight: 600; }
+
+  /* ---------- [01] Navbar (barra de estado, sticky, full-bleed) ---------- */
+  .cap-top { max-width: 1200px; margin: 24px auto 8px; padding: 0 32px; }
+  .statusbar {
+    position: sticky; top: 0; z-index: 40; width: 100%;
+    background: rgba(11, 14, 21, .92);
+    border-bottom: 1px solid var(--border);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    min-height: 64px; padding: 0 32px;
+  }
+  .brandzone { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .mascot {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 4px; cursor: pointer;
+    background: var(--surface); border: 1px solid rgba(57, 186, 230, .4);
+    color: var(--cyan); font-size: 14px; font-weight: 700; line-height: 1;
+    box-shadow: 0 0 12px rgba(57, 186, 230, .25);
+    transition: border-color .2s, box-shadow .2s;
+    padding: 0;
+  }
+  .mascot:hover { border-color: var(--cyan); box-shadow: 0 0 16px rgba(57, 186, 230, .5); }
+  .brand { font-size: 16px; font-weight: 700; letter-spacing: .1em; color: var(--text); }
+  .brand:hover { text-decoration: none; color: var(--text); }
+  .brand b { color: var(--cyan); font-weight: 700; }
+  .rightzone { display: flex; align-items: center; justify-content: flex-end; gap: 24px; min-width: 0; }
+  .navlinks { display: flex; align-items: center; gap: 28px; }
+  .navlinks a {
+    position: relative; padding: 4px 0;
+    font-size: 12px; letter-spacing: .1em; color: var(--muted);
+    transition: color .2s;
+  }
+  .navlinks a:hover { color: var(--cyan2); text-decoration: none; }
+  .navlinks a.active { color: var(--cyan); font-weight: 500; }
+  .navlinks a.active::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px;
+    background: var(--cyan); box-shadow: 0 0 8px rgba(57, 186, 230, .6);
+  }
+  .live-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border); background: var(--surface);
+    padding: 4px 12px; font-size: 11px; color: var(--green); border-radius: 4px;
+  }
+  .live-badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); animation: pulse-dot 2s ease-in-out infinite; }
+  .live-badge b { letter-spacing: .1em; font-weight: 600; }
+  .live-badge .sep { color: var(--muted); }
+  .burger {
+    display: none; align-items: center; justify-content: center;
+    border: 1px solid var(--border); background: transparent; color: var(--text2);
+    padding: 8px; border-radius: 4px; cursor: pointer;
+  }
+  .burger:hover { color: var(--cyan); border-color: var(--cyan); }
+  .mobmenu { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 16px; }
+  .mobmenu ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .mobmenu a {
+    display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+    border-radius: 4px; font-size: 12px; letter-spacing: .1em; color: var(--text2);
+  }
+  .mobmenu a:hover { background: var(--elevated); color: var(--text); text-decoration: none; }
+  .mobmenu a.active { background: var(--border); color: var(--cyan); }
+  .mobmenu svg { flex-shrink: 0; }
+  .mob-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border-top: 1px solid var(--border); margin-top: 8px; padding: 8px 4px 0;
+    font-size: 12px; color: var(--green);
+  }
+  .pty-btn { background: none; border: 0; padding: 4px; font-size: 12px; font-weight: 700; color: var(--cyan); cursor: pointer; }
+  .pty-btn:hover { color: var(--cyan2); }
+
+  /* ---------- Bloques ---------- */
+  section.block { margin-top: 56px; }
+  .sec-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 24px;
+  }
+  .sec-title { display: flex; align-items: center; gap: 10px; }
+  .sec-title .sl { color: var(--cyan); font-weight: 700; font-size: 16px; }
+  .sec-title h2 { font-size: 16px; font-weight: 700; letter-spacing: .1em; color: var(--text); }
+  .sec-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border); background: var(--surface);
+    padding: 4px 10px; font-size: 11px; letter-spacing: .06em; color: var(--muted); border-radius: 4px;
+  }
+  .dotc { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 6px var(--cyan); display: inline-block; flex-shrink: 0; }
+  .dotg { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); display: inline-block; flex-shrink: 0; }
+
+  /* ---------- [02] TerminalHero ---------- */
+  .session-line { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+  .session-line .ok { color: var(--green); }
+  .term {
+    position: relative; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, .7);
+    transition: border-color .3s, transform .3s;
+  }
+  .term:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+  .term-topline { position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(57, 186, 230, .3), transparent); }
+  .term-title {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+    background: var(--elevated); border-bottom: 1px solid var(--border); padding: 10px 16px;
+  }
+  .term-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .dots { display: flex; gap: 6px; }
+  .dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .dots .r { background: #ff5f56; }
+  .dots .y { background: #ffbd2e; }
+  .dots .g { background: #27c93f; }
+  .term-name { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .term-name .chev { color: var(--cyan); font-weight: 700; }
+  .term-meta { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .08em; flex-wrap: wrap; }
+  .term-meta .tls { display: inline-flex; align-items: center; gap: 6px; color: var(--green); }
+  .term-meta .sep { color: var(--muted); }
+  .term-meta .sess { color: var(--muted); }
+  .term-meta .sess b { color: var(--text2); font-weight: 600; }
+  .term-body { padding: 20px; display: flex; flex-direction: column; gap: 24px; }
+  .prompt-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .prompt-line .pr { color: var(--cyan); font-weight: 700; font-size: 18px; }
+  .whoami {
+    display: flex; align-items: center; gap: 6px;
+    font-size: clamp(20px, 3.4vw, 30px); font-weight: 700; letter-spacing: -.5px; color: var(--text);
+  }
+  .cursor {
+    display: inline-block; width: 10px; height: .9em; background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan); animation: cursor-blink 1s step-start infinite;
+  }
+  .telemetry {
+    background: rgba(11, 14, 21, .7); border: 1px solid var(--border); border-radius: 4px;
+    padding: 14px 18px; font-size: 12.5px;
+  }
+  .uid-row {
+    display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap;
+    font-size: 11px; color: var(--muted);
+    padding-bottom: 8px; border-bottom: 1px solid rgba(27, 31, 41, .6); margin-bottom: 10px;
+  }
+  .uid-row .sep { color: var(--muted); }
+  .trow { display: grid; grid-template-columns: 116px 1fr; gap: 6px 10px; padding: 5px 0; align-items: baseline; }
+  .trow .k { color: var(--cyan); font-weight: 600; letter-spacing: .06em; }
+  .trow .v { color: var(--text2); }
+  .trow.strong .v { color: var(--text); font-weight: 500; }
+  .trow.bio .k { color: var(--amber); }
+  .tel-foot {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    border-top: 1px solid var(--border); margin-top: 14px; padding-top: 10px; font-size: 11px;
+  }
+  .fp-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: none; border: 0; padding: 4px 2px; font-size: 11px; color: var(--muted); cursor: pointer;
+    transition: color .2s;
+  }
+  .fp-btn:hover { color: var(--cyan); }
+  .fp-btn .fp-value { color: var(--text2); letter-spacing: .04em; }
+  .fp-ico { display: inline-flex; align-items: center; color: var(--muted); }
+  .fp-ico.ok { color: var(--green); font-weight: 700; }
+  .privs { display: inline-flex; align-items: center; gap: 8px; color: var(--green); font-weight: 600; letter-spacing: .06em; }
+  .term-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .btn-main {
+    background: var(--cyan); color: #0b0e15; border: 0; border-radius: 4px;
+    font-size: 12px; font-weight: 700; letter-spacing: .06em; padding: 11px 20px; cursor: pointer;
+    box-shadow: 0 0 16px rgba(57, 186, 230, .35);
+    transition: background .2s, box-shadow .2s, transform .1s;
+  }
+  .btn-main:hover { background: #59c2ff; box-shadow: 0 0 22px rgba(57, 186, 230, .55); }
+  .btn-main:active { transform: translateY(1px); }
+  .buffer { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); letter-spacing: .06em; }
+  .buffer .sep { color: var(--muted); }
+  .buffer b { color: var(--green); font-weight: 600; }
+
+  /* ---------- Cards (writeups y proyectos) ---------- */
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .card {
+    display: flex; flex-direction: column; min-width: 0;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px;
+    transition: border-color .2s, transform .2s, background .2s, box-shadow .2s;
+  }
+  .card:hover {
+    border-color: var(--border-strong); background: var(--elevated);
+    transform: translateY(-4px); box-shadow: 0 8px 24px -8px rgba(0, 0, 0, .7);
+  }
+  .cover {
+    position: relative; height: 128px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--btn); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 12px;
+  }
+  .cover.blueprint {
+    background-image:
+      linear-gradient(rgba(57, 186, 230, .07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(57, 186, 230, .07) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .cover.dotgrid { background-image: radial-gradient(rgba(57, 186, 230, .30) 1px, transparent 1.4px); background-size: 14px 14px; }
+  .icon-box {
+    display: flex; align-items: center; justify-content: center;
+    width: 48px; height: 48px; border-radius: 4px; background: var(--btn);
+    transition: transform .3s;
+  }
+  .card:hover .icon-box { transform: scale(1.05); }
+  .icon-box.sm { width: 40px; height: 40px; }
+  .icon-box.cyan { border: 1px solid rgba(57, 186, 230, .3); color: var(--cyan); box-shadow: 0 0 12px rgba(57, 186, 230, .2); }
+  .icon-box.green { border: 1px solid rgba(126, 220, 115, .3); color: var(--green); box-shadow: 0 0 12px rgba(126, 220, 115, .2); }
+  .icon-box.amber { border: 1px solid rgba(230, 180, 80, .3); color: var(--amber); box-shadow: 0 0 12px rgba(230, 180, 80, .2); }
+  .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .card-meta .plat::before { content: "▸ "; color: var(--muted); }
+  .card-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .card-title-row h3 { font-size: 17px; font-weight: 600; letter-spacing: -.2px; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+  .card:hover .card-title-row h3 { color: #ffffff; }
+  .num { font-size: 12px; color: var(--muted); flex-shrink: 0; }
+  .level {
+    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+    font-size: 10px; font-weight: 500; letter-spacing: .06em;
+    border: 1px solid rgba(230, 180, 80, .3); background: rgba(230, 180, 80, .1);
+    color: var(--amber); border-radius: 4px; padding: 3px 8px;
+  }
+  .level i { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); display: inline-block; }
+  .gbadge {
+    display: inline-flex; align-items: center; font-size: 10px; font-weight: 500; letter-spacing: .06em;
+    border-radius: 4px; padding: 3px 8px; border: 1px solid;
+  }
+  .gbadge.auto { color: var(--amber); background: rgba(230, 180, 80, .15); border-color: rgba(230, 180, 80, .3); }
+  .gbadge.tool { color: var(--red-soft); background: rgba(147, 0, 10, .2); border-color: rgba(255, 180, 171, .3); }
+  .gbadge.script { color: var(--green); background: rgba(126, 220, 115, .15); border-color: rgba(126, 220, 115, .3); }
+  .topstrip { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: 11px; }
+  .desc { font-size: 12px; line-height: 1.6; color: var(--muted); margin: 0 0 14px; }
+  .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 0; flex: 1 1 auto; }
+  .tags li {
+    font-size: 11px; color: var(--cyan2);
+    background: rgba(57, 186, 230, .08); border: 1px solid rgba(57, 186, 230, .25);
+    border-radius: 3px; padding: 2px 8px; overflow-wrap: anywhere;
+  }
+  .ptags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; flex: 1 1 auto; }
+  .ptags li {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 10px; color: var(--text2);
+    background: rgba(13, 16, 23, .8); border: 1px solid var(--border);
+    border-radius: 4px; padding: 3px 8px;
+  }
+  .ptags .b { color: var(--cyan); }
+  .btn-card {
+    margin-top: auto; width: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--btn); border: 1px solid var(--border-strong); border-radius: 4px;
+    padding: 9px 12px; font-size: 12px; font-weight: 600; letter-spacing: .06em;
+    color: var(--text2); cursor: pointer;
+    transition: border-color .2s, color .2s, box-shadow .2s;
+  }
+  .btn-card:hover { border-color: var(--cyan); color: var(--cyan2); box-shadow: 0 0 12px rgba(57, 186, 230, .2); }
+  .btn-card svg { color: var(--cyan); flex-shrink: 0; transition: transform .2s; }
+  .btn-card:hover svg.arrow { transform: translateX(3px); }
+  .cta { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 20px; }
+  .btn-cta {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+    padding: 10px 24px; font-size: 12px; font-weight: 600; letter-spacing: .08em;
+    color: var(--text2); cursor: pointer;
+    transition: border-color .2s, color .2s, background .2s, box-shadow .2s;
+  }
+  .btn-cta:hover { border-color: var(--cyan); color: var(--cyan); background: var(--elevated); box-shadow: 0 0 16px rgba(57, 186, 230, .2); text-decoration: none; }
+  .cta-note { font-size: 11px; color: var(--muted); text-align: center; }
+
+  /* ---------- [05] Modal de terminal ---------- */
+  .pty-overlay {
+    background: rgba(0, 0, 0, .85); border: 1px solid rgba(57, 186, 230, .2);
+    border-radius: 8px; padding: 16px; display: flex; justify-content: center;
+  }
+  .pty-window {
+    width: 100%; max-width: 880px; overflow: hidden;
+    background: var(--deep); border: 1px solid rgba(57, 186, 230, .4);
+    border-radius: 8px; box-shadow: 0 0 35px rgba(57, 186, 230, .25);
+  }
+  .pty-title {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+    background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 16px;
+  }
+  .pty-name { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #ffffff; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .pty-name svg { color: var(--cyan); flex-shrink: 0; }
+  .pty-tools { display: flex; align-items: center; gap: 8px; }
+  .btn-clear {
+    background: transparent; border: 1px solid var(--border); border-radius: 4px;
+    padding: 3px 8px; font-size: 10px; letter-spacing: .08em; color: var(--muted); cursor: pointer;
+  }
+  .btn-clear:hover { color: var(--text2); border-color: var(--border-strong); }
+  .btn-x {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; border: 0; border-radius: 4px; padding: 4px;
+    color: var(--muted); cursor: pointer;
+  }
+  .btn-x:hover { background: var(--border); color: #ffffff; }
+  .pty-body {
+    padding: 16px 20px; display: flex; flex-direction: column; gap: 16px;
+    font-size: 12px; max-height: 560px; overflow-y: auto;
+  }
+  .hist-cmd { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .hist-cmd .p { color: var(--cyan); }
+  .hist-cmd .c { color: #ffffff; font-weight: 600; }
+  .hist-out { padding-left: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .ascii {
+    margin: 0; font-family: var(--mono); font-size: 10px; line-height: 1.15;
+    color: var(--cyan); white-space: pre; overflow-x: auto; padding-bottom: 4px;
+  }
+  .pty-note { font-size: 12px; color: var(--muted); }
+  .pty-note b { color: var(--cyan2); font-weight: 700; }
+  .help-head { color: var(--cyan); font-weight: 600; font-size: 12px; }
+  .help-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; font-size: 11px; color: var(--text2); }
+  .help-grid .cmd { color: var(--cyan2); font-weight: 600; }
+  .wrow {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px;
+    font-size: 11px; padding: 2px 0;
+  }
+  .wrow .l { color: var(--text2); min-width: 0; overflow-wrap: anywhere; }
+  .wrow .t { color: var(--muted); text-align: right; overflow-wrap: anywhere; }
+  .pty-form { display: flex; align-items: center; gap: 8px; }
+  .pty-form .p { color: var(--cyan); font-size: 12px; flex-shrink: 0; }
+  .pty-form input {
+    flex: 1 1 auto; min-width: 0; background: transparent; border: 0;
+    color: #ffffff; font-family: var(--mono); font-size: 12px; padding: 4px 0;
+    caret-color: var(--cyan);
+  }
+  .pty-sug {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    background: var(--search); border-top: 1px solid var(--border); padding: 8px 16px; font-size: 10px;
+  }
+  .pty-sug .lbl { color: var(--muted); letter-spacing: .1em; }
+  .sug {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+    padding: 3px 8px; font-size: 10px; color: var(--muted); cursor: pointer;
+    transition: border-color .2s, color .2s;
+  }
+  .sug:hover { border-color: var(--cyan); color: var(--cyan2); }
+  .pty-reopen {
+    margin: 0 auto; display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid rgba(57, 186, 230, .4); border-radius: 4px;
+    padding: 10px 18px; font-size: 12px; color: var(--cyan); cursor: pointer;
+  }
+  .pty-reopen:hover { background: var(--elevated); }
+
+  /* ---------- [06] 404 ---------- */
+  .nf-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 56px 24px; text-align: center;
+  }
+  .nf-code {
+    font-size: clamp(64px, 12vw, 116px); font-weight: 800; line-height: 1; letter-spacing: .06em;
+    color: var(--cyan); text-shadow: 0 0 20px rgba(57, 186, 230, .35), 0 0 60px rgba(57, 186, 230, .2);
+  }
+  .nf-title { font-size: 14px; font-weight: 700; letter-spacing: .2em; color: var(--text); margin-top: 20px; }
+  .nf-path { font-size: 11px; color: var(--muted); margin-top: 8px; overflow-wrap: anywhere; }
+  .nf-path .sl { color: var(--cyan); font-weight: 700; }
+  .btn-back {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 28px;
+    background: var(--elevated); border: 1px solid var(--border-strong); border-radius: 4px;
+    padding: 10px 18px; font-size: 12px; font-weight: 600; letter-spacing: .1em; color: var(--text2);
+    transition: border-color .2s, color .2s;
+  }
+  .btn-back:hover { border-color: var(--cyan); color: var(--cyan2); text-decoration: none; }
+
+  /* ---------- [07] Estados compartidos ---------- */
+  .states { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .state-label { font-size: 10px; letter-spacing: .16em; color: var(--muted); margin-bottom: 8px; }
+  .state-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 24px 16px; text-align: center; font-size: 12px; color: var(--muted); height: 100%;
+  }
+  .state-box .sl { color: var(--cyan); font-weight: 700; }
+  .state-box.err { border-color: rgba(240, 113, 120, .3); background: rgba(240, 113, 120, .05); color: var(--red); }
+  .state-box.empty { border-style: dashed; background: rgba(16, 20, 28, .6); }
+  .state-sub { font-size: 11px; color: var(--muted); margin-top: 8px; }
+
+  /* ---------- [08] Footer ---------- */
+  .site-foot { border-top: 1px solid var(--border); background: var(--bg); padding: 24px 0 48px; }
+  .foot-inner { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  .foot-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 11px; color: var(--muted);
+  }
+  .foot-row .links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .foot-row a { color: var(--cyan); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1000px) {
+    .board, .cap-top, .foot-inner { padding-left: 24px; padding-right: 24px; }
+    .bar { padding: 0 24px; }
+    .navlinks { gap: 20px; }
+    .rightzone { gap: 16px; }
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .states { grid-template-columns: 1fr; }
+    .term-title { justify-content: flex-start; }
+    .term-meta { width: 100%; }
+  }
+  @media (max-width: 700px) {
+    html { scroll-padding-top: 88px; }
+    .board, .cap-top, .foot-inner { padding-left: 16px; padding-right: 16px; }
+    .bar { padding: 0 16px; gap: 10px; }
+    .navlinks, .live-badge { display: none; }
+    .burger { display: inline-flex; }
+    .rightzone { gap: 10px; }
+    section.block { margin-top: 40px; }
+    .board-head { padding-top: 20px; }
+    .cards { grid-template-columns: 1fr; }
+    .term-body { padding: 16px; gap: 18px; }
+    .term-title { padding: 10px 14px; }
+    .trow { grid-template-columns: 1fr; gap: 0; padding: 6px 0; }
+    .tel-foot { flex-direction: column; align-items: flex-start; }
+    .term-actions { flex-direction: column; align-items: stretch; }
+    .btn-main { width: 100%; }
+    .buffer { justify-content: flex-start; }
+    .help-grid { grid-template-columns: 1fr; }
+    .pty-body { padding: 14px; max-height: 460px; }
+    .pty-overlay { padding: 10px; }
+    .ascii { font-size: 8px; }
+    .nf-card { padding: 40px 16px; }
+    .foot-row { flex-direction: column; align-items: flex-start; }
+  }
+
+  /* ---------- Movimiento reducido: todo apagado ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body id="top">
+
+<div class="bgshell" aria-hidden="true">
+  <div class="grid"></div>
+  <div class="glow"></div>
+  <div class="dust a"></div>
+  <div class="dust b"></div>
+  <div class="streak s1"></div>
+  <div class="streak s2"></div>
+  <div class="streak s3"></div>
+  <div class="streak s4"></div>
+</div>
+
+<p class="cap cap-top"><span class="idx">[01]</span><span class="slash">//</span> SHELL: NAVBAR GLOBAL — STICKY, TODAS LAS RUTAS</p>
+
+<header class="statusbar">
+  <div class="bar">
+    <div class="brandzone">
+      <button class="mascot" type="button" title="Abrir Shell Interactivo" aria-label="Abrir Shell Interactivo" data-open-pty>×͜×</button>
+      <a class="brand" href="#top" title="Ir al inicio">STARK<b>HACK</b></a>
+    </div>
+    <div class="rightzone">
+      <nav class="navlinks" aria-label="Principal">
+        <a href="#top" class="active" aria-current="page">Home</a>
+        <a href="#news">Writeups</a>
+        <a href="#projects">Projects</a>
+        <a href="#">Certifications</a>
+        <a href="#">About</a>
+      </nav>
+      <span class="live-badge"><i aria-hidden="true"></i><b>STARK</b><span class="sep" aria-hidden="true">•</span><b>ONLINE</b></span>
+      <button class="burger" id="burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobmenu" id="mobile-menu" hidden>
+    <nav aria-label="Menú móvil">
+    <ul>
+      <li><a href="#top" class="active" aria-current="page">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        <span>Home</span></a></li>
+      <li><a href="#news">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+        <span>Writeups</span></a></li>
+      <li><a href="#projects">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span>Projects</span></a></li>
+      <li><a href="#">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+        <span>Certifications</span></a></li>
+      <li><a href="#">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>About</span></a></li>
+    </ul>
+    <div class="mob-foot">
+      <span>• STARK • ONLINE</span>
+      <button class="pty-btn" type="button" data-open-pty>&gt;_ PTY/0</button>
+    </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="board">
+
+    <div class="board-head">
+      <p class="cap"><span class="idx">[00]</span><span class="slash">//</span> FONDO GLOBAL — BLUEPRINT GRID + POLVO/ESTELAS · DECORATIVO, ARIA-HIDDEN</p>
+      <h1 class="board-title">04 · Shell global + Home + Terminal + 404</h1>
+      <p class="board-sub">Canvas del rediseño sobre la dirección <b>Terminal Fósforo</b>. Mapa de bloques: navbar sticky · TerminalHero · NewsWriteups · FeaturedProjects · modal <b>pty/0</b> · 404 · estados compartidos · footer.</p>
+    </div>
+
+    <!-- ================= [02] HOME · TERMINALHERO ================= -->
+    <section class="block" aria-label="Home — TerminalHero">
+      <p class="cap"><span class="idx">[02]</span><span class="slash">//</span> RUTA: / — HOME · TERMINALHERO</p>
+
+      <p class="session-line">[ sesión <span class="ok">establecida</span> ] · uid 1000(stark) · tty/0 · 2026-11-28</p>
+
+      <div class="term">
+        <span class="term-topline" aria-hidden="true"></span>
+        <div class="term-title">
+          <div class="term-left">
+            <span class="dots" aria-hidden="true"><span class="r"></span><span class="y"></span><span class="g"></span></span>
+            <span class="term-name"><span class="chev">&gt;_</span> stark@deep-sea:~ (zsh)</span>
+          </div>
+          <div class="term-meta">
+            <span class="tls"><i class="dotg" aria-hidden="true"></i>TLS 1.3 ENCRYPTED</span>
+            <span class="sep" aria-hidden="true">•</span>
+            <span class="sess">SESSION: <b>#8F2A</b></span>
+          </div>
+        </div>
+
+        <div class="term-body">
+          <div class="prompt-line">
+            <span class="pr" aria-hidden="true">-&gt;</span>
+            <span class="pr" aria-hidden="true">~</span>
+            <h1 class="whoami">whoami<span class="cursor" aria-hidden="true"></span></h1>
+          </div>
+
+          <div class="telemetry">
+            <div class="uid-row"><span>UID: 1000(stark)</span><span class="sep" aria-hidden="true">•</span><span>GID: 1000</span></div>
+
+            <div class="trow strong"><span class="k">[USER]</span><span class="v">Stark</span></div>
+            <div class="trow"><span class="k">[ATTR]</span><span class="v">Autodidacta en proceso</span></div>
+            <div class="trow"><span class="k">[INFO]</span><span class="v">Hackeando el sistema (legalmente)</span></div>
+            <div class="trow"><span class="k">[WELCOME]</span><span class="v">Bienvenido a mi portafolio | Explora mis writeups, investigaciones y proyectos de ciberseguridad.</span></div>
+            <div class="trow bio"><span class="k">[BIO]</span><span class="v">Apasionado por la seguridad ofensiva, el análisis de vulnerabilidades y la resolución de máquinas (CTF). Aquí documento mi proceso de aprendizaje, técnicas de intrusión ética y metodologías de defensa.</span></div>
+
+            <div class="tel-foot">
+              <button class="fp-btn" id="fp-copy" type="button" aria-label="Copiar fingerprint completo" title="Copiar fingerprint completo">
+                <span class="fp-label">FINGERPRINT:</span>
+                <span class="fp-value">0x9B4E281F0CA4881737461726B</span>
+                <span class="fp-ico" id="fp-ico-copy" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </span>
+                <span class="fp-ico ok" id="fp-ico-check" hidden aria-hidden="true">✓</span>
+              </button>
+              <span class="sr-only" id="fp-state" role="status"></span>
+              <div class="privs"><i class="dotg" aria-hidden="true"></i>PRIVILEGES: ELEVATED</div>
+            </div>
+          </div>
+
+          <div class="term-actions">
+            <button class="btn-main" type="button" data-open-pty>ACCESS_MAINFRAME &gt;_</button>
+            <div class="buffer"><span>TYPE: PTY/0</span><span class="sep" aria-hidden="true">•</span><span>BUFFER: <b>FLUSHED</b></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= [03] HOME · NEWSWRITEUPS ================= -->
+    <section class="block" id="news" aria-labelledby="h-news">
+      <p class="cap"><span class="idx">[03]</span><span class="slash">//</span> RUTA: / — HOME · NEWSWRITEUPS</p>
+
+      <div class="sec-head">
+        <div class="sec-title"><span class="sl" aria-hidden="true">//</span><h2 id="h-news">NEWS WRITEUPS</h2></div>
+        <div class="sec-chip"><i class="dotc" aria-hidden="true"></i><span>FEED: 03 ENTRIES</span></div>
+      </div>
+
+      <div class="cards">
+        <article class="card">
+          <div class="cover blueprint">
+            <span class="icon-box green" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><line x1="8.5" y1="13.5" x2="15.5" y2="17.5"/><line x1="15.5" y1="6.5" x2="8.5" y2="10.5"/></svg>
+            </span>
+          </div>
+          <div class="card-meta"><span class="date">2026-11-08</span><span class="plat">TryHackMe</span></div>
+          <div class="card-title-row">
+            <h3>Jackpot</h3>
+            <span class="level"><i aria-hidden="true"></i>Medium</span>
+          </div>
+          <ul class="tags">
+            <li>Access Control Bypass</li><li>Business Logic</li><li>Exposed Service</li><li>Information Disclosure</li>
+          </ul>
+          <button class="btn-card" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <span>LEER WRITEUP</span>
+          </button>
+        </article>
+
+        <article class="card">
+          <div class="cover blueprint">
+            <span class="icon-box green" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><line x1="8.5" y1="13.5" x2="15.5" y2="17.5"/><line x1="15.5" y1="6.5" x2="8.5" y2="10.5"/></svg>
+            </span>
+          </div>
+          <div class="card-meta"><span class="date">2026-11-02</span><span class="plat">TryHackMe</span></div>
+          <div class="card-title-row">
+            <h3>Mr Robot</h3>
+            <span class="level"><i aria-hidden="true"></i>Medium</span>
+          </div>
+          <ul class="tags">
+            <li>Brute Force</li><li>CMS Exploitation</li><li>Credential Exposure</li><li>Information Disclosure</li><li>Privilege Escalation</li><li>Remote Code Execution</li>
+          </ul>
+          <button class="btn-card" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <span>LEER WRITEUP</span>
+          </button>
+        </article>
+
+        <article class="card">
+          <div class="cover blueprint">
+            <span class="icon-box cyan" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c1.5-3 3-4.5 4.5-4.5 3 0 3 9 6 9s3-9 6-9 3 4.5 4.5 4.5"/><path d="M2 17c1.5-3 3-4.5 4.5-4.5 3 0 3 9 6 9s3-9 6-9 3 4.5 4.5 4.5" opacity="0.4"/></svg>
+            </span>
+          </div>
+          <div class="card-meta"><span class="date">2026-10-19</span><span class="plat">HackMyVM</span></div>
+          <div class="card-title-row">
+            <h3>Influencer</h3>
+            <span class="level"><i aria-hidden="true"></i>Medium</span>
+          </div>
+          <ul class="tags">
+            <li>Credential Exposure</li><li>Information Disclosure</li><li>Misconfiguration</li><li>Privilege Escalation</li><li>Remote Code Execution</li><li>Steganography</li>
+          </ul>
+          <button class="btn-card" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <span>LEER WRITEUP</span>
+          </button>
+        </article>
+      </div>
+
+      <div class="cta">
+        <button class="btn-cta" type="button"><i class="dotc" aria-hidden="true"></i><span>EXPLORAR TODOS LOS WRITEUPS [ -&gt; ]</span></button>
+        <p class="cta-note">• 3 WRITEUPS RECIENTES // ARCHIVO DE AUDITORÍAS CTF •</p>
+      </div>
+    </section>
+
+    <!-- ================= [04] HOME · FEATUREDPROJECTS ================= -->
+    <section class="block" id="projects" aria-labelledby="h-projects">
+      <p class="cap"><span class="idx">[04]</span><span class="slash">//</span> RUTA: / — HOME · FEATUREDPROJECTS</p>
+
+      <div class="sec-head">
+        <div class="sec-title"><span class="sl" aria-hidden="true">//</span><h2 id="h-projects">FEATURED PROJECTS</h2></div>
+        <div class="sec-chip"><i class="dotc" aria-hidden="true"></i><span>INDEX: 04 REPOSITORIOS</span></div>
+      </div>
+
+      <div class="cards">
+        <article class="card">
+          <div class="topstrip"><span class="gbadge auto">AUTOMATIZACIÓN</span></div>
+          <div class="cover dotgrid">
+            <span class="icon-box sm cyan" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+          </div>
+          <div class="card-title-row">
+            <h3>Docker Hack Environment</h3>
+            <span class="num">#01</span>
+          </div>
+          <p class="desc">Entorno de pentesting basado en Docker con Kali Linux e integración de terminal gráfica.</p>
+          <ul class="ptags">
+            <li><span class="b" aria-hidden="true">•</span>CLI Utilities</li>
+            <li><span class="b" aria-hidden="true">•</span>Integrations</li>
+            <li><span class="b" aria-hidden="true">•</span>Networking</li>
+          </ul>
+          <button class="btn-card" type="button">
+            <span>LEER REPO</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </article>
+
+        <article class="card">
+          <div class="topstrip"><span class="gbadge tool">HERRAMIENTA</span></div>
+          <div class="cover dotgrid">
+            <span class="icon-box sm cyan" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+            </span>
+          </div>
+          <div class="card-title-row">
+            <h3>VirtualBox to VMware</h3>
+            <span class="num">#02</span>
+          </div>
+          <p class="desc">Herramienta para preparar máquinas virtuales Linux y adaptar su configuración de red entre entornos de virtualización.</p>
+          <ul class="ptags">
+            <li><span class="b" aria-hidden="true">•</span>Linux</li>
+            <li><span class="b" aria-hidden="true">•</span>Automation</li>
+            <li><span class="b" aria-hidden="true">•</span>Virtualization</li>
+          </ul>
+          <button class="btn-card" type="button">
+            <span>LEER REPO</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </article>
+
+        <article class="card">
+          <div class="topstrip"><span class="gbadge script">SCRIPT</span></div>
+          <div class="cover dotgrid">
+            <span class="icon-box sm cyan" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+            </span>
+          </div>
+          <div class="card-title-row">
+            <h3>Colección de Herramientas Personalizadas</h3>
+            <span class="num">#03</span>
+          </div>
+          <p class="desc">Colección de herramientas propias para automatizar tareas de análisis y resolución de retos CTF.</p>
+          <ul class="ptags">
+            <li><span class="b" aria-hidden="true">•</span>CLI Utilities</li>
+            <li><span class="b" aria-hidden="true">•</span>Web</li>
+            <li><span class="b" aria-hidden="true">•</span>Scanning</li>
+          </ul>
+          <button class="btn-card" type="button">
+            <span>LEER REPO</span>
+            <svg class="arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </article>
+      </div>
+
+      <div class="cta">
+        <button class="btn-cta" type="button"><i class="dotc" aria-hidden="true"></i><span>EXPLORAR TODOS LOS REPOSITORIOS [ -&gt; ]</span></button>
+        <p class="cta-note">• 4 REPOSITORIOS INDEXADOS // ARCHIVO PÚBLICO •</p>
+      </div>
+    </section>
+
+    <!-- ================= [05] MODAL · MAINFRAMETERMINALMODAL ================= -->
+    <section class="block" id="pty" aria-label="Terminal interactiva — MainframeTerminalModal">
+      <p class="cap"><span class="idx">[05]</span><span class="slash">//</span> MODAL — MAINFRAMETERMINALMODAL · PTY/0</p>
+
+      <div class="pty-overlay">
+        <div class="pty-window" id="pty-window" role="dialog" aria-label="Shell interactivo stark@deep-sea interactive pty/0">
+          <div class="pty-title">
+            <div class="pty-name">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              <span>stark@deep-sea:~ (interactive pty/0)</span>
+            </div>
+            <div class="pty-tools">
+              <button class="btn-clear" id="pty-clear" type="button">CLEAR</button>
+              <button class="btn-x" id="pty-close" type="button" aria-label="Cerrar terminal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="pty-body" id="pty-history">
+            <div>
+              <div class="hist-cmd"><span class="p">stark@deep-sea:~$</span><span class="c">banner</span></div>
+              <div class="hist-out">
+<pre class="ascii">   _____ _____ ___  ______ _   __ _   _   ___  _____ _   __
+  /  ___|_   _/ _ \ | ___ \ | / /| | | | / _ \/  __ \ | / /
+  \ `--.  | |/ /_\ \| |_/ / |/ / | |_| |/ /_\ \ /  \/ |/ /
+   `--. \ | ||  _  ||    /|    \|  _  ||  _  | |   |    \
+  /\__/ / | || | | || |\ \|\ \ | | || | | | \__/\ |\ \
+  \____/  \_/\_| |_/ \_| \_| \_/\_| |_/ \_| |_/ \____/\_| \_/</pre>
+                <p class="pty-note">STARK MAINFRAME OS v4.19-RELEASE • TTY/pty0 • CONEXIÓN SEGURA TLS 1.3</p>
+                <p class="pty-note">Escribe <b>help</b> para ver la lista de comandos disponibles o <b>exit</b> para cerrar.</p>
+              </div>
+            </div>
+
+            <div>
+              <div class="hist-cmd"><span class="p">stark@deep-sea:~$</span><span class="c">help</span></div>
+              <div class="hist-out">
+                <p class="help-head">// COMANDOS DEL SISTEMA:</p>
+                <div class="help-grid">
+                  <div><span class="cmd">whoami</span> - Imprime identidad y privilegios</div>
+                  <div><span class="cmd">cat bio.txt</span> - Muestra la biografía completa</div>
+                  <div><span class="cmd">writeups</span> - Lista auditorías y máquinas pwned</div>
+                  <div><span class="cmd">projects</span> - Muestra proyectos y repositorios</div>
+                  <div><span class="cmd">certs</span> - Lista certificaciones de seguridad</div>
+                  <div><span class="cmd">recon &lt;ip&gt;</span> - Escaneo de puertos simulado</div>
+                  <div><span class="cmd">sudo su</span> - Intento de escalada de privilegios</div>
+                  <div><span class="cmd">matrix</span> - Alternar lluvia digital Matrix</div>
+                  <div><span class="cmd">clear</span> - Limpia la pantalla</div>
+                  <div><span class="cmd">exit</span> - Cierra la terminal</div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="hist-cmd"><span class="p">stark@deep-sea:~$</span><span class="c">writeups</span></div>
+              <div class="hist-out">
+                <p class="help-head">// ÚLTIMOS WRITEUPS AUDITADOS:</p>
+                <div class="wrow"><span class="l">• Jackpot (tryhackme) - 2026-11-08</span><span class="t">Access Control Bypass • Business Logic • Exposed Service • Information Disclosure</span></div>
+                <div class="wrow"><span class="l">• Mr Robot (tryhackme) - 2026-11-02</span><span class="t">Brute Force • CMS Exploitation • Credential Exposure • Information Disclosure • Privilege Escalation • Remote Code Execution</span></div>
+                <div class="wrow"><span class="l">• Influencer (hackmyvm) - 2026-10-19</span><span class="t">Credential Exposure • Information Disclosure • Misconfiguration • Privilege Escalation • Remote Code Execution • Steganography</span></div>
+              </div>
+            </div>
+
+            <form class="pty-form" id="pty-form">
+              <label class="sr-only" for="pty-input">Entrada de la terminal</label>
+              <span class="p" aria-hidden="true">stark@deep-sea:~$</span>
+              <input id="pty-input" type="text" autocomplete="off" spellcheck="false" placeholder="escribe un comando…">
+            </form>
+          </div>
+
+          <div class="pty-sug">
+            <span class="lbl">SUGERENCIAS:</span>
+            <button class="sug" type="button" data-cmd="help">help</button>
+            <button class="sug" type="button" data-cmd="whoami">whoami</button>
+            <button class="sug" type="button" data-cmd="writeups">writeups</button>
+            <button class="sug" type="button" data-cmd="projects">projects</button>
+            <button class="sug" type="button" data-cmd="recon 10.10.11.234">recon 10.10.11.234</button>
+            <button class="sug" type="button" data-cmd="cat flag.txt">cat flag.txt</button>
+            <button class="sug" type="button" data-cmd="matrix">matrix</button>
+          </div>
+        </div>
+
+        <button class="pty-reopen" id="pty-reopen" type="button" hidden>×͜× reabrir shell interactivo</button>
+      </div>
+    </section>
+
+    <!-- ================= [06] 404 ================= -->
+    <section class="block" aria-label="Página 404">
+      <p class="cap"><span class="idx">[06]</span><span class="slash">//</span> RUTA: * — NOTFOUND</p>
+
+      <div class="nf-card">
+        <p class="nf-code">404</p>
+        <h2 class="nf-title">RUTA NO ENCONTRADA</h2>
+        <p class="nf-path"><span class="sl" aria-hidden="true">&gt;</span> /ruta-falsa NO EXISTE EN ESTE SERVIDOR</p>
+        <a class="btn-back" href="#top"><span aria-hidden="true">&lt;</span> VOLVER AL INICIO</a>
+      </div>
+    </section>
+
+    <!-- ================= [07] ESTADOS COMPARTIDOS ================= -->
+    <section class="block" id="states" aria-label="Estados compartidos de contenido">
+      <p class="cap"><span class="idx">[07]</span><span class="slash">//</span> ESTADOS COMPARTIDOS — LOADING · ERROR · EMPTY</p>
+
+      <div class="states">
+        <div class="state">
+          <p class="state-label">// STATE: LOADING</p>
+          <div class="state-box"><p><span class="sl" aria-hidden="true">&gt;</span> CARGANDO CONTENIDO DESDE /index.json ...</p></div>
+        </div>
+        <div class="state">
+          <p class="state-label">// STATE: ERROR</p>
+          <div class="state-box err"><p><span class="sl" aria-hidden="true">&gt;</span> ERROR: NO SE PUDO CARGAR EL ÍNDICE DE CONTENIDO</p></div>
+        </div>
+        <div class="state">
+          <p class="state-label">// STATE: EMPTY</p>
+          <div class="state-box empty">
+            <p><span class="sl" aria-hidden="true">&gt;</span> getRecentWriteups() → 0 entradas</p>
+            <p class="state-sub">SIN WRITEUPS PUBLICADOS // EL ÍNDICE DE CONTENIDO AÚN NO TIENE ENTRADAS</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="site-foot" id="footer">
+  <div class="foot-inner">
+    <p class="cap"><span class="idx">[08]</span><span class="slash">//</span> FOOTER — © STARKHACK</p>
+    <div class="foot-row">
+      <span>© STARKHACK</span>
+      <span class="links">whoami --verbose · <a href="#">./github</a> · <a href="#">./contacto</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* --- Menú móvil --- */
+  var burger = document.getElementById('burger');
+  var mob = document.getElementById('mobile-menu');
+  burger.addEventListener('click', function () {
+    var open = burger.getAttribute('aria-expanded') === 'true';
+    burger.setAttribute('aria-expanded', String(!open));
+    burger.setAttribute('aria-label', open ? 'Abrir menú' : 'Cerrar menú');
+    mob.hidden = open;
+  });
+
+  /* --- Modal pty/0: abrir / cerrar / limpiar --- */
+  var ptySection = document.getElementById('pty');
+  var ptyWindow = document.getElementById('pty-window');
+  var ptyHistory = document.getElementById('pty-history');
+  var ptyInput = document.getElementById('pty-input');
+  var ptyReopen = document.getElementById('pty-reopen');
+  var initialHistory = ptyHistory.innerHTML;
+
+  function openPty() {
+    ptyWindow.hidden = false;
+    ptyReopen.hidden = true;
+    if (!ptyHistory.innerHTML.trim()) ptyHistory.innerHTML = initialHistory;
+    ptySection.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    ptyInput.focus({ preventScroll: true });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-open-pty]'), function (el) {
+    el.addEventListener('click', openPty);
+  });
+
+  document.getElementById('pty-close').addEventListener('click', function () {
+    ptyWindow.hidden = true;
+    ptyReopen.hidden = false;
+    ptyReopen.focus({ preventScroll: true });
+  });
+  ptyReopen.addEventListener('click', openPty);
+
+  document.getElementById('pty-clear').addEventListener('click', function () {
+    ptyHistory.innerHTML = '';
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.sug'), function (btn) {
+    btn.addEventListener('click', function () {
+      ptyInput.value = btn.getAttribute('data-cmd');
+      ptyInput.focus();
+    });
+  });
+
+  document.getElementById('pty-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+  });
+
+  /* --- Copiar fingerprint → estado ✓ --- */
+  var fpBtn = document.getElementById('fp-copy');
+  var fpCopy = document.getElementById('fp-ico-copy');
+  var fpCheck = document.getElementById('fp-ico-check');
+  var fpState = document.getElementById('fp-state');
+  var fpTimer;
+  var FP = '0x9B4E281F0CA4881737461726B';
+
+  function markCopied() {
+    fpCopy.hidden = true;
+    fpCheck.hidden = false;
+    fpBtn.setAttribute('aria-label', 'Fingerprint copiado');
+    fpState.textContent = 'Fingerprint copiado al portapapeles';
+    clearTimeout(fpTimer);
+    fpTimer = setTimeout(function () {
+      fpCopy.hidden = false;
+      fpCheck.hidden = true;
+      fpBtn.setAttribute('aria-label', 'Copiar fingerprint completo');
+      fpState.textContent = '';
+    }, 2000);
+  }
+
+  function legacyCopy() {
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = FP;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (err) {
+      ok = false;
+    }
+    if (ok) markCopied();
+  }
+
+  fpBtn.addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(FP).then(markCopied, legacyCopy);
+    } else {
+      legacyCopy();
+    }
+  });
+})();
+</script>
+</body>
+</html>

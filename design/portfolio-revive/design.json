@@ -1,0 +1,48 @@
+{
+  "title": "STARKHACK — Rediseño de portfolio (3 direcciones)",
+  "brief": "Tres artboards HTML autocontenidos para el rediseño del portfolio personal STARKHACK (estética seguridad/hacker, copy en español), todos sobre los tokens de design/system.md: 01 como sesión de terminal viva, 02 como revista editorial en oscuro y 03 como cuadro de mando bento modular y juguetón; 04-06 son el mapa completo de TODAS las secciones reales de la app (shell/home/terminal, writeups directorio+detalle, projects/certifications/about) en el estilo de la dirección elegida.",
+  "artboards": [
+    {
+      "file": "01-terminal-phosphor.html",
+      "title": "Terminal Fósforo",
+      "tradeoff": "Máxima fidelidad a la identidad hacker del proyecto y datos vivos en primer plano, pero el layout denso tipo log penaliza la lectura rápida en pantallas pequeñas.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-editorial-dark.html",
+      "title": "Editorial Oscuro",
+      "tradeoff": "Lectura cómoda y jerarquía tipográfica elegante para los writeups, pero suaviza el carácter terminal y vuelve pasivos los datos en vivo.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-bento-playground.html",
+      "title": "Bento Playground",
+      "tradeoff": "Escaneo instantáneo y personalidad juguetona por tiles modulares, pero la densidad de módulos exige una jerarquía muy cuidada para no saturar.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "04-shell-home-terminal.html",
+      "title": "Shell + Home + Terminal",
+      "tradeoff": "Mapa completo del chrome global y la home (navbar, hero terminal, feed de writeups, proyectos, modal de shell, 404 y estados): una sola pieza densa que sirve de referencia de sistema, pero exige scroll largo para comparar bloques.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "05-writeups-directory-detail.html",
+      "title": "Writeups: directorio + detalle",
+      "tradeoff": "Cubre las dos vistas del directorio y la página de lectura completa con TOC lateral; la densidad del detalle con sidebar queda limitada en anchos medios.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "06-projects-certs-about.html",
+      "title": "Projects + Certifications + About",
+      "tradeoff": "Las tres pantallas de identidad en un tablero continuo con datos reales del pipeline; la longitud del tablero hace difícil comparar secciones de un vistazo.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}
