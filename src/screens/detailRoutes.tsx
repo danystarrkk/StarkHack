@@ -1,8 +1,8 @@
 // Detail route elements for /writeups/:platformId/:slug and /projects/:slug.
 //
 // Data contract (per task): entries are resolved ONLY from the real content
-// pipeline — public/index.json via lib/content.ts (fetchIndex, fetchWriteup,
-// fetchProject, getProjects) — and mapped with the pure adapters in
+// pipeline — public/index.json via lib/content.ts (fetchIndex,
+// fetchWriteupDocByPath, fetchProject, getProjects) — and mapped with the pure adapters in
 // src/lib/contentAdapter.ts. Nothing is fabricated: fields the pipeline does
 // not supply stay absent.
 //
@@ -25,7 +25,7 @@
 // visible state instead of crashing the app.
 import React from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { fetchIndex, fetchProject, fetchWriteup, getProjects } from '../../lib/content';
+import { fetchIndex, fetchProject, fetchWriteupDocByPath, getProjects } from '../../lib/content';
 import { toUiProject, toUiWriteup } from '../lib/contentAdapter';
 import { ProjectPage } from '../components/ProjectPage';
 import { WriteupPage } from '../components/WriteupPage';
@@ -52,19 +52,27 @@ export interface ResolvedProjectDetail {
 }
 
 // Resolve a writeup detail route from the real pipeline: the index entry (the
-// authority on existence) plus the real markdown document. Resolves null when
-// either side is missing (honest not-found); rejects on infrastructure
-// failure (ContentIndexError from the index) so callers can show an honest
-// error state instead of "not found".
+// authority on existence) plus the real markdown document. The entry is
+// matched case-insensitively (platform AND slug); the document is fetched
+// through the matched entry's CANONICAL `path` (writeup-detail-casing), never
+// through URL-derived casing, so a wrong-casing URL serves the real document.
+// Resolves null when either side is missing (honest not-found); rejects on
+// infrastructure failure (ContentIndexError from the index, ContentDocError
+// from the document fetch) so callers can show an honest error state instead
+// of "not found".
 export const resolveWriteupDetail = async (
   platformId: string,
   slug: string
 ): Promise<ResolvedWriteupDetail | null> => {
-  const [index, doc] = await Promise.all([fetchIndex(), fetchWriteup(platformId, slug)]);
+  const index = await fetchIndex();
   const entry = index.find(
-    (item) => item.platform.toLowerCase() === platformId.toLowerCase() && item.slug === slug
+    (item) =>
+      item.platform.toLowerCase() === platformId.toLowerCase() &&
+      item.slug.toLowerCase() === slug.toLowerCase()
   );
-  if (!entry || !doc) return null;
+  if (!entry) return null;
+  const doc = await fetchWriteupDocByPath(entry.path, slug, platformId);
+  if (!doc) return null;
   return { entry, doc };
 };
 

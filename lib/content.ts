@@ -327,15 +327,32 @@ async function fetchMarkdownDoc(
 // the writeup/project kinds require and validated content always supplies.
 const today = (): string => new Date().toISOString().split('T')[0];
 
-// Fetch and parse a specific writeup markdown file
-export const fetchWriteup = async (platform: string, slug: string): Promise<WriteupContent | null> => {
-  const doc = await fetchMarkdownDoc(`/writeups/${platform}/${slug}.md`, slug, 'writeup');
+// ADDITIVE (writeup-detail-casing): fetch one writeup document through the
+// CANONICAL path of a matched index entry (WriteupIndexItem.path), so URL
+// casing never drives the file lookup — /writeups/HackMyVM/Influencer serves
+// the real /writeups/hackmyvm/influencer.md. Same contract as fetchWriteup
+// (requested platform wins over frontmatter, date falls back to today), just
+// with the fetch path supplied by the caller instead of URL-derived.
+export const fetchWriteupDocByPath = async (
+  filePath: string,
+  slug: string,
+  platform: string
+): Promise<WriteupContent | null> => {
+  const doc = await fetchMarkdownDoc(filePath, slug, 'writeup');
   // platform se aplica al final: la plataforma pedida manda sobre cualquier
   // `platform:` del frontmatter (comportamiento histórico de fetchWriteup).
   // date es obligatorio para writeups: se completa con hoy si el frontmatter no
   // lo trae (fallback histórico, sin cambios).
   return doc ? { ...doc, date: doc.date ?? today(), platform } : null;
 };
+
+// Fetch and parse a specific writeup markdown file (URL-composing wrapper over
+// fetchWriteupDocByPath — contrato histórico sin cambios).
+export const fetchWriteup = async (
+  platform: string,
+  slug: string
+): Promise<WriteupContent | null> =>
+  fetchWriteupDocByPath(`/writeups/${platform}/${slug}.md`, slug, platform);
 
 // Fetch and parse a project markdown file (flat: /projects/<slug>.md)
 export const fetchProject = async (slug: string): Promise<ContentDoc | null> => {

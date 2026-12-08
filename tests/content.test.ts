@@ -6,6 +6,7 @@ import {
   fetchIndexByKind,
   fetchWithTimeout,
   fetchWriteup,
+  fetchWriteupDocByPath,
   getCertificates,
   getMachinesByPlatform,
   getPlatforms,
@@ -542,6 +543,52 @@ describe('fetchWriteup metadata guarantees (R3-04)', () => {
 // P1 reliability (p1-reliability S2): bounded fetches — a hung request must
 // abort and reject instead of leaving every screen in `loading` forever.
 // ---------------------------------------------------------------------------
+
+// S3 (writeup-detail-casing): ADDITIVE API — fetch one writeup document through
+// the CANONICAL path of its index entry (WriteupIndexItem.path). fetchWriteup
+// keeps its URL-composing contract unchanged; this fetches exactly the path it
+// is given, so URL casing can never drive the file lookup.
+describe('fetchWriteupDocByPath (additive canonical-path API)', () => {
+  it('fetches exactly the given canonical path and merges frontmatter like fetchWriteup', async () => {
+    fetchMock.mockResolvedValue(
+      textResponse('---\ntitle: Influencer\ndate: 2026-02-02\n---\n\n# Real body')
+    );
+
+    const doc = await fetchWriteupDocByPath(
+      '/writeups/hackmyvm/influencer.md',
+      'influencer',
+      'hackmyvm'
+    );
+
+    // The fetch is driven by the given path verbatim — never URL-derived.
+    expect(fetchMock).toHaveBeenCalledWith('/writeups/hackmyvm/influencer.md', {
+      signal: expect.any(AbortSignal),
+    });
+    expect(doc).toEqual({
+      title: 'Influencer',
+      date: '2026-02-02',
+      slug: 'influencer',
+      platform: 'hackmyvm',
+      content: '\n# Real body',
+    });
+  });
+
+  it('resolves null when the document does not exist (!ok), never fabricating content', async () => {
+    fetchMock.mockResolvedValue(notOkResponse());
+
+    await expect(
+      fetchWriteupDocByPath('/writeups/hackmyvm/influencer.md', 'influencer', 'hackmyvm')
+    ).resolves.toBeNull();
+  });
+
+  it('rejects with ContentDocError on an infrastructure failure', async () => {
+    fetchMock.mockRejectedValue(new Error('network down'));
+
+    await expect(
+      fetchWriteupDocByPath('/writeups/hackmyvm/influencer.md', 'influencer', 'hackmyvm')
+    ).rejects.toBeInstanceOf(ContentDocError);
+  });
+});
 
 describe('fetchWithTimeout', () => {
   it('aborts and rejects when the request exceeds the timeout', async () => {

@@ -3,7 +3,7 @@ title: Jackpot
 date: '2026-11-08'
 draft: false
 description: Writeup de la máquina Jackpot en TryHackMe.
-categories: TryHackMe
+categories: ["TryHackMe"]
 tags:
   - Access Control Bypass
   - Business Logic

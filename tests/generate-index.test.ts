@@ -1134,6 +1134,98 @@ describe('generateIndex byte-stable ordering (R3-byte-stability-readdir)', () =>
   });
 });
 
+// S3: `categories` is typed `string[]` (types.ts Frontmatter) but frontmatter
+// may carry a scalar or a mixed-type array. The generator NORMALIZES ON EMIT: a
+// scalar becomes a one-element array, arrays keep their element order but every
+// element is coerced to string, absent/empty stays absent.
+describe('generateIndex categories normalization (S3)', () => {
+  it('emits a scalar categories value as a one-element array', () => {
+    const root = makeTempWriteupsDir();
+    writeWriteup(root, 'tryhackme', 'jackpot.md', [
+      'title: "Jackpot"',
+      'date: 2026-11-08',
+      'categories: TryHackMe',
+    ]);
+
+    const entry = generateIndex(root)[0];
+
+    expect(entry.categories).toEqual(['TryHackMe']);
+    expect(Array.isArray(entry.categories)).toBe(true);
+  });
+
+  it('passes an array categories value through unchanged', () => {
+    const root = makeTempWriteupsDir();
+    writeWriteup(root, 'hackmyvm', 'wave.md', [
+      'title: "Wave"',
+      'date: 2026-01-01',
+      'categories: ["TryHackMe", "HackMyVM"]',
+    ]);
+
+    const entry = generateIndex(root)[0];
+
+    expect(entry.categories).toEqual(['TryHackMe', 'HackMyVM']);
+  });
+
+  it('coerces non-string array elements to strings on emit', () => {
+    const root = makeTempWriteupsDir();
+    writeWriteup(root, 'hackmyvm', 'mixed.md', [
+      'title: "Mixed"',
+      'date: 2026-01-05',
+      'categories: ["ok", 2]',
+    ]);
+
+    const entry = generateIndex(root)[0];
+
+    expect(entry.categories).toEqual(['ok', '2']);
+  });
+
+  it('keeps absent or empty categories absent on emit', () => {
+    const root = makeTempWriteupsDir();
+    writeWriteup(root, 'hackmyvm', 'absent.md', ['title: "Absent"', 'date: 2026-01-01']);
+    writeWriteup(root, 'hackmyvm', 'nullvalue.md', [
+      'title: "Null value"',
+      'date: 2026-01-02',
+      'categories:',
+    ]);
+    writeWriteup(root, 'hackmyvm', 'emptystring.md', [
+      'title: "Empty string"',
+      'date: 2026-01-03',
+      'categories: ""',
+    ]);
+    writeWriteup(root, 'hackmyvm', 'emptyarray.md', [
+      'title: "Empty array"',
+      'date: 2026-01-04',
+      'categories: []',
+    ]);
+
+    const entries = generateIndex(root);
+
+    expect(entries).toHaveLength(4);
+    for (const entry of entries) {
+      expect('categories' in entry).toBe(false);
+    }
+  });
+});
+
+// S3b/S4 invariant: the `prebuild` regen must never dirty the checkout — the
+// committed public/index.json is exactly what `generateIndex` over the real
+// content roots produces. `generateIndex` is pure (no writes), so this probe
+// compares without touching the tree.
+describe('committed public/index.json matches regeneration (S3b/S4 invariant)', () => {
+  it('generateIndex over the real content reproduces the committed index', () => {
+    const real = generateIndex({
+      writeup: 'public/writeups',
+      project: 'public/projects',
+      certificate: 'public/certificates',
+    });
+    const committed = JSON.parse(fs.readFileSync('public/index.json', 'utf8'));
+    expect(JSON.parse(JSON.stringify(real))).toEqual(committed);
+    for (const entry of real) {
+      if ('categories' in entry) expect(Array.isArray(entry.categories)).toBe(true);
+    }
+  });
+});
+
 describe('generate-index CLI', () => {
   it('writes the index and prints the generated count', () => {
     const root = makeTempWriteupsDir();

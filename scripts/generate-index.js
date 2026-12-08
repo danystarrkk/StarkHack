@@ -70,6 +70,20 @@ function entryPath(spec, platform, fileName) {
   return spec.platformed ? `${urlRoot}/${platform}/${fileName}` : `${urlRoot}/${fileName}`;
 }
 
+// `categories` se normaliza al EMITIR (S3): un escalar se emite como array de
+// un elemento; los arrays conservan su orden pero cada elemento se COERCIONA a
+// string (los strings pasan intactos) para respetar `string[]` de types.ts; un
+// valor ausente o vacío sigue ausente — nunca se emite una clave `categories`
+// vacía ni null.
+function normalizeCategories(categories) {
+  if (categories === undefined || categories === null) return undefined;
+  if (Array.isArray(categories)) {
+    return categories.length > 0 ? categories.map((c) => (typeof c === "string" ? c : String(c))) : undefined;
+  }
+  if (typeof categories === "string") return categories.trim() === "" ? undefined : [categories];
+  return [String(categories)];
+}
+
 // El `order` del certificado debe ser un entero real y único: gobierna el orden
 // público de visualización. Un duplicado es un error duro.
 function validateCertificateOrder(order, filePath, orderOwners) {
@@ -196,13 +210,24 @@ export function generateIndex(source) {
 
       if (kind === "certificate") validateCertificateOrder(data.order, filePath, orderOwners);
 
-      index.push({
+      const entry = {
         ...data,
         kind,
         ...(spec.platformed ? { platform } : {}),
         slug: fileName.replace(/\.md$/, ""),
         path: entryPath(spec, platform, fileName),
-      });
+      };
+
+      // Normalización de `categories` en la emisión (ver normalizeCategories):
+      // se aplica después del spread para poder OMITIR la clave si queda vacía.
+      const categories = normalizeCategories(entry.categories);
+      if (categories === undefined) {
+        delete entry.categories;
+      } else {
+        entry.categories = categories;
+      }
+
+      index.push(entry);
     }
   }
 
