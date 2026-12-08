@@ -10,8 +10,9 @@
 //      data source at all anymore (the curated map was deleted once wave's
 //      links were migrated verbatim into its frontmatter).
 //   2. Chips render only what the real data has. The invented
-//      "PWNED: ROOT (100%)" badge is gone for good; DIFICULTAD / OS render
-//      only when the field exists.
+//      "PWNED: ROOT (100%)" badge is gone for good; OS renders only when the
+//      field exists, and the template-only `difficulty` field is NEVER
+//      rendered (the real difficulty is `level`, surfaced by the directory).
 //   3. Tags come from the real entry only, and absent os / difficulty /
 //      vulnerabilities can NEVER crash the builder (the old tags useMemo
 //      spread `...writeup.vulnerabilities`).
@@ -114,27 +115,25 @@ describe('buildWriteupView — chips', () => {
     ]);
   });
 
-  it('renders DIFICULTAD / OS chips only when the fields exist', () => {
+  it('renders the OS chip only when the field exists', () => {
     const view = buildWriteupView({
       ...BARE_SOURCE,
       platformId: 'hackmyvm',
-      difficulty: 'MEDIO',
       os: 'LINUX',
     });
     expect(view.chips).toEqual([
       { kind: 'platform', label: 'HACKMYVM', tone: 'platform' },
-      { kind: 'difficulty', label: 'DIFICULTAD: MEDIO', tone: 'medium' },
       { kind: 'os', label: 'OS: LINUX', tone: 'neutral' },
     ]);
   });
 
-  it('maps difficulty to honest tones', () => {
-    const chipFor = (difficulty: Writeup['difficulty']) =>
-      buildWriteupView({ ...BARE_SOURCE, difficulty }).chips.find((c) => c.kind === 'difficulty');
-    expect(chipFor('FÁCIL')?.tone).toBe('easy');
-    expect(chipFor('MEDIO')?.tone).toBe('medium');
-    expect(chipFor('DIFÍCIL')?.tone).toBe('hard');
-    expect(chipFor('INSANE')?.tone).toBe('hard');
+  it('never renders the template-only difficulty field (the real difficulty is level)', () => {
+    const view = buildWriteupView({
+      ...BARE_SOURCE,
+      platformId: 'hackmyvm',
+      difficulty: 'MEDIO',
+    });
+    expect(view.chips).toEqual([{ kind: 'platform', label: 'HACKMYVM', tone: 'platform' }]);
   });
 
   it('never emits the invented PWNED / ROOT (100%) badge or any fabricated value', () => {
@@ -149,7 +148,7 @@ describe('buildWriteupView — chips', () => {
       expect(labels).not.toMatch(/100%/);
       expect(labels).not.toMatch(/ROOT/);
       expect(labels).not.toMatch(/undefined/);
-      expect(labels).not.toMatch(/:\s*$/); // no empty "DIFICULTAD: " / "OS: " chips
+      expect(labels).not.toMatch(/:\s*$/); // no empty "OS: " chips
     }
   });
 

@@ -32,9 +32,6 @@ interface WriteupPageProps {
 
 const CHIP_TONE_CLASS: Record<WriteupViewChipTone, string> = {
   platform: 'flex items-center gap-1.5 border-[#60a7bf]/30 bg-[#60a7bf]/10 text-[#60a7bf]',
-  easy: 'border-[#91c48b]/30 bg-[#91c48b]/10 text-[#91c48b]',
-  medium: 'border-[#d2b57d]/30 bg-[#d2b57d]/10 text-[#d2b57d]',
-  hard: 'border-[#ecc3be]/30 bg-[#ecc3be]/10 text-[#ecc3be]',
   neutral: 'border-[#242936] bg-[#0b0e15] text-[#879299]',
 };
 

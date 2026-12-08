@@ -16,7 +16,8 @@
 //     the view.
 //   - Chips render only fields that really exist on the data. No invented
 //     badges (the old hardcoded "PWNED: ROOT (100%)" is gone for good), no
-//     empty "DIFICULTAD: " / "OS: " chips.
+//     empty "OS: " chips. The template-only `difficulty` field is never
+//     rendered (the real difficulty is `level`, surfaced by the directory).
 //   - Absent optional fields (tags, os, difficulty, vulnerabilities, ...) can
 //     NEVER crash the builder (the old tags useMemo spread
 //     `...writeup.vulnerabilities`).
@@ -28,8 +29,8 @@
 import { extractHeadingsFromMarkdown, type TocHeading } from '../components/MarkdownRenderer';
 import type { MachineLink, ToolLink, Writeup } from '../types';
 
-export type WriteupViewChipKind = 'platform' | 'difficulty' | 'os';
-export type WriteupViewChipTone = 'platform' | 'easy' | 'medium' | 'hard' | 'neutral';
+export type WriteupViewChipKind = 'platform' | 'os';
+export type WriteupViewChipTone = 'platform' | 'neutral';
 
 export interface WriteupViewChip {
   kind: WriteupViewChipKind;
@@ -48,7 +49,7 @@ export interface WriteupView {
   markdownContent: string;
   /** Real entry tags only (normalized). Empty → the TAGS row stays hidden. */
   tags: string[];
-  /** Platform chip + optional DIFICULTAD / OS chips. Only fields that exist. */
+  /** Platform chip + optional OS chip. Only fields that exist. */
   chips: WriteupViewChip[];
   /** Frontmatter links when the key is present (empty = "none"); absent key → [] and the section stays hidden. */
   machineLinks: MachineLink[];
@@ -68,14 +69,6 @@ const PLATFORM_NAMES: Readonly<Record<string, string>> = Object.freeze({
 
 export const platformDisplayName = (platformId: string): string =>
   PLATFORM_NAMES[platformId.toLowerCase()] ?? platformId;
-
-const DIFFICULTY_TONE: Readonly<Record<NonNullable<Writeup['difficulty']>, WriteupViewChipTone>> =
-  Object.freeze({
-    'FÁCIL': 'easy',
-    'MEDIO': 'medium',
-    'DIFÍCIL': 'hard',
-    'INSANE': 'hard',
-  });
 
 const isPresent = (value: string | undefined): value is string =>
   value !== undefined && value.trim() !== '';
@@ -99,13 +92,6 @@ export const buildWriteupView = (writeup: Writeup): WriteupView => {
   const chips: WriteupViewChip[] = [];
   if (platformName !== undefined) {
     chips.push({ kind: 'platform', label: platformName.toUpperCase(), tone: 'platform' });
-  }
-  if (isPresent(writeup.difficulty)) {
-    chips.push({
-      kind: 'difficulty',
-      label: `DIFICULTAD: ${writeup.difficulty}`,
-      tone: DIFFICULTY_TONE[writeup.difficulty] ?? 'neutral',
-    });
   }
   if (isPresent(writeup.os)) {
     chips.push({ kind: 'os', label: `OS: ${writeup.os}`, tone: 'neutral' });

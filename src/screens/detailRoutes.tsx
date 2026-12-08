@@ -161,9 +161,9 @@ export interface ContenidoPendienteProps {
   backLabel: string;
 }
 
-// Honest fallback for detail entries the template-era viewer cannot render
-// with real data yet. Shows the REAL resolved metadata (never invented fields)
-// and states plainly that the detail body is pending.
+// Honest fallback for a detail render crash: the error boundary swaps the
+// broken page for this panel. Shows the REAL resolved metadata (never
+// invented fields) and states plainly that the viewer failed.
 export const ContenidoPendiente: React.FC<ContenidoPendienteProps> = ({
   kind,
   requestedPath,
@@ -177,13 +177,12 @@ export const ContenidoPendiente: React.FC<ContenidoPendienteProps> = ({
 }) => (
   <StatePanel tone="pending">
     <p className="font-mono text-sm font-bold tracking-wider text-[#c4a972]">
-      CONTENIDO PENDIENTE
+      CONTENIDO NO DISPONIBLE
     </p>
     <p className="mx-auto mt-3 max-w-2xl font-mono text-[11px] leading-relaxed text-[#879299]">
-      <span className="text-[#60a7bf]">&gt;</span> ESTA RUTA YA RESUELVE ESTE {kind} EN EL
-      PIPELINE REAL, PERO EL VISOR DE DETALLE TODAVÍA NO ESTÁ CONECTADO AL MARKDOWN REAL (MUESTRA
-      CONTENIDO DE PLANTILLA). HASTA QUE ESO QUEDE CONECTADO SE MUESTRAN ABAJO LOS DATOS REALES
-      DISPONIBLES — SIN DATOS INVENTADOS.
+      <span className="text-[#60a7bf]">&gt;</span> EL VISOR DE DETALLE FALLÓ AL RENDERIZAR ESTE{' '}
+      {kind} CON LOS DATOS DEL PIPELINE. SE MUESTRAN ABAJO LOS DATOS REALES DISPONIBLES — SIN
+      DATOS INVENTADOS.
     </p>
     <div className="mx-auto mt-6 max-w-2xl space-y-2 text-left">
       {title !== undefined && (
@@ -384,7 +383,7 @@ export const ProjectDetailRoute: React.FC = () => {
 
   // Any project that resolves from the real pipeline renders the full detail
   // page — no template-content gate. A render crash becomes the honest
-  // CONTENIDO PENDIENTE state below instead of crashing the app.
+  // CONTENIDO NO DISPONIBLE state below instead of crashing the app.
   return (
     <DetailErrorBoundary fallback={pendingFallback}>
       <ProjectPage project={project} onBack={() => navigate('/projects')} />

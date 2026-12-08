@@ -80,35 +80,6 @@ export const NewsWriteups: React.FC<NewsWriteupsProps> = ({
     }
   };
 
-  const getDifficultyColor = (diff: NonNullable<Writeup['difficulty']>) => {
-    switch (diff) {
-      case 'FÁCIL':
-        return {
-          text: 'text-[#91c48b]',
-          dot: 'bg-[#91c48b]',
-          border: 'border-[#91c48b]/30',
-          bg: 'bg-[#91c48b]/10',
-        };
-      case 'MEDIO':
-        return {
-          text: 'text-[#c4a972]',
-          dot: 'bg-[#c4a972]',
-          border: 'border-[#c4a972]/30',
-          bg: 'bg-[#c4a972]/10',
-        };
-      case 'DIFÍCIL':
-      case 'INSANE':
-        return {
-          text: 'text-[#d38e91]',
-          dot: 'bg-[#d38e91]',
-          border: 'border-[#d38e91]/30',
-          bg: 'bg-[#d38e91]/10',
-        };
-      default:
-        return null;
-    }
-  };
-
   return (
     <section id="writeups" className="w-full space-y-6 pt-4">
       {/* Section Header */}
@@ -139,7 +110,6 @@ export const NewsWriteups: React.FC<NewsWriteupsProps> = ({
       ) : (
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {writeups.map((w) => {
-          const diffStyle = w.difficulty ? getDifficultyColor(w.difficulty) : null;
           // Real pipeline writeups carry tags, not template-only vulnerability
           // lists: show vulnerabilities when they exist, else the real tags.
           const chips = w.vulnerabilities?.length ? w.vulnerabilities : w.tags ?? [];
@@ -184,20 +154,11 @@ export const NewsWriteups: React.FC<NewsWriteupsProps> = ({
                 )}
               </div>
 
-              {/* Title & Difficulty Row */}
+              {/* Title Row */}
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="font-sans text-lg font-semibold tracking-tight text-[#e1e1e1] group-hover:text-white transition-colors">
                   {w.title}
                 </h3>
-                {/* Difficulty chip (only when the data exists) */}
-                {w.difficulty && diffStyle && (
-                  <div
-                    className={`flex items-center gap-1.5 rounded border ${diffStyle.border} ${diffStyle.bg} px-2 py-0.5 text-[10px] font-mono font-medium ${diffStyle.text}`}
-                  >
-                    <span className={`h-1.5 w-1.5 rounded-full ${diffStyle.dot}`} />
-                    <span>{w.difficulty}</span>
-                  </div>
-                )}
               </div>
 
               {/* Content chips (vulnerabilities when present, else real tags) */}
