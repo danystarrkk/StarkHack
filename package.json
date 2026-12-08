@@ -5,8 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "npm run content:index",
     "build": "vite build",
     "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "content:index": "node scripts/generate-index.js",
+    "content:add": "node scripts/add-content.js",
+    "content:edit": "node scripts/edit-content.js",
+    "content:registry": "node scripts/registry.js",
     "test": "npm run build && vitest run",
     "test:watch": "vitest"
   },
