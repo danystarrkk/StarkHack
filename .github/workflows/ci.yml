@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
     branches: [main]
 
@@ -18,7 +17,9 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Typecheck
-        run: npx tsc --noEmit
+      - name: Content index freshness (committed index.json must match the generator)
+        run: |
+          npm run content:index
+          git diff --exit-code -- public/index.json
       - name: Build + test suite
         run: npm test
