@@ -13,7 +13,7 @@
     "content:add": "node scripts/add-content.js",
     "content:edit": "node scripts/edit-content.js",
     "content:registry": "node scripts/registry.js",
-    "test": "npm run build && vitest run",
+    "test": "npm run typecheck && npm run build && vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {

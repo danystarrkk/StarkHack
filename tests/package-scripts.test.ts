@@ -20,6 +20,7 @@ describe('package.json scripts — content pipeline entry points', () => {
   it('regenerates the content index before every build (prebuild → content:index)', () => {
     expect(pkg.scripts['prebuild']).toBe('npm run content:index');
     expect(pkg.scripts['build']).toBe('vite build');
-    expect(pkg.scripts['test']).toBe('npm run build && vitest run');
+    // repo-health-fixes S2: local gate == CI gate — test includes typecheck.
+    expect(pkg.scripts['test']).toBe('npm run typecheck && npm run build && vitest run');
   });
 });
