@@ -27,6 +27,10 @@ Thumbs.db
 # Cache
 .cache/
 
+# Tooling dirs (never commit)
+.atl/
+.codegraph/
+
 # Vitest
 .vitest/
 

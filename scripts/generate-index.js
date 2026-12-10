@@ -255,7 +255,7 @@ export function runCli(source = DEFAULT_ROOTS, outputFile = OUTPUT_FILE) {
   try {
     const index = generateIndex(source);
 
-    fs.writeFileSync(outputFile, JSON.stringify(index, null, 2));
+    fs.writeFileSync(outputFile, JSON.stringify(index, null, 2) + "\n");
 
     console.log(`Generated index.json with ${describeCounts(index)}.`);
   } catch (error) {
