@@ -22,8 +22,12 @@ muestra proviene del pipeline de contenido (markdown + frontmatter YAML →
 
 ```
 src/            SPA (pantallas, rutas, adaptadores de contenido)
-lib/            API de contenido compartida + planificadores puros
+  lib/            Modelos y hooks de UI, propios de la SPA
+                  (contentAdapter, *Model.ts, use*.ts, …)
+  types/          Tipos de la SPA (kinds, vistas)
+lib/            API de contenido compartida (runtime) + planificadores puros
                 (taxonomy.js, content-kinds.js, frontmatter.js, …)
+types.ts        Tipos compartidos entre pipeline, SPA y tests
 scripts/        CLIs de contenido (add, edit, registry, generate-index)
 public/         Contenido publicado:
   writeups/       writeups por plataforma (hackmyvm/, tryhackme/)
@@ -34,6 +38,8 @@ public/         Contenido publicado:
 tests/          Suite de Vitest
 odd/tasks/      Logs de desarrollo (specs y decisiones)
 design/         Sistema de diseño y estudios visuales
+attic/          Papelera de revisión: material removido a eliminar a mano
+                (ver attic/README.md; el agente nunca borra)
 ```
 
 ## Primeros pasos
@@ -112,14 +118,20 @@ CLIs de `scripts/`:
   solo con el CLI de registros, que actualiza lib y tests en un solo paso.
 - **Idempotencia:** los CLIs imprimen el plan completo antes de actuar y
   soportan `--dry-run`; sin TTY fallan de forma explícita, nunca se cuelgan.
+- **Parser YAML determinista:** `js-yaml` va pineado a versión exacta (sin `^`)
+  a propósito — el parseo del frontmatter debe ser idéntico en todo entorno.
 
 ## CI
 
-GitHub Actions ejecuta el gate completo en cada push y pull request hacia
-`main` (`.github/workflows/ci.yml`):
+GitHub Actions ejecuta el gate completo en cada push (cualquier rama) y en
+pull request hacia `main` (`.github/workflows/ci.yml`): el índice de contenido
+commiteado debe coincidir con el generador (gate de frescura) y el gate local
+es idéntico al de CI:
 
 ```bash
-npm ci && npx tsc --noEmit && npm test
+npm ci
+npm run content:index && git diff --exit-code -- public/index.json   # índice al día
+npm test   # typecheck + build + suite completa
 ```
 
 ## Licencia
