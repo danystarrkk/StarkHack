@@ -72,20 +72,20 @@ describe('route table (createMemoryRouter + renderToStaticMarkup)', () => {
   it('/writeups renders the writeups screen', async () => {
     const { markup, matchedIds } = await renderRoute('/writeups');
     expect(matchedIds).toContain('writeups');
-    expect(markup).toContain('Search archives (name, tag, level, platform)');
+    expect(markup).toContain('Writeups');
   });
 
   it('/about renders the about screen', async () => {
     const { markup, matchedIds } = await renderRoute('/about');
     expect(matchedIds).toContain('about');
-    expect(markup).toContain('ABOUT ME');
+    expect(markup).toContain('Sobre mí');
   });
 
   it('/directory (old URL) lands on /writeups', async () => {
     const { router, markup, matchedIds } = await renderRoute('/directory');
     expect(router.state.location.pathname).toBe('/writeups');
     expect(matchedIds).toContain('writeups');
-    expect(markup).toContain('Search archives (name, tag, level, platform)');
+    expect(markup).toContain('Writeups');
   });
 
   it('/machines/:platformId (old URL) lands on /writeups?plataforma=:platformId', async () => {
@@ -101,7 +101,7 @@ describe('route table (createMemoryRouter + renderToStaticMarkup)', () => {
     expect(detailMatch.params).toEqual({ platformId: 'hackmyvm', slug: 'wave' });
     // SSR renders the honest loading state (effects do not run server-side);
     // the async resolution itself is pinned below against the real pipeline.
-    expect(markup).toContain('CARGANDO CONTENIDO');
+    expect(markup.toLowerCase()).toContain('cargando contenido');
     expect(markup).toContain('/writeups/hackmyvm/wave');
   });
 
@@ -109,13 +109,13 @@ describe('route table (createMemoryRouter + renderToStaticMarkup)', () => {
     const { markup, matchedIds } = await renderRoute('/no/such/route');
     expect(matchedIds).toContain('not-found');
     expect(markup).toContain('404');
-    expect(markup).toContain('RUTA NO ENCONTRADA');
+    expect(markup.toLowerCase()).toContain('ruta no encontrada');
   });
 
   it('/ renders the home screen shell', async () => {
     const { markup, matchedIds } = await renderRoute('/');
     expect(matchedIds).toContain('home');
-    expect(markup).toContain('CARGANDO CONTENIDO DESDE');
+    expect(markup.toLowerCase()).toContain('cargando contenido desde');
   });
 });
 

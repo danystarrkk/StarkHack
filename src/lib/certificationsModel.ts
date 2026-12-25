@@ -43,7 +43,7 @@ export type { CertificateGroup } from '../types/kinds';
 import type { CertificateGroup } from '../types/kinds';
 
 /** The category pill label on a card: the group's uppercase label. */
-export type CertificationGroupLabel = 'UNIVERSIDAD' | 'HACK4U' | 'CISCO' | 'HACKER-MENTOR' | 'CTF';
+export type CertificationGroupLabel = 'CERTIFICACIONES' | 'FORMACION' | 'EVENTOS';
 
 /**
  * Screen filter values: 'TODOS' plus the uppercase display labels of the real
@@ -55,11 +55,9 @@ export type CertificationFilterId = 'TODOS' | CertificationGroupLabel;
 /** Documented deterministic group → label map (screen vocabulary preserved). */
 export const CERTIFICATE_GROUP_LABELS: Readonly<Record<CertificateGroup, CertificationGroupLabel>> =
   Object.freeze({
-    universidad: 'UNIVERSIDAD',
-    hack4u: 'HACK4U',
-    cisco: 'CISCO',
-    'hacker-mentor': 'HACKER-MENTOR',
-    ctf: 'CTF',
+    certificaciones: 'CERTIFICACIONES',
+    formacion: 'FORMACION',
+    eventos: 'EVENTOS',
   });
 
 /** One filter button: UI id + the real group it selects (null = TODOS). */
@@ -81,11 +79,9 @@ export interface CertificationCategoryStat extends CertificationFilterCategory {
  */
 export const CERTIFICATION_FILTER_CATEGORIES: readonly CertificationFilterCategory[] = Object.freeze([
   Object.freeze({ id: 'TODOS', group: null }),
-  Object.freeze({ id: 'UNIVERSIDAD', group: 'universidad' }),
-  Object.freeze({ id: 'HACK4U', group: 'hack4u' }),
-  Object.freeze({ id: 'CISCO', group: 'cisco' }),
-  Object.freeze({ id: 'HACKER-MENTOR', group: 'hacker-mentor' }),
-  Object.freeze({ id: 'CTF', group: 'ctf' }),
+  Object.freeze({ id: 'CERTIFICACIONES', group: 'certificaciones' }),
+  Object.freeze({ id: 'FORMACION', group: 'formacion' }),
+  Object.freeze({ id: 'EVENTOS', group: 'eventos' }),
 ] as CertificationFilterCategory[]);
 
 /** The screen's filter state. Every field backs a real pipeline field. */

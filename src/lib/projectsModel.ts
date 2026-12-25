@@ -156,7 +156,9 @@ const matchesSearch = (item: ContentIndexItem, query: string): boolean => {
   if (q === '') return true;
   return (
     item.title.toLowerCase().includes(q) ||
+    (item.title_en ?? '').toLowerCase().includes(q) ||
     (item.description ?? '').toLowerCase().includes(q) ||
+    (item.description_en ?? '').toLowerCase().includes(q) ||
     (item.tags ?? []).some((tag) => tag.toLowerCase().includes(q))
   );
 };

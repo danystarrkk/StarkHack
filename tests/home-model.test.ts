@@ -53,18 +53,18 @@ afterEach(() => {
 });
 
 describe('loadHomeContent against the real index', () => {
-  it('returns the 3 most recent writeups, the 3 most recent projects and the real project total', async () => {
+  it('returns the 3 most recent writeups, the 4 featured projects and the real project total', async () => {
     stubPipelineFetch();
     const { HOME_WRITEUP_COUNT, HOME_PROJECT_COUNT, loadHomeContent } = await import(
       '../src/lib/homeModel'
     );
     expect(HOME_WRITEUP_COUNT).toBe(3);
-    expect(HOME_PROJECT_COUNT).toBe(3);
+    expect(HOME_PROJECT_COUNT).toBe(4);
 
     const content = await loadHomeContent();
 
     expect(content.writeups.length).toBe(3);
-    expect(content.projects.length).toBe(3);
+    expect(content.projects.length).toBe(Math.min(HOME_PROJECT_COUNT, REAL_PROJECT_TOTAL));
     expect(content.projectTotal).toBe(REAL_PROJECT_TOTAL);
   });
 
@@ -113,8 +113,7 @@ describe('FeaturedProjects counters use the real total, not the grid length', ()
       })
     );
 
-    expect(markup).toContain(`INDEX: ${String(REAL_PROJECT_TOTAL).padStart(2, '0')} REPOSITORIOS`);
-    expect(markup).toContain(`• ${REAL_PROJECT_TOTAL} REPOSITORIOS INDEXADOS`);
+    expect(markup).toContain(`(${REAL_PROJECT_TOTAL})`);
   });
 
   it('still reports the grid length when totalCount is omitted (default)', () => {
@@ -128,8 +127,7 @@ describe('FeaturedProjects counters use the real total, not the grid length', ()
       })
     );
 
-    expect(markup).toContain(`INDEX: ${String(featured.length).padStart(2, '0')} REPOSITORIOS`);
-    expect(markup).toContain(`• ${featured.length} REPOSITORIOS INDEXADOS`);
+    expect(markup).toContain(`(${featured.length})`);
   });
 });
 

@@ -34,16 +34,6 @@ const WRITEUP_ICON_BY_PLATFORM: Readonly<Record<string, Writeup['iconType']>> = 
 
 const FALLBACK_WRITEUP_ICON: Writeup['iconType'] = 'bug';
 
-// Generic cover per pipeline level (documented map, mirrors the icon maps
-// above): the difficulty decides the cover automatically — writeups never
-// need a manual markdown reference for their card image. The three covers
-// live at public/ui/{easy,medium,hard}.webp.
-const WRITEUP_COVER_BY_LEVEL: Readonly<Record<string, Writeup['image']>> = Object.freeze({
-  easy: '/ui/easy.webp',
-  medium: '/ui/medium.webp',
-  hard: '/ui/hard.webp',
-});
-
 // Public, single-source platform → iconType derivation (documented map above).
 // Used by toUiWriteup and by the /writeups platform cards (directoryModel) so
 // the two cannot drift apart.
@@ -74,9 +64,11 @@ const FALLBACK_PROJECT_ICON: Project['iconType'] = 'shield';
 export const toUiWriteup = (item: WriteupIndexItem): Writeup => ({
   id: item.slug,
   title: item.title,
+  ...(item.title_en !== undefined ? { titleEn: item.title_en } : {}),
   platformId: item.platform.toLowerCase(),
   iconType: platformIconType(item.platform),
   ...(item.description !== undefined ? { summary: item.description } : {}),
+  ...(item.description_en !== undefined ? { summaryEn: item.description_en } : {}),
   ...(item.date !== undefined ? { releaseDate: item.date } : {}),
   ...(item.tags !== undefined ? { tags: item.tags } : {}),
   ...(item.machineLinks !== undefined ? { machineLinks: item.machineLinks } : {}),
@@ -84,14 +76,7 @@ export const toUiWriteup = (item: WriteupIndexItem): Writeup => ({
   // validated frontmatter contract (ToolLinkFm), so no cast is needed —
   // string-or-number githubStars and optional description ride along as-is.
   ...(item.toolLinks !== undefined ? { toolLinks: item.toolLinks } : {}),
-  ...(() => {
-    const levelCover =
-      item.level !== undefined
-        ? WRITEUP_COVER_BY_LEVEL[item.level.toLowerCase()]
-        : undefined;
-    const cover = levelCover ?? item.image;
-    return cover !== undefined ? { image: cover } : {};
-  })(),
+  ...(item.image !== undefined ? { image: item.image } : {}),
 });
 
 /**
@@ -109,9 +94,11 @@ export const toUiWriteup = (item: WriteupIndexItem): Writeup => ({
 export const toUiProject = (item: ContentIndexItem, position: number): Project => ({
   id: item.slug,
   title: item.title,
+  ...(item.title_en !== undefined ? { titleEn: item.title_en } : {}),
   number: `#${String(position).padStart(2, '0')}`,
   iconType: PROJECT_ICON_BY_GROUP[item.group ?? ''] ?? FALLBACK_PROJECT_ICON,
   ...(item.description !== undefined ? { description: item.description } : {}),
+  ...(item.description_en !== undefined ? { descriptionEn: item.description_en } : {}),
   ...(item.tags !== undefined ? { tags: item.tags } : {}),
   ...(item.image !== undefined ? { image: item.image } : {}),
   ...(item.githubUrl !== undefined ? { githubUrl: item.githubUrl } : {}),
@@ -138,10 +125,13 @@ export const toUiProject = (item: ContentIndexItem, position: number): Project =
 export const toUiCertification = (item: ContentIndexItem, position: number): Certification => ({
   id: item.slug,
   title: item.title,
+  ...(item.title_en !== undefined ? { titleEn: item.title_en } : {}),
   number: `#${String(position).padStart(2, '0')}`,
   ...(item.description !== undefined ? { description: item.description } : {}),
+  ...(item.description_en !== undefined ? { descriptionEn: item.description_en } : {}),
   ...(item.tags !== undefined ? { tags: item.tags } : {}),
   ...(item.image !== undefined ? { image: item.image } : {}),
   ...(item.imageHires !== undefined ? { imageHires: item.imageHires } : {}),
+  ...(item.issuer !== undefined ? { issuer: item.issuer } : {}),
   ...(item.date !== undefined ? { date: item.date } : {}),
 });

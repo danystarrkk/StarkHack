@@ -1,234 +1,199 @@
-// Project detail page. Everything it renders comes from the PURE view-model
-// builder (src/lib/projectView.ts) fed by the project resolved from the REAL
-// content pipeline: the body is the real readme (project.readme, the pipeline
-// doc.content from public/projects/<slug>.md) — nothing else can supply one
-// (the template-era content map is deleted). Chips render
-// only fields that really exist (group-derived badge + real date, no invented
-// "• • ACTIVE" status); the link sections render only when the real data
-// supplies a link source (githubUrl / explicit link lists).
-import React, { useMemo } from 'react';
-import { Project } from '../types';
+import React, { useEffect, useMemo } from 'react';
+import { Check, ExternalLink, Link2 } from 'lucide-react';
+import { SocialIcon, inferSocialIconFromUrl } from './SocialIcons';
+import type { Project } from '../types';
 import { isSafeUrl } from '../../lib/url-safety.js';
-import { buildProjectView, type ProjectViewChipTone } from '../lib/projectView';
-import { MarkdownRenderer, TocHeading } from './MarkdownRenderer';
-import { HeroConstellation } from './HeroConstellation';
+import { buildProjectView } from '../lib/projectView';
+import { MarkdownRenderer } from './MarkdownRenderer';
+import { TocList } from './TocList';
 import { useDetailScroll } from '../lib/useDetailScroll';
 import { useCopyFlag } from '../lib/useCopyFlag';
-import {
-  ArrowLeft,
-  Share2,
-  Check,
-  ExternalLink,
-  BookOpen,
-  Wrench,
-  Code2,
-  Copy,
-  Hash,
-} from 'lucide-react';
+import { useI18n } from '../app/i18n';
+import { localizeOptional, localizeProjectHeadings, localizeText } from '../lib/localize';
+import { useUiChrome } from '../app/uiChrome';
+
+interface AdjacentLink {
+  title: string;
+  path: string;
+}
 
 interface ProjectPageProps {
   project: Project;
+  prevLink?: AdjacentLink;
+  nextLink?: AdjacentLink;
+  onNavigate?: (path: string) => void;
   onBack: () => void;
 }
 
-const CHIP_TONE_CLASS: Record<ProjectViewChipTone, string> = {
-  group: 'flex items-center gap-1.5 border-[#60a7bf]/30 bg-[#60a7bf]/10 text-[#60a7bf]',
-  neutral: 'border-[#242936] bg-[#0b0e15] text-[#879299]',
-};
+function estimateReadMinutes(markdown: string): number {
+  const words = markdown.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 200));
+}
+
+function groupBadgeTextClass(groupBadge?: string): string {
+  const norm = (groupBadge ?? '').toLowerCase();
+  if (norm.includes('herramienta')) return 'text-[#C87F84]';
+  if (norm.includes('script')) return 'text-[#7BB07E]';
+  return 'text-[#C8A96A]';
+}
 
 export const ProjectPage: React.FC<ProjectPageProps> = ({
   project,
+  prevLink,
+  nextLink,
+  onNavigate,
   onBack,
 }) => {
-  // Pure view model of the resolved pipeline project: real readme body, real
-  // tags, chips only for fields that exist, real-source sidebar links and the
-  // sections TOC extracted from the real body. Absent optional fields
-  // (group / date / description / tags / readme / links) can never crash this
-  // (the template-era generated fallback used to throw on pipeline-mapped
-  // objects).
-  const view = useMemo(() => buildProjectView(project), [project]);
+  const { lang, ui } = useI18n();
+  const { showToast, setReadingProgress } = useUiChrome();
 
-  // Shared detail machinery (p2 U2): scroll progress + active TOC heading +
-  // anchored smooth scroll, and the copy-to-clipboard confirmation flags
-  // (one per copy button).
+  const localizedProject = useMemo(
+    () => ({
+      ...project,
+      title: localizeText(project.title, project.titleEn, lang),
+      description: localizeOptional(project.description, project.descriptionEn, lang),
+      ...(project.readme !== undefined
+        ? { readme: localizeProjectHeadings(project.readme, lang) }
+        : {}),
+    }),
+    [project, lang]
+  );
+
+  const view = useMemo(() => buildProjectView(localizedProject), [localizedProject]);
+  const displayGroup = view.groupBadge
+    ? (ui.projects.categories[view.groupBadge] ?? view.groupBadge)
+    : undefined;
+  const readTimeMin = useMemo(
+    () => estimateReadMinutes(view.markdownContent),
+    [view.markdownContent]
+  );
   const { activeHeadingId, readingProgress, scrollToHeading } = useDetailScroll(view.headings);
   const shareCopy = useCopyFlag();
-  const markdownCopy = useCopyFlag();
-  const handleCopyShare = () => shareCopy.copy(window.location.href);
-  const handleCopyMarkdown = () => markdownCopy.copy(view.markdownContent);
 
-  // Sidebar link lists (real sources only; empty → the section stays hidden)
-  // Security guard (url-scheme-hardening T5): link entries whose url is
-  // outside the shared scheme allowlist never render an anchor (the pipeline
-  // rejects them fail-loud at write time; this covers hand-edited indexes).
-  const { projectLinks: rawProjectLinks, toolLinks: rawToolLinks } = view;
-  const projectLinks = rawProjectLinks.filter((link) => isSafeUrl(link.url));
-  const toolLinks = rawToolLinks.filter((tool) => isSafeUrl(tool.url));
+  useEffect(() => {
+    setReadingProgress(readingProgress);
+    return () => setReadingProgress(undefined);
+  }, [readingProgress, setReadingProgress]);
 
-  // Headings extracted from the real readme markdown
-  const headings: TocHeading[] = view.headings;
+  const handleCopyShare = () => {
+    shareCopy.copy(window.location.href);
+    showToast(lang === 'es' ? 'Enlace copiado' : 'Link copied');
+  };
+
+  const coverImage = project.image && isSafeUrl(project.image) ? project.image : undefined;
+  const toolLinks = view.toolLinks.filter((tool) => isSafeUrl(tool.url));
 
   return (
-    <div className="min-h-screen bg-[#10131a] text-[#e1e1e1] selection:bg-[#60a7bf]/30 selection:text-white pb-24">
-      {/* Top Floating Reading Progress Bar */}
-      <div className="fixed top-0 left-0 right-0 z-50 h-[3px] bg-[#1d2027]">
+    <main className="flex-1">
+      {/* Full-Width Hero Background Header */}
+      <header className="relative overflow-hidden border-b border-[#232A36] bg-[#0C0F14]">
+        {coverImage && (
+          <img
+            src={coverImage}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-center opacity-60"
+          />
+        )}
         <div
-          className="h-full bg-gradient-to-r from-[#60a7bf] via-[#8cc6dd] to-[#91c48b] transition-all duration-150"
-          style={{ width: `${readingProgress}%` }}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0C0F14] via-[#0C0F14]/85 to-[#0C0F14]/60"
         />
-      </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0C0F14] via-transparent to-[#0C0F14]/70"
+        />
 
-      {/* Top Navigation & Header Bar - Spacious Horizontal Layout */}
-      <header className="sticky top-0 z-40 border-b border-[#1b1f29] bg-[#10131a]/95 backdrop-blur-md shadow-card">
-        <div className="mx-auto flex max-w-[1720px] w-full items-center justify-between px-4 py-3 sm:px-8 lg:px-10">
-          {/* Left: Back button & Breadcrumbs */}
-          <div className="flex items-center gap-3">
-            <button
-              onClick={onBack}
-              className="group flex items-center gap-2 rounded border border-[#242936] bg-[#141821] px-3.5 py-1.5 text-xs font-mono text-[#60a7bf] underline decoration-[#60a7bf]/40 underline-offset-4 transition-all duration-350 ease-elegant hover:border-[#60a7bf] hover:bg-[#1a202c] hover:text-[#8cc6dd] hover:decoration-[#60a7bf] active:scale-95"
+        <div className="relative z-10 max-w-[1120px] mx-auto px-4 md:px-6 pt-6 md:pt-8 pb-8 md:pb-10 flex flex-col gap-5 md:gap-6">
+          {/* Top Row: Breadcrumb + Actions */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <nav
+              aria-label={ui.detail.breadcrumbAria}
+              className="flex flex-wrap items-center gap-1.5 font-mono text-[12px] crisp-meta"
             >
-              <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
-              <span className="font-semibold uppercase tracking-wider">VOLVER</span>
-            </button>
-
-            {/* Breadcrumb: real group-derived badge only; hidden when the group
-                is missing or non-canonical — never an invented category. */}
-            <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-[#5a6673]">
-              <span className="text-[#60a7bf] font-semibold">// PROYECTOS</span>
-              {view.groupBadge && (
-                <>
-                  <span>/</span>
-                  <span className="text-[#bdc8cf] font-semibold">{view.groupBadge}</span>
-                </>
-              )}
-              <span>/</span>
-              <span className="text-white font-bold">{view.title.toUpperCase()}</span>
-            </div>
-          </div>
-
-          {/* Right: Actions */}
-          <div className="flex items-center gap-3">
-            {/* Quick jump to index on smaller screens */}
-            <button
-              onClick={() => {
-                const el = document.getElementById('project-sidebar-index');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className="lg:hidden flex items-center gap-1.5 rounded border border-[#242936] bg-[#141821] px-2.5 py-1.5 text-xs font-mono text-[#879299] transition-colors duration-350 ease-elegant hover:text-[#8cc6dd]"
-            >
-              <BookOpen className="h-3.5 w-3.5 text-[#60a7bf]" />
-              <span className="text-[11px]">VER ÍNDICE</span>
-            </button>
-
-            {/* Copy markdown docs (the real readme) */}
-            <button
-              onClick={handleCopyMarkdown}
-              className="hidden md:flex items-center gap-1.5 rounded border border-[#242936] bg-[#141821] px-3 py-1.5 text-xs font-mono text-[#879299] transition-all duration-350 ease-elegant hover:border-[#60a7bf] hover:text-[#60a7bf]"
-              title="Copiar documentación Markdown"
-            >
-              {markdownCopy.copied ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-[#91c48b]" />
-                  <span className="text-[#91c48b] font-bold text-[11px]">MD COPIADO</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" />
-                  <span className="text-[11px] font-semibold">COPIAR DOCS</span>
-                </>
-              )}
-            </button>
-
-            {/* Share / Copy URL button */}
-            <button
-              onClick={handleCopyShare}
-              className="flex items-center gap-1.5 rounded border border-[#242936] bg-[#141821] px-3 py-1.5 text-xs font-mono text-[#879299] transition-all duration-350 ease-elegant hover:border-[#60a7bf] hover:text-[#8cc6dd]"
-              title="Copiar enlace del proyecto"
-            >
-              {shareCopy.copied ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-[#91c48b]" />
-                  <span className="text-[#91c48b] font-bold text-[11px]">COPIADO</span>
-                </>
-              ) : (
-                <>
-                  <Share2 className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline text-[11px] font-semibold">COMPARTIR</span>
-                </>
-              )}
-            </button>
-
-            {/* External Repo link — only when the real data has a repo URL */}
-            {isSafeUrl(view.repoUrl) && (
-              <a
-                href={view.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 rounded border border-[#60a7bf]/40 bg-[#60a7bf]/10 px-3 py-1.5 text-xs font-mono text-[#8cc6dd] transition-all duration-350 ease-elegant hover:bg-[#60a7bf]/20 hover:border-[#60a7bf]"
+              <button
+                type="button"
+                onClick={onBack}
+                className="crisp-meta crisp-hover transition-colors duration-[120ms] ease-out whitespace-nowrap cursor-pointer"
               >
-                <Code2 className="h-3.5 w-3.5" />
-                <span className="text-[11px] font-bold">GITHUB REPO</span>
-                <ExternalLink className="h-3 w-3" />
-              </a>
-            )}
-          </div>
-        </div>
-      </header>
+                {ui.detail.backProjects}
+              </button>
+              {displayGroup && (
+                <>
+                  <span aria-hidden="true" className="px-0.5">/</span>
+                  <span>{displayGroup}</span>
+                </>
+              )}
+              <span aria-hidden="true" className="px-0.5 hidden sm:inline">/</span>
+              <span className="crisp-title hidden sm:inline">{view.title}</span>
+            </nav>
 
-      {/* Main Container Layout - Expanded Horizontal Space */}
-      <div className="mx-auto max-w-[1720px] w-full px-4 py-8 sm:px-8 lg:px-10">
-        {/* Project Metadata Hero Banner */}
-        <div data-reveal className="mb-8 rounded-xl border border-[#242936] bg-gradient-to-b from-[#141822] via-[#10141c] to-[#0c0e14] p-6 sm:p-8 shadow-card relative overflow-hidden">
-          {/* Constelación mini — reemplaza la reja cyber del hero (L2) */}
-          <HeroConstellation />
-
-          <div className="relative z-10 space-y-4">
-            {/* Top Badges — only fields the real data has (no invented values:
-                the old hardcoded "• • ACTIVE" status and the template-only
-                subBadge are gone for good) */}
-            {view.chips.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono">
-                {view.chips.map((chip) => (
-                  <span
-                    key={chip.kind}
-                    className={`rounded border px-3 py-1 text-[11px] font-bold ${CHIP_TONE_CLASS[chip.tone]}`}
-                  >
-                    {chip.kind === 'group' && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#60a7bf]" />
-                    )}
-                    {chip.label}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            {/* Project Title — Inter semibold, solid color (elegance pass) */}
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                {view.number && (
-                  <span className="font-mono text-xs font-semibold text-[#5a6673] tracking-widest uppercase block mb-1">
-                    ID: {view.number} // REPOSITORIO DE SEGURIDAD
-                  </span>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleCopyShare}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] bg-[#0C0F14]/80 backdrop-blur-sm border border-[#232A36] text-[12px] font-medium crisp-meta crisp-hover hover:bg-[#1A202B] hover:border-[#60A7BF]/45 transition-colors duration-[120ms] ease-out cursor-pointer"
+              >
+                {shareCopy.copied ? (
+                  <Check className="w-3.5 h-3.5 text-[#7BB07E]" aria-hidden="true" />
+                ) : (
+                  <Link2 className="w-3.5 h-3.5" aria-hidden="true" />
                 )}
-                <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#e1e1e1]">
-                  {view.title}
-                </h1>
-              </div>
+                <span className={shareCopy.copied ? 'text-[#7BB07E]' : undefined}>
+                  {shareCopy.copied ? ui.detail.shared : ui.detail.share}
+                </span>
+              </button>
+
+              {isSafeUrl(project.githubUrl) && (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-[6px] bg-[#003543]/85 backdrop-blur-sm border border-[#60A7BF]/45 font-mono text-[12px] text-[#B5EBFF] hover:bg-[#003543] transition-colors duration-[120ms] ease-out whitespace-nowrap"
+                >
+                  <SocialIcon name="github" />
+                  <span>{ui.projects.githubLink}</span>
+                </a>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[12px]">
+              {displayGroup && (
+                <span
+                  className={`px-2 py-0.5 rounded-[6px] bg-[#0C0F14]/80 backdrop-blur-sm border border-[#232A36] font-medium ${groupBadgeTextClass(view.groupBadge)}`}
+                >
+                  {displayGroup}
+                </span>
+              )}
+              {project.date && (
+                <time dateTime={project.date} className="crisp-meta tabular-nums">
+                  {project.date}
+                </time>
+              )}
+              <span className="crisp-meta" aria-hidden="true">·</span>
+              <span className="crisp-meta tabular-nums">
+                {readTimeMin} {ui.detail.readTime}
+              </span>
             </div>
 
-            {/* Description and tags (real entry data only; hidden when absent) */}
+            <h1 className="font-bold text-[32px] leading-[36px] tracking-[-0.5px] md:text-[44px] md:leading-[48px] md:tracking-[-1px] crisp-title text-balance">
+              {view.title}
+            </h1>
+
             {view.description && (
-              <p className="text-sm sm:text-base text-[#bdc8cf] max-w-4xl leading-relaxed">
+              <p className="text-[16px] leading-[26px] crisp-body text-pretty max-w-[68ch]">
                 {view.description}
               </p>
             )}
 
             {view.tags.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 pt-2">
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
                 {view.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded border border-[#242936] bg-[#141821] px-2.5 py-1 text-[11px] font-mono text-[#879299]"
+                    className="font-mono text-[12px] px-2 py-0.5 rounded-[6px] bg-[#0C0F14]/80 backdrop-blur-sm border border-[#232A36] text-[#94A0B2]"
                   >
                     {tag}
                   </span>
@@ -237,193 +202,140 @@ export const ProjectPage: React.FC<ProjectPageProps> = ({
             )}
           </div>
         </div>
+      </header>
 
-        {/* Content & Sidebar Grid Layout - Fixed to right, spacious, no internal scrollbars */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 xl:gap-10">
-          {/* Main Article Content Column (Left, spacious) */}
-          <main className="lg:col-span-8 xl:col-span-8 2xl:col-span-9 min-w-0">
-            <div data-reveal className="detail-article rounded-xl border border-[#1b1f29] bg-[#121620]/70 p-6 sm:p-10 lg:p-12 shadow-card backdrop-blur-sm">
-              {/* Body: the REAL readme (project.readme from the pipeline),
-                  never template content. */}
-              <MarkdownRenderer
-                content={view.markdownContent}
-              />
+      <div className="max-w-[1120px] mx-auto px-4 md:px-6 pt-8 pb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8 lg:gap-12 items-start">
+          <article className="min-w-0 flex flex-col gap-8">
+            <div className="min-w-0">
+              <MarkdownRenderer content={view.markdownContent} />
             </div>
-          </main>
 
-          {/* Right Sidebar (Fixed on the right, fully rendered, no inner scrollbars) */}
-          <aside
-            id="project-sidebar-index"
-            className="lg:col-span-4 xl:col-span-4 2xl:col-span-3 space-y-6"
-          >
-            <div className="sticky top-20 space-y-6">
-              {/* 1. SECCIÓN ÍNDICE // TABLE OF CONTENTS (Completo, sin barra de scroll interna) */}
-              <div data-reveal className="rounded-xl border border-[#242936] bg-[#121620] p-5 shadow-card">
-                <div className="flex items-center justify-between border-b border-[#1b1f29] pb-3 mb-4">
-                  <div className="flex items-center gap-2">
-                    <Hash className="h-4 w-4 text-[#60a7bf]" />
-                    <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-white">
-                      ÍNDICE DEL PROYECTO
-                    </h3>
-                  </div>
-                  <span className="rounded bg-[#1b202c] px-2 py-0.5 text-[10px] font-mono text-[#879299]">
-                    {headings.length} SECCIONES
+            {/* Prev / Next Navigation */}
+            {(prevLink || nextLink) && (
+              <nav
+                aria-label={ui.detail.adjacentProjectsAria}
+                className="pt-8 mt-4 border-t border-[#232A36] grid grid-cols-1 sm:grid-cols-2 gap-4"
+              >
+                {prevLink ? (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate?.(prevLink.path)}
+                    className="group text-left p-4 rounded-[8px] matte-aluminum matte-aluminum-interactive border border-[#232A36]/55 hover:border-[#60A7BF]/45 flex flex-col gap-1 cursor-pointer"
+                  >
+                    <span className="font-mono text-[11px] crisp-meta group-hover:text-[#60A7BF] transition-colors">
+                      {ui.detail.previous}
+                    </span>
+                    <span className="font-semibold text-[15px] crisp-title truncate">
+                      {prevLink.title}
+                    </span>
+                  </button>
+                ) : (
+                  <div />
+                )}
+
+                {nextLink && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate?.(nextLink.path)}
+                    className="group text-left sm:text-right p-4 rounded-[8px] matte-aluminum matte-aluminum-interactive border border-[#232A36]/55 hover:border-[#60A7BF]/45 flex flex-col gap-1 cursor-pointer"
+                  >
+                    <span className="font-mono text-[11px] crisp-meta group-hover:text-[#60A7BF] transition-colors">
+                      {ui.detail.next}
+                    </span>
+                    <span className="font-semibold text-[15px] crisp-title truncate">
+                      {nextLink.title}
+                    </span>
+                  </button>
+                )}
+              </nav>
+            )}
+          </article>
+
+          {/* Right Sticky Sidebar */}
+          <aside className="hidden lg:flex lg:sticky lg:top-[88px] w-[320px] flex-col gap-6">
+            {view.headings.length > 0 && (
+              <div className="border border-[#232A36]/55 matte-aluminum rounded-[8px] p-5 flex flex-col gap-4">
+                <div className="flex items-center justify-between font-mono text-[12px]">
+                  <span className="crisp-title font-medium">{ui.detail.tocProject}</span>
+                  <span className="text-[#60A7BF] tabular-nums">
+                    {Math.round(readingProgress)}%
                   </span>
                 </div>
-
-                {/* Headings list rendered completely without scrollbars, with colors & level hierarchy */}
-                <div className="space-y-1 text-xs">
-                  {headings.length === 0 ? (
-                    <p className="text-[11px] text-[#5a6673] italic">Sin encabezados identificados.</p>
-                  ) : (
-                    headings.map((h) => {
-                      const isActive = activeHeadingId === h.id;
-                      // Indent by level
-                      const indentClass = {
-                        1: 'pl-2 font-bold text-sm',
-                        2: 'pl-4 font-semibold text-xs',
-                        3: 'pl-6 font-medium text-xs',
-                        4: 'pl-8 font-normal text-[11px]',
-                        5: 'pl-10 font-normal text-[10.5px]',
-                        6: 'pl-12 font-normal text-[10px]',
-                      }[h.level];
-
-                      // Colors by level
-                      const levelColor = {
-                        1: 'text-[#8cc6dd]',
-                        2: 'text-[#91c48b]',
-                        3: 'text-[#d2b57d]',
-                        4: 'text-[#60a7bf]',
-                        5: 'text-[#cbe4f0]',
-                        6: 'text-[#bdc8cf]',
-                      }[h.level];
-
-                      return (
-                        <button
-                          key={h.id}
-                          onClick={() => scrollToHeading(h.id)}
-                          className={`group flex w-full items-center gap-2 rounded px-2.5 py-1.5 text-left transition-all duration-350 ease-elegant ${indentClass} ${
-                            isActive
-                              ? 'bg-[#60a7bf]/15 text-[#8cc6dd] font-bold shadow-[inset_3px_0_0_#60a7bf]'
-                              : `${levelColor} hover:bg-[#181d29] hover:brightness-125`
-                          }`}
-                        >
-                          <span className="truncate flex-1 leading-snug">
-                            {h.cleanText}
-                          </span>
-                        </button>
-                      );
-                    })
-                  )}
+                <div
+                  aria-hidden="true"
+                  className="w-full h-[2px] bg-[#1A202B] rounded-full overflow-hidden"
+                >
+                  <div
+                    className="h-full w-full bg-[#60A7BF] origin-left will-change-transform transition-transform duration-75 ease-out"
+                    style={{
+                      transform: `scaleX(${Math.max(0, Math.min(1, readingProgress / 100))})`,
+                    }}
+                  />
                 </div>
-
-                <div className="mt-4 border-t border-[#1b1f29] pt-2.5 flex items-center justify-between text-[10px] font-mono text-[#5a6673]">
-                  <span>PROGRESO DE LECTURA</span>
-                  <span className="text-[#60a7bf] font-bold">{readingProgress}%</span>
-                </div>
+                <nav className="max-h-[45vh] overflow-y-auto terminal-scrollbar">
+                  <TocList
+                    headings={view.headings}
+                    activeHeadingId={activeHeadingId}
+                    onSelect={scrollToHeading}
+                  />
+                </nav>
               </div>
+            )}
 
-              {/* 2. SECCIÓN ENLACES DEL PROYECTO // REPOSITORIO OFICIAL
-                  (solo fuentes reales: githubUrl o projectLinks explícitos;
-                  oculta si no hay ninguna) */}
-              {projectLinks.length > 0 && (
-                <div data-reveal className="rounded-xl border border-[#242936] bg-[#121620] p-5 shadow-card">
-                  <div className="flex items-center justify-between border-b border-[#1b1f29] pb-3 mb-3">
-                    <div className="flex items-center gap-2">
-                      <Code2 className="h-4 w-4 text-[#60a7bf]" />
-                      <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-white">
-                        ENLACES DEL PROYECTO
-                      </h3>
-                    </div>
+            <div className="border border-[#232A36]/55 matte-aluminum rounded-[8px] p-5 flex flex-col gap-3">
+              <h2 className="font-semibold text-[15px] crisp-title pb-2 border-b border-[#232A36]/60">
+                {ui.detail.quickSheet}
+              </h2>
+              <dl className="divide-y divide-[#232A36]/60 font-mono text-[12px]">
+                {displayGroup && (
+                  <div className="py-2 first:pt-0 flex items-center justify-between gap-2">
+                    <dt className="crisp-meta">{ui.detail.category}</dt>
+                    <dd className="crisp-title">{displayGroup}</dd>
                   </div>
-
-                  <div className="space-y-2">
-                    {projectLinks.map((link, idx) => (
-                      <a
-                        key={idx}
-                        href={link.url}
-                        target={link.url.startsWith('http') ? '_blank' : '_self'}
-                        rel="noopener noreferrer"
-                        className="group flex flex-col rounded-lg border border-[#1b1f29] bg-[#0c0f16] p-3 shadow-card transition-all duration-450 ease-elegant hover:-translate-y-1 hover:border-[#60a7bf]/40 hover:bg-[#141924] hover:shadow-card-hover text-[#60a7bf] underline decoration-[#60a7bf]/40 underline-offset-4 hover:decoration-[#60a7bf]"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-xs text-white group-hover:text-[#60a7bf] transition-colors truncate">
-                            {link.title}
-                          </span>
-                          <ExternalLink className="h-3 w-3 text-[#5a6673] group-hover:text-[#60a7bf] shrink-0" />
-                        </div>
-                        {link.badge && (
-                          <div className="mt-1 flex items-center gap-1.5 text-[10px] font-mono text-[#879299]">
-                            <span className="h-1 w-1 rounded-full bg-[#60a7bf]" />
-                            <span className="text-[#60a7bf] font-semibold">{link.badge}</span>
-                          </div>
-                        )}
-                      </a>
-                    ))}
+                )}
+                {project.date && (
+                  <div className="py-2 last:pb-0 flex items-center justify-between gap-2">
+                    <dt className="crisp-meta">{ui.detail.date}</dt>
+                    <dd className="crisp-title tabular-nums">{project.date}</dd>
                   </div>
-                </div>
-              )}
+                )}
+              </dl>
+            </div>
 
-              {/* 3. SECCIÓN HERRAMIENTAS & OTROS LINKS // TOOLS & RESOURCES
-                  (solo toolLinks con fuente real; oculta si no hay) */}
-              {toolLinks.length > 0 && (
-                <div data-reveal className="rounded-xl border border-[#242936] bg-[#121620] p-5 shadow-card">
-                  <div className="flex items-center justify-between border-b border-[#1b1f29] pb-3 mb-3">
-                    <div className="flex items-center gap-2">
-                      <Wrench className="h-4 w-4 text-[#d2b57d]" />
-                      <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-white">
-                        HERRAMIENTAS & OTROS LINKS
-                      </h3>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    {toolLinks.map((tool, idx) => (
+            {toolLinks.length > 0 && (
+              <div className="border border-[#232A36]/55 matte-aluminum rounded-[8px] p-5 flex flex-col gap-3">
+                <h2 className="font-semibold text-[15px] crisp-title pb-2 border-b border-[#232A36]/60">
+                  {ui.detail.tools}
+                </h2>
+                <div className="flex flex-col gap-1.5">
+                  {toolLinks.map((tool, idx) => {
+                    const icon = inferSocialIconFromUrl(tool.url);
+                    return (
                       <a
                         key={idx}
                         href={tool.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group block rounded-lg border border-[#1b1f29] bg-[#0c0f16] p-3 shadow-card transition-all duration-450 ease-elegant hover:-translate-y-1 hover:border-[#d2b57d]/40 hover:bg-[#141924] hover:shadow-card-hover text-[#60a7bf] underline decoration-[#60a7bf]/40 underline-offset-4 hover:decoration-[#60a7bf]"
+                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-[6px] bg-[#1A202B]/55 border border-[#232A36] font-mono text-[12px] crisp-meta crisp-hover hover:bg-[#1A202B] hover:border-[#60A7BF]/45 transition-colors"
                       >
-                        <div className="flex items-center justify-between gap-2 mb-1.5">
-                          <span className="font-semibold text-xs text-white group-hover:text-[#d2b57d] transition-colors truncate">
-                            {tool.name}
-                          </span>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            {tool.githubStars && (
-                              <span className="rounded bg-[#1a202c] px-1.5 py-0.5 text-[9px] font-mono text-[#d2b57d]">
-                                {tool.githubStars}
-                              </span>
-                            )}
-                            <ExternalLink className="h-3 w-3 text-[#5a6673] group-hover:text-[#d2b57d]" />
-                          </div>
-                        </div>
-
-                        <p className="text-[11px] leading-relaxed text-[#879299] line-clamp-2">
-                          {tool.description}
-                        </p>
-
-                        <div className="mt-2.5 flex items-center gap-1.5">
-                          {tool.developedByAuthor ? (
-                            <span className="rounded border border-[#60a7bf]/30 bg-[#60a7bf]/10 px-2 py-0.5 text-[9px] font-bold font-mono text-[#8cc6dd]">
-                              [DESARROLLADA POR MÍ]
-                            </span>
-                          ) : (
-                            <span className="rounded border border-[#1b1f29] bg-[#141822] px-2 py-0.5 text-[9px] font-mono text-[#879299]">
-                              [RECURSO / REF]
-                            </span>
-                          )}
-                        </div>
+                        <span className="inline-flex items-center gap-2 min-w-0">
+                          {icon !== 'external' && <SocialIcon name={icon} />}
+                          <span className="truncate">{tool.name}</span>
+                        </span>
+                        <ExternalLink
+                          className="w-3.5 h-3.5 text-[#60A7BF] shrink-0"
+                          aria-hidden="true"
+                        />
                       </a>
-                    ))}
-                  </div>
+                    );
+                  })}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </aside>
         </div>
       </div>
-    </div>
+    </main>
   );
 };

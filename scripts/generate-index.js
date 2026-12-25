@@ -25,6 +25,8 @@ const DEFAULT_ROOTS = Object.fromEntries(
 // El orden de `readdirSync` no está garantizado por POSIX: ordenamos siempre
 // por nombre (ascendente) antes de iterar, así el índice depende solo de los
 // nombres y las fechas, nunca del orden del sistema de archivos (byte-estable).
+const isTranslationFile = (fileName) => fileName.endsWith(".en.md");
+
 function platformedFiles(rootDir) {
   const out = [];
   for (const platform of fs.readdirSync(rootDir).sort()) {
@@ -32,7 +34,7 @@ function platformedFiles(rootDir) {
     if (!fs.statSync(platformPath).isDirectory()) continue;
     const fileNames = fs
       .readdirSync(platformPath)
-      .filter((f) => f.endsWith(".md"))
+      .filter((f) => f.endsWith(".md") && !isTranslationFile(f))
       .sort();
     for (const fileName of fileNames) {
       out.push({ filePath: path.join(platformPath, fileName), platform, fileName });
@@ -47,7 +49,12 @@ function platformedFiles(rootDir) {
 function flatFiles(rootDir) {
   return fs
     .readdirSync(rootDir)
-    .filter((f) => f.endsWith(".md") && fs.statSync(path.join(rootDir, f)).isFile())
+    .filter(
+      (f) =>
+        f.endsWith(".md") &&
+        !isTranslationFile(f) &&
+        fs.statSync(path.join(rootDir, f)).isFile()
+    )
     .sort()
     .map((fileName) => ({ filePath: path.join(rootDir, fileName), fileName }));
 }
@@ -217,6 +224,30 @@ export function generateIndex(source) {
         slug: fileName.replace(/\.md$/, ""),
         path: entryPath(spec, platform, fileName),
       };
+
+      // Sibling English translation (<slug>.en.md): associated with the same
+      // index item via `pathEn` (never indexed as a duplicate entry). If its
+      // frontmatter provides `title`/`description`, surface them as
+      // `title_en`/`description_en` unless already set on the base file.
+      const enFilePath = filePath.replace(/\.md$/, ".en.md");
+      if (fs.existsSync(enFilePath) && fs.statSync(enFilePath).isFile()) {
+        const enData = readFrontmatter(enFilePath);
+        entry.pathEn = entryPath(spec, platform, fileName.replace(/\.md$/, ".en.md"));
+        if (
+          (typeof entry.title_en !== "string" || entry.title_en.trim() === "") &&
+          typeof enData.title === "string" &&
+          enData.title.trim() !== ""
+        ) {
+          entry.title_en = enData.title;
+        }
+        if (
+          (typeof entry.description_en !== "string" || entry.description_en.trim() === "") &&
+          typeof enData.description === "string" &&
+          enData.description.trim() !== ""
+        ) {
+          entry.description_en = enData.description;
+        }
+      }
 
       // Normalización de `categories` en la emisión (ver normalizeCategories):
       // se aplica después del spread para poder OMITIR la clave si queda vacía.

@@ -89,7 +89,7 @@ const CERT_YAML = [
   'order: 2',
   'image: "/certificates/ejpt/media/cover.webp"',
   'description: Certificación eJPT.',
-  'group: hack4u',
+  'group: formacion',
   'tags:',
   '  - Networking',
 ];
@@ -189,7 +189,7 @@ describe('describeEditable — certificate inventory (date optional)', () => {
     title: 'eJPT',
     order: 2,
     description: 'Certificación eJPT.',
-    group: 'hack4u',
+    group: 'formacion',
     tags: ['Networking'],
     draft: false,
   };
@@ -207,7 +207,7 @@ describe('describeEditable — certificate inventory (date optional)', () => {
       { field: 'tags', label: 'Tags', current: ['Networking'], editable: true },
       { field: 'draft', label: 'Draft', current: false, editable: true },
       { field: 'order', label: 'Order', current: 2, editable: true },
-      { field: 'group', label: 'Group', current: 'hack4u', editable: true },
+      { field: 'group', label: 'Group', current: 'formacion', editable: true },
       { field: 'date', label: 'Date', current: '2025-04-01', editable: true },
       { field: 'cover', label: 'Cover image', current: 'cover.webp', editable: true },
       { field: 'evidence', label: 'Evidence images', current: ['01.webp'], editable: true },
@@ -226,7 +226,7 @@ describe('describeEditable — certificate inventory (date optional)', () => {
 
 describe('describeEditable — evidence aspect detection', () => {
   const base = {
-    frontmatter: { title: 'eJPT', order: 2, description: 'Certificación eJPT.', group: 'hack4u', tags: ['Networking'] },
+    frontmatter: { title: 'eJPT', order: 2, description: 'Certificación eJPT.', group: 'formacion', tags: ['Networking'] },
     slug: 'ejpt',
   };
 

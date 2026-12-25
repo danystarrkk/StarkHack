@@ -15,6 +15,7 @@ export interface ToolLink extends ToolLinkFm {
 export interface Writeup {
   id: string;
   title: string;
+  titleEn?: string;
   // Real pipeline fields (public/index.json frontmatter via toUiWriteup):
   // present only when the source really supplies them.
   platformId?: string;
@@ -22,6 +23,7 @@ export interface Writeup {
   // Real pipeline cover image (frontmatter `image`), when one exists.
   image?: string;
   summary?: string;
+  summaryEn?: string;
   releaseDate?: string;
   // Real pipeline markdown body (doc.content), attached by the detail route.
   // Optional: when absent the detail page renders an empty body — it NEVER
@@ -93,6 +95,7 @@ export interface Project {
   // data (stars, versions, badges...) and the UI hides their chips/labels.
   number?: string;
   title: string;
+  titleEn?: string;
   tagCategory?: 'HERRAMIENTA' | 'SCRIPT' | 'AUTOMATIZACIÓN' | 'EXPLOIT';
   version?: string;
   isNew?: boolean;
@@ -100,6 +103,7 @@ export interface Project {
   subBadge?: string;
   iconType: 'scan' | 'kernel' | 'gear' | 'shield' | 'code';
   description?: string;
+  descriptionEn?: string;
   tags?: string[];
   stars?: number;
   forks?: number;
@@ -137,14 +141,16 @@ export interface Certification {
   // (toUiCertification's documented contract) — ordering data, not invented.
   number: string;
   title: string;
+  titleEn?: string;
   // Display label derived from the REAL pipeline `group` (certificationsModel).
   // Absent when the group is missing or non-canonical — never an invented
   // category. The legacy template values below stay in the union only for the
   // old mock data; the pipeline never produces them.
-  category?: 'UNIVERSIDAD' | 'HACK4U' | 'CISCO' | 'HACKER-MENTOR' | 'CTF' | 'UDEMY' | 'OFFSEC';
+  category?: 'CERTIFICACIONES' | 'FORMACION' | 'EVENTOS' | 'UDEMY' | 'OFFSEC';
   // Real pipeline fields (frontmatter), present only when the source supplies
   // them — never filled with placeholders.
   description?: string;
+  descriptionEn?: string;
   tags?: string[];
   date?: string;
   // Real pipeline cover image (frontmatter `image`), when one exists.

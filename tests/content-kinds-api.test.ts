@@ -45,7 +45,7 @@ const mixedIndex: ContentIndexItem[] = [
     order: 2,
     image: '/certificates/cert-b/media/cover.webp',
     description: 'B',
-    group: 'hack4u',
+    group: 'formacion',
   },
   {
     kind: 'project',
@@ -64,7 +64,7 @@ const mixedIndex: ContentIndexItem[] = [
     order: 1,
     image: '/certificates/cert-a/media/cover.webp',
     description: 'A',
-    group: 'cisco',
+    group: 'eventos',
   },
   {
     kind: 'writeup',
@@ -156,31 +156,31 @@ describe('getCertificates ordering contract (R3-order-fallback-unproved)', () =>
   const orderingIndex: ContentIndexItem[] = [
     {
       kind: 'certificate', title: 'Unordered 1', slug: 'n1', path: '/certificates/n1.md',
-      image: '/certificates/n1/media/cover.webp', description: 'n1', group: 'hack4u',
+      image: '/certificates/n1/media/cover.webp', description: 'n1', group: 'formacion',
     },
     {
       kind: 'certificate', title: 'Order 2', slug: 'b', path: '/certificates/b.md', order: 2,
-      image: '/certificates/b/media/cover.webp', description: 'b', group: 'hack4u',
+      image: '/certificates/b/media/cover.webp', description: 'b', group: 'formacion',
     },
     {
       kind: 'certificate', title: 'Order 1 first', slug: 'a1', path: '/certificates/a1.md', order: 1,
-      image: '/certificates/a1/media/cover.webp', description: 'a1', group: 'hack4u',
+      image: '/certificates/a1/media/cover.webp', description: 'a1', group: 'formacion',
     },
     {
       kind: 'certificate', title: 'Unordered 2', slug: 'n2', path: '/certificates/n2.md',
-      image: '/certificates/n2/media/cover.webp', description: 'n2', group: 'hack4u',
+      image: '/certificates/n2/media/cover.webp', description: 'n2', group: 'formacion',
     },
     {
       kind: 'certificate', title: 'Order 0', slug: 'c', path: '/certificates/c.md', order: 0,
-      image: '/certificates/c/media/cover.webp', description: 'c', group: 'hack4u',
+      image: '/certificates/c/media/cover.webp', description: 'c', group: 'formacion',
     },
     {
       kind: 'certificate', title: 'Order 1 second', slug: 'a2', path: '/certificates/a2.md', order: 1,
-      image: '/certificates/a2/media/cover.webp', description: 'a2', group: 'hack4u',
+      image: '/certificates/a2/media/cover.webp', description: 'a2', group: 'formacion',
     },
     {
       kind: 'certificate', title: 'Unordered 3', slug: 'n3', path: '/certificates/n3.md',
-      image: '/certificates/n3/media/cover.webp', description: 'n3', group: 'hack4u',
+      image: '/certificates/n3/media/cover.webp', description: 'n3', group: 'formacion',
     },
   ];
 
@@ -247,7 +247,7 @@ describe('getProjects(group?) / getProjectGroups() / getCertificateGroups()', ()
       order: 2,
       image: '/certificates/cert-h/media/cover.webp',
       description: 'h',
-      group: 'hack4u',
+      group: 'formacion',
       tags: ['Web Security'],
     },
     {
@@ -258,7 +258,7 @@ describe('getProjects(group?) / getProjectGroups() / getCertificateGroups()', ()
       order: 3,
       image: '/certificates/cert-h2/media/cover.webp',
       description: 'h2',
-      group: 'hack4u',
+      group: 'formacion',
       tags: ['Systems'],
     },
     {
@@ -279,7 +279,7 @@ describe('getProjects(group?) / getProjectGroups() / getCertificateGroups()', ()
       order: 1,
       image: '/certificates/cert-u/media/cover.webp',
       description: 'u',
-      group: 'universidad',
+      group: 'certificaciones',
       tags: ['Networking'],
     },
   ];
@@ -338,17 +338,15 @@ describe('getProjects(group?) / getProjectGroups() / getCertificateGroups()', ()
     ]);
   });
 
-  it('getCertificateGroups() returns all 5 canonical groups in order, counts included, zero counted', async () => {
+  it('getCertificateGroups() returns all 3 canonical groups in order, counts included, zero counted', async () => {
     fetchMock.mockResolvedValue(jsonResponse(groupedIndex));
 
     const groups = await getCertificateGroups();
 
     expect(groups).toEqual([
-      { id: 'universidad', count: 1 },
-      { id: 'hack4u', count: 2 },
-      { id: 'cisco', count: 0 },
-      { id: 'hacker-mentor', count: 0 },
-      { id: 'ctf', count: 0 },
+      { id: 'certificaciones', count: 1 },
+      { id: 'formacion', count: 2 },
+      { id: 'eventos', count: 0 },
     ]);
   });
 

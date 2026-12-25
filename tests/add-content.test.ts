@@ -244,7 +244,7 @@ describe('magick honors the convert hint (certificate-hires B4)', () => {
     'order: 2',
     'image: "/certificates/ejpt/media/cover.webp"',
     'description: Certificación eJPT.',
-    'group: hack4u',
+    'group: formacion',
     'tags:',
     '  - Networking',
   ];

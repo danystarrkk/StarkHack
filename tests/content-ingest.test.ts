@@ -375,7 +375,7 @@ describe('planContentIngestion — certificate', () => {
     'order: 2',
     'image: "/certificates/ejpt/media/cover.webp"',
     'description: Certificación eJPT.',
-    'group: hack4u',
+    'group: formacion',
     'tags:',
     '  - Networking',
   ];
@@ -480,7 +480,7 @@ describe('planContentIngestion — certificate', () => {
   });
 
   it('lists every missing required field in missingFields order', () => {
-    const yaml = ['group: hack4u', 'tags:', '  - Networking'];
+    const yaml = ['group: formacion', 'tags:', '  - Networking'];
     const plan = planContentIngestion('certificate', doc(yaml), 'ejpt.md', ['cert.png'], {
       cover: 'cert-scan.png',
     });
@@ -512,7 +512,7 @@ describe('planContentIngestion — certificate hires (certificate-hires B1)', ()
     'order: 2',
     'image: "/certificates/ejpt/media/cover.webp"',
     'description: Certificación eJPT.',
-    'group: hack4u',
+    'group: formacion',
     'tags:',
     '  - Networking',
   ];

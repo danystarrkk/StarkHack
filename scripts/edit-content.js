@@ -559,7 +559,7 @@ export async function main(argv = process.argv.slice(2)) {
     if (fs.existsSync(certRootAbs)) {
       const files = fs
         .readdirSync(certRootAbs, { withFileTypes: true })
-        .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
+        .filter((entry) => entry.isFile() && entry.name.endsWith('.md') && !entry.name.endsWith('.en.md'))
         .map((entry) => entry.name)
         .sort();
       for (const name of files) {

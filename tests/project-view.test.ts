@@ -386,18 +386,30 @@ describe('ProjectPage (rendered with real pipeline data)', () => {
     expect(markup).toContain('HERRAMIENTA'); // real group-derived badge
   });
 
-  it('renders link sections only when the real data has a link source', async () => {
+  it('keeps the hero background cover image without rendering a full-artwork lightbox button', async () => {
+    const markup = await renderPage({
+      ...pipelineProject(PIPELINE_ENTRY, 1, null),
+      image: '/projects/autorecon-ng/media/cover.webp',
+    });
+    expect(markup).toContain('src="/projects/autorecon-ng/media/cover.webp"');
+    expect(markup).not.toContain('Ver arte completo');
+    expect(markup).not.toContain('View full artwork');
+  });
+
+  it('renders GitHub only in the header and omits the redundant sidebar links card', async () => {
     const withoutLinks = await renderPage(pipelineProject(PIPELINE_ENTRY, 1, null));
-    expect(withoutLinks).not.toContain('ENLACES DEL PROYECTO');
-    expect(withoutLinks).not.toContain('HERRAMIENTAS & OTROS LINKS');
+    expect(withoutLinks).not.toContain('Recursos y enlaces');
+    expect(withoutLinks).not.toContain('>Herramientas<');
 
     const withRepo = await renderPage({
       ...pipelineProject(PIPELINE_ENTRY, 1, null),
       githubUrl: 'https://github.com/starkhack/real-repo',
     });
-    expect(withRepo).toContain('ENLACES DEL PROYECTO');
+    expect(withRepo).toContain('GitHub ↗');
     expect(withRepo).toContain('https://github.com/starkhack/real-repo');
-    expect(withRepo).not.toContain('HERRAMIENTAS & OTROS LINKS');
+    expect(withRepo).not.toContain('Recursos y enlaces');
+    expect(withRepo).not.toContain('GITHUB REPO');
+    expect(withRepo).not.toContain('>Herramientas<');
   });
 });
 

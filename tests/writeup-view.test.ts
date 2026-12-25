@@ -378,17 +378,27 @@ describe('WriteupPage (rendered with real pipeline data)', () => {
     expect(markup).not.toContain('OS:');
   });
 
+  it('keeps the hero background cover image without rendering a full-artwork lightbox button', async () => {
+    const markup = await renderPage({
+      ...WAVE_SOURCE,
+      image: '/writeups/hackmyvm/wave/media/cover.webp',
+    });
+    expect(markup).toContain('src="/writeups/hackmyvm/wave/media/cover.webp"');
+    expect(markup).not.toContain('Ver arte completo');
+    expect(markup).not.toContain('View full artwork');
+  });
+
   it('renders link sections exactly when the resolved view carries them', async () => {
     const withLinks = await renderPage({ ...WAVE_SOURCE, ...FRONTMATTER_LINKS });
-    expect(withLinks).toContain('ENLACES DE LA MÁQUINA');
-    expect(withLinks).toContain('HERRAMIENTAS &amp; OTROS LINKS'); // & escaped by renderToStaticMarkup
+    expect(withLinks).toContain('Recursos y enlaces');
+    expect(withLinks).toContain('Herramientas');
     const withoutLinks = await renderPage({
       ...BARE_SOURCE,
       id: 'krustykrab',
       markdownContent: '# Hola',
     });
-    expect(withoutLinks).not.toContain('ENLACES DE LA MÁQUINA');
-    expect(withoutLinks).not.toContain('OTROS LINKS');
+    expect(withoutLinks).not.toContain('Recursos y enlaces');
+    expect(withoutLinks).not.toContain('>Herramientas<');
     expect(withoutLinks).toContain('Hola'); // body still renders
   });
 });
@@ -423,14 +433,17 @@ describe('WriteupPage render — unsafe URL schemes never reach the DOM', () => 
     expect(markup).toContain('click aquí'); // the link text still renders as text
   });
 
-  it('still renders safe https links and site-relative images as real elements', async () => {
+  it('still renders safe https links and site-relative images as real elements without visible alt figcaption', async () => {
     const markup = await renderBody(
-      ['# Título', '[ok](https://example.com/doc)', '![foto](/writeups/x/media/01.webp)'].join(
+      ['# Título', '[ok](https://example.com/doc)', '![img2745](/writeups/x/media/01.webp)'].join(
         '\n\n'
       )
     );
     expect(markup).toContain('href="https://example.com/doc"');
     expect(markup).toContain('src="/writeups/x/media/01.webp"');
+    expect(markup).toContain('alt="img2745"');
+    expect(markup).not.toContain('<figcaption');
+    expect(markup).not.toContain('>img2745<');
   });
 });
 
@@ -455,8 +468,8 @@ describe('WriteupPage render — frontmatter link cards with unsafe schemes neve
     });
     expect(markup).not.toContain('javascript:');
     expect(markup).not.toContain('data:text/html');
-    expect(markup).not.toContain('ENLACES DE LA MÁQUINA');
-    expect(markup).not.toContain('HERRAMIENTAS');
+    expect(markup).not.toContain('Recursos y enlaces');
+    expect(markup).not.toContain('>Herramientas<');
   });
 
   it('still renders safe link cards verbatim', async () => {
@@ -464,7 +477,7 @@ describe('WriteupPage render — frontmatter link cards with unsafe schemes neve
       machineLinks: [{ title: 'HMV', url: 'https://hackmyvm.eu/x' }],
     });
     expect(markup).toContain('href="https://hackmyvm.eu/x"');
-    expect(markup).toContain('ENLACES DE LA MÁQUINA');
+    expect(markup).toContain('Recursos y enlaces');
   });
 });
 

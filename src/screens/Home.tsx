@@ -1,38 +1,32 @@
-// Home route element: TerminalHero + real-data NewsWriteups/FeaturedProjects.
-//
-// The loading logic is PRESERVED verbatim from the old src/App.tsx home tab:
-// real content pipeline (public/index.json via lib/content.ts) mapped to UI
-// types by the pure adapters in src/lib/contentAdapter.ts. No mock data on
-// the Home screen. The only change versus the template is navigation: detail
-// selection and "explore all" now navigate to real URLs instead of calling an
-// onNavigate(tab) callback / selecting in-memory objects.
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TerminalHero } from '../components/TerminalHero';
 import { NewsWriteups } from '../components/NewsWriteups';
 import { FeaturedProjects } from '../components/FeaturedProjects';
 import { loadHomeContent } from '../lib/homeModel';
-import { Writeup } from '../types';
+import type { Writeup } from '../types';
 import { projectDetailPath, writeupDetailPath } from '../lib/paths';
 import { useTerminal } from '../app/terminal';
+import { useUiChrome } from '../app/uiChrome';
+import { useI18n } from '../app/i18n';
 import { useContentQuery } from '../lib/useContentQuery';
 
 export const Home: React.FC = () => {
   const navigate = useNavigate();
   const { openTerminal } = useTerminal();
+  const { showToast } = useUiChrome();
+  const { ui } = useI18n();
 
-  // Honest loading/ready/error through the shared state machine (p2 U1).
-  const { data: homeContent, status: homeStatus, error: homeError } = useContentQuery(
-    () => loadHomeContent()
+  const { data: homeContent, status: homeStatus, error: homeError } = useContentQuery(() =>
+    loadHomeContent()
   );
   const homeWriteups = homeContent?.writeups ?? [];
   const homeProjects = homeContent?.projects ?? [];
+  const homeWriteupTotal = homeContent?.writeupTotal ?? 0;
   const homeProjectTotal = homeContent?.projectTotal ?? 0;
+  const homeCertificateTotal = homeContent?.certificateTotal ?? 0;
 
   const openWriteup = (writeup: Writeup): void => {
-    // Never fabricate a URL: pipeline writeups always carry a platformId
-    // (toUiWriteup maps it); without one there is no honest detail URL and we
-    // fall back to the writeups list.
     if (writeup.platformId) {
       navigate(writeupDetailPath(writeup.platformId, writeup.id));
     } else {
@@ -41,23 +35,32 @@ export const Home: React.FC = () => {
   };
 
   return (
-    <div className="space-y-12 sm:space-y-16">
-      <TerminalHero onOpenTerminal={openTerminal} />
+    <main id="inicio" className="flex-1">
+      <TerminalHero
+        onOpenTerminal={openTerminal}
+        writeupCount={homeWriteupTotal}
+        projectCount={homeProjectTotal}
+        certificateCount={homeCertificateTotal}
+      />
 
       {homeStatus === 'loading' && (
-        <div data-reveal className="rounded-lg border border-[#1b1f29] bg-[#10141c] px-6 py-10 text-center">
-          <p className="font-mono text-xs text-[#879299]">
-            <span className="text-[#60a7bf]">&gt;</span> CARGANDO CONTENIDO DESDE /index.json ...
-          </p>
+        <div className="max-w-[1120px] mx-auto px-4 md:px-6 pb-16">
+          <div className="rounded-[8px] border border-[#232A36]/55 matte-aluminum px-6 py-10 text-center">
+            <p className="font-mono text-[12px] crisp-meta">
+              <span className="text-[#60A7BF]">&gt;</span> {ui.status.loadingIndex}
+            </p>
+          </div>
         </div>
       )}
 
       {homeStatus === 'error' && (
-        <div data-reveal className="rounded-lg border border-[#d38e91]/30 bg-[#d38e91]/5 px-6 py-10 text-center">
-          <p className="font-mono text-xs text-[#d38e91]">
-            <span className="text-[#60a7bf]">&gt;</span> ERROR: NO SE PUDO CARGAR EL ÍNDICE DE CONTENIDO
-          </p>
-          <p className="mt-2 break-words text-[11px] font-mono text-[#879299]">{homeError}</p>
+        <div className="max-w-[1120px] mx-auto px-4 md:px-6 pb-16">
+          <div className="rounded-[8px] border border-[#C87F84]/35 bg-[#C87F84]/10 px-6 py-10 text-center">
+            <p className="font-mono text-[12px] text-[#C87F84]">
+              <span className="text-[#60A7BF]">&gt;</span> {ui.status.errorIndex}
+            </p>
+            <p className="mt-2 break-words text-[11px] font-mono crisp-meta">{homeError}</p>
+          </div>
         </div>
       )}
 
@@ -65,8 +68,10 @@ export const Home: React.FC = () => {
         <>
           <NewsWriteups
             writeups={homeWriteups}
+            totalCount={homeWriteupTotal}
             onSelectWriteup={openWriteup}
             onExploreAll={() => navigate('/writeups')}
+            onToast={showToast}
           />
 
           <FeaturedProjects
@@ -77,6 +82,6 @@ export const Home: React.FC = () => {
           />
         </>
       )}
-    </div>
+    </main>
   );
 };

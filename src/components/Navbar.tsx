@@ -1,172 +1,306 @@
-import React, { useEffect, useState } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
-import { Menu, X, Terminal, Code, FileText, Award, User } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Check, Globe, Menu, Search, X } from 'lucide-react';
+import { useI18n } from '../app/i18n';
 
 interface NavbarProps {
   onOpenTerminal: () => void;
+  onOpenSearch?: () => void;
+  readingProgress?: number;
 }
 
-// Router-driven navigation: every item is a real URL (NavLink gives the same
-// active-state styling the tabbed shell had). Paths match the route table in
-// src/app/router.tsx.
-const navItems = [
-  { id: 'home', label: 'Home', to: '/', icon: Terminal },
-  { id: 'writeups', label: 'Writeups', to: '/writeups', icon: FileText },
-  { id: 'projects', label: 'Projects', to: '/projects', icon: Code },
-  { id: 'certifications', label: 'Certifications', to: '/certifications', icon: Award },
-  { id: 'about', label: 'About', to: '/about', icon: User },
-] as const;
-
-export const Navbar: React.FC<NavbarProps> = ({ onOpenTerminal }) => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileMenuEntered, setMobileMenuEntered] = useState(false);
+export const Navbar: React.FC<NavbarProps> = ({
+  onOpenTerminal,
+  onOpenSearch,
+  readingProgress,
+}) => {
+  const { lang, setLang, ui } = useI18n();
+  const location = useLocation();
   const navigate = useNavigate();
 
-  // Mobile dropdown entrance (animation-pass T3): the menu mounts in its
-  // hidden position and only flips to rest after the first painted frame, so
-  // the browser has a start style for the tiny slide (transform only). The
-  // fade comes from the existing `motion-modal-in` primitive, which also sits
-  // in the prefers-reduced-motion guard of index.css — that guard neutralizes
-  // both the fade and the slide for reduced-motion users.
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const langMenuRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    if (!mobileMenuOpen) {
-      setMobileMenuEntered(false);
-      return;
-    }
-    let innerFrame = 0;
-    const outerFrame = requestAnimationFrame(() => {
-      innerFrame = requestAnimationFrame(() => setMobileMenuEntered(true));
-    });
-    return () => {
-      cancelAnimationFrame(outerFrame);
-      cancelAnimationFrame(innerFrame);
+    setMobileMenuOpen(false);
+    setLangMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!langMenuOpen) return;
+
+    const handlePointerDown = (e: MouseEvent) => {
+      if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
+        setLangMenuOpen(false);
+      }
     };
-  }, [mobileMenuOpen]);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLangMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [langMenuOpen]);
+
+  const pathname = location.pathname;
+  const isActive = (section: 'home' | 'writeups' | 'projects' | 'certifications' | 'about') => {
+    if (section === 'home') return pathname === '/';
+    if (section === 'writeups') return pathname === '/writeups' || pathname.startsWith('/writeups/');
+    if (section === 'projects') return pathname === '/projects' || pathname.startsWith('/projects/');
+    if (section === 'certifications') return pathname === '/certifications';
+    return pathname === '/about';
+  };
+
+  const navItems: Array<{
+    key: 'home' | 'writeups' | 'projects' | 'certifications' | 'about';
+    label: string;
+    path: string;
+  }> = [
+    { key: 'home', label: ui.nav.home, path: '/' },
+    { key: 'writeups', label: ui.nav.writeups, path: '/writeups' },
+    { key: 'projects', label: ui.nav.projects, path: '/projects' },
+    { key: 'certifications', label: ui.nav.certifications, path: '/certifications' },
+    { key: 'about', label: ui.nav.about, path: '/about' },
+  ];
+
+  const handleNavClick = (path: string) => {
+    setMobileMenuOpen(false);
+    navigate(path);
+  };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#1b1f29] bg-[#05070a]/90 backdrop-blur-md">
-      {/* Full-bleed bar: no max-width cap, the header spans the whole viewport. */}
-      <div className="flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Left Zone: brand logo (console easter egg) + wordmark (home) */}
-        <div className="flex shrink-0 items-center gap-3">
-          {/* Fun bit: the ×͜× mascot deploys the interactive shell. */}
-          <button
-            onClick={onOpenTerminal}
-            className="group flex h-8 w-8 items-center justify-center rounded border border-[#60a7bf]/40 bg-[#10141c] font-mono text-sm font-bold text-[#60a7bf] shadow-glow-accent transition-all duration-350 ease-elegant hover:-translate-y-0.5 hover:border-[#60a7bf] focus:outline-none focus-visible:-translate-y-0.5 focus-visible:border-[#60a7bf]"
-            title="Abrir Shell Interactivo"
-            aria-label="Abrir Shell Interactivo"
-          >
-            <span className="-translate-y-px">×͜×</span>
-          </button>
-
-          <button
-            onClick={() => navigate('/')}
-            className="group font-mono text-base font-bold tracking-wider text-[#e1e1e1] transition-colors duration-350 ease-elegant hover:text-[#8cc6dd] focus:outline-none focus-visible:text-[#8cc6dd]"
-            title="Ir al inicio"
-          >
-            STARK<span className="text-[#60a7bf]">HACK</span>
-          </button>
-        </div>
-
-        {/* Right Zone: nav links + online badge + mobile hamburger */}
-        <div className="flex min-w-0 items-center justify-end gap-6">
-          <nav className="hidden items-center gap-7 md:flex">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.id}
-                to={item.to}
-                end={item.to === '/'}
-                className={({ isActive }) =>
-                  `group relative py-1 font-mono text-xs tracking-wider transition-colors duration-350 ease-elegant hover:text-[#8cc6dd] focus-visible:text-[#60a7bf] ${
-                    isActive ? 'font-medium text-[#60a7bf]' : 'text-[#879299]'
-                  }`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    {item.label}
-                    {/* Animated underline: always mounted so the active
-                        state slides it in (scale-x 0 → 1) instead of popping
-                        in with the conditional render; inactive links reveal
-                        it subtly on hover/keyboard focus. */}
-                    <span
-                      aria-hidden="true"
-                      className={`absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-[#60a7bf] transition-transform duration-350 ease-elegant ${
-                        isActive
-                          ? 'scale-x-100'
-                          : 'scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100'
-                      }`}
-                    />
-                  </>
-                )}
-              </NavLink>
-            ))}
-          </nav>
-
-          <div className="hidden items-center md:flex">
-            <div className="flex items-center gap-2 rounded border border-[#1b1f29] bg-[#10141c] px-3 py-1 font-mono text-[11px] text-[#91c48b]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#91c48b] shadow-[0_0_6px_#91c48b]" />
-              <span className="font-semibold tracking-wider">STARK</span>
-              <span className="text-[#3d484e]">•</span>
-              <span className="font-semibold tracking-wider text-[#91c48b]">ONLINE</span>
-            </div>
+    <>
+      <header className="sticky top-0 z-40 h-16 bg-[#0C0F14]/85 backdrop-blur-md border-b border-[#232A36]">
+        <div className="max-w-[1120px] mx-auto h-full px-4 md:px-6 flex items-center justify-between gap-4 md:gap-6">
+          {/* Brand: ×͜× opens terminal, STARKHACK goes Home */}
+          <div className="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+            <button
+              type="button"
+              onClick={onOpenTerminal}
+              title={lang === 'es' ? 'Abrir terminal' : 'Open terminal'}
+              aria-label={lang === 'es' ? 'Abrir terminal' : 'Open terminal'}
+              className="cursor-pointer font-mono text-[13px] text-[#60A7BF] opacity-85 hover:opacity-100 hover:brightness-125 hover:text-[#B5EBFF] transition-[opacity,filter,color] duration-[120ms] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A7BF] rounded-[6px] px-0.5"
+            >
+              ×͜×
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNavClick('/')}
+              className="inline-flex items-center text-[#EAECEF] hover:text-[#60A7BF] transition-colors duration-[120ms] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A7BF] rounded-[6px] cursor-pointer"
+            >
+              <span className="font-semibold text-[16px] leading-[22px] tracking-wider text-[#EAECEF]">
+                STARKHACK
+              </span>
+            </button>
           </div>
 
-          {/* Mobile Hamburger */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="rounded border border-[#1b1f29] p-2 text-[#bdc8cf] transition-colors duration-350 ease-elegant hover:text-[#60a7bf] focus-visible:border-[#60a7bf] focus-visible:text-[#60a7bf] md:hidden"
-            aria-label="Abrir menú"
+          {/* Desktop Navigation */}
+          <nav
+            aria-label={lang === 'es' ? 'Navegación principal' : 'Primary navigation'}
+            className="hidden md:flex items-center h-full gap-7 lg:gap-8"
           >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Menu Dropdown */}
-      {mobileMenuOpen && (
-        <div
-          className={`motion-modal-in border-b border-[#1b1f29] bg-[#10141c] shadow-elevated px-4 py-3 transition-transform duration-300 ease-elegant md:hidden ${
-            mobileMenuEntered ? 'translate-y-0' : '-translate-y-1'
-          }`}
-        >
-          <div className="flex flex-col gap-2">
             {navItems.map((item) => {
-              const Icon = item.icon;
+              const active = isActive(item.key);
               return (
-                <NavLink
-                  key={item.id}
-                  to={item.to}
-                  end={item.to === '/'}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-2 rounded px-3 py-2 text-left font-mono text-xs tracking-wider transition-colors duration-350 ease-elegant ${
-                      isActive
-                        ? 'bg-[#1b1f29] text-[#60a7bf]'
-                        : 'text-[#bdc8cf] hover:bg-[#141821] hover:text-white focus-visible:bg-[#141821] focus-visible:text-white'
-                    }`
-                  }
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => handleNavClick(item.path)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`h-full inline-flex items-center border-b-2 text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors duration-[120ms] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A7BF] cursor-pointer ${
+                    active
+                      ? 'border-[#60A7BF] text-[#EAECEF]'
+                      : 'border-transparent text-[#94A0B2] hover:text-[#EAECEF]'
+                  }`}
                 >
-                  <Icon className="h-4 w-4" />
-                  <span>{item.label}</span>
-                </NavLink>
+                  {item.label}
+                </button>
               );
             })}
-            <div className="flex items-center justify-between border-t border-[#1b1f29] pt-2 mt-1 px-3 text-xs text-[#91c48b]">
-              <span>• STARK • ONLINE</span>
+          </nav>
+
+          {/* Right Controls */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Desktop Quick Search */}
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label={ui.nav.searchAria}
+              className="hidden sm:inline-flex items-center gap-2 h-9 px-2.5 rounded-[6px] bg-[#13171F] border border-[#232A36] text-[#94A0B2] hover:bg-[#1A202B] hover:text-[#EAECEF] hover:border-[#60A7BF]/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A7BF] transition-colors duration-[120ms] ease-out whitespace-nowrap cursor-pointer"
+            >
+              <Search className="w-4 h-4 shrink-0 text-[#778191]" aria-hidden="true" />
+              <span className="font-mono text-[12px]">{ui.nav.searchPlaceholder}</span>
+              <kbd className="font-mono text-[11px] px-1.5 py-0.5 rounded-[6px] bg-[#1A202B] border border-[#232A36] text-[#778191]">
+                Ctrl+K
+              </kbd>
+            </button>
+
+            {/* Mobile Search Icon */}
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label={ui.nav.searchAria}
+              className="sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-[6px] bg-[#13171F] border border-[#232A36] text-[#94A0B2] hover:bg-[#1A202B] hover:text-[#EAECEF] hover:border-[#60A7BF]/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A7BF] transition-colors duration-[120ms] ease-out"
+            >
+              <Search className="w-[17px] h-[17px]" aria-hidden="true" />
+            </button>
+
+            {/* Compact Globe Language Dropdown (Desktop) */}
+            <div ref={langMenuRef} className="relative hidden sm:block">
               <button
-                onClick={() => {
-                  onOpenTerminal();
-                  setMobileMenuOpen(false);
-                }}
-                className="text-[#60a7bf] font-bold transition-colors duration-350 ease-elegant hover:text-[#8cc6dd] focus-visible:text-[#8cc6dd]"
+                type="button"
+                onClick={() => setLangMenuOpen((prev) => !prev)}
+                aria-label={ui.nav.langAria}
+                aria-haspopup="menu"
+                aria-expanded={langMenuOpen}
+                title={ui.nav.langAria}
+                className={`inline-flex items-center justify-center w-9 h-9 rounded-[6px] bg-[#13171F] border text-[#94A0B2] hover:bg-[#1A202B] hover:text-[#EAECEF] hover:border-[#60A7BF]/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A7BF] transition-colors duration-[120ms] ease-out cursor-pointer ${
+                  langMenuOpen ? 'border-[#60A7BF]/55 bg-[#1A202B] text-[#EAECEF]' : 'border-[#232A36]'
+                }`}
               >
-                &gt;_ PTY/0
+                <Globe className="w-4 h-4" aria-hidden="true" />
+              </button>
+
+              <div
+                role="menu"
+                aria-label={ui.nav.langAria}
+                className={`absolute right-0 top-full mt-2 w-40 p-1 rounded-[8px] matte-aluminum border border-[#232A36] shadow-[0_12px_28px_-8px_rgba(0,0,0,0.5)] origin-top-right transition-[opacity,transform] duration-[120ms] ease-out z-50 ${
+                  langMenuOpen
+                    ? 'opacity-100 scale-100 pointer-events-auto'
+                    : 'opacity-0 scale-95 pointer-events-none'
+                }`}
+              >
+                <button
+                  role="menuitemradio"
+                  aria-checked={lang === 'es'}
+                  type="button"
+                  onClick={() => {
+                    setLang('es');
+                    setLangMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-[6px] font-mono text-[12px] transition-colors duration-[120ms] ease-out cursor-pointer ${
+                    lang === 'es'
+                      ? 'bg-[#1A202B] text-[#EAECEF]'
+                      : 'text-[#94A0B2] hover:bg-[#1A202B] hover:text-[#EAECEF]'
+                  }`}
+                >
+                  <span>Español (ES)</span>
+                  {lang === 'es' && (
+                    <Check className="w-3.5 h-3.5 text-[#60A7BF] shrink-0" aria-hidden="true" />
+                  )}
+                </button>
+                <button
+                  role="menuitemradio"
+                  aria-checked={lang === 'en'}
+                  type="button"
+                  onClick={() => {
+                    setLang('en');
+                    setLangMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-[6px] font-mono text-[12px] transition-colors duration-[120ms] ease-out cursor-pointer ${
+                    lang === 'en'
+                      ? 'bg-[#1A202B] text-[#EAECEF]'
+                      : 'text-[#94A0B2] hover:bg-[#1A202B] hover:text-[#EAECEF]'
+                  }`}
+                >
+                  <span>English (EN)</span>
+                  {lang === 'en' && (
+                    <Check className="w-3.5 h-3.5 text-[#60A7BF] shrink-0" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Mobile Hamburger Button */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? ui.nav.closeMenuAria : ui.nav.menuAria}
+              aria-expanded={mobileMenuOpen}
+              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-[6px] bg-[#13171F] border border-[#232A36] text-[#94A0B2] hover:bg-[#1A202B] hover:text-[#EAECEF] hover:border-[#60A7BF]/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A7BF] transition-colors duration-[120ms] ease-out"
+            >
+              {mobileMenuOpen ? (
+                <X className="w-[18px] h-[18px]" aria-hidden="true" />
+              ) : (
+                <Menu className="w-[18px] h-[18px]" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Reading Progress Bar on Detail Views (2px GPU-composited scaleX) */}
+        {typeof readingProgress === 'number' && (
+          <div
+            aria-hidden="true"
+            className="absolute bottom-0 left-0 right-0 h-[2px] bg-transparent pointer-events-none overflow-hidden"
+          >
+            <div
+              className="h-full w-full bg-[#60A7BF] origin-left will-change-transform transition-transform duration-75 ease-out"
+              style={{ transform: `scaleX(${Math.max(0, Math.min(1, readingProgress / 100))})` }}
+            />
+          </div>
+        )}
+      </header>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="md:hidden fixed inset-x-0 top-16 z-30 bg-[#0C0F14]/95 backdrop-blur-md border-b border-[#232A36] px-4 py-4">
+          <nav
+            aria-label={lang === 'es' ? 'Navegación móvil' : 'Mobile navigation'}
+            className="flex flex-col gap-1"
+          >
+            {navItems.map((item) => {
+              const active = isActive(item.key);
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => handleNavClick(item.path)}
+                  className={`w-full text-left px-3 py-2.5 rounded-[6px] text-[15px] font-medium transition-colors duration-[120ms] ease-out ${
+                    active
+                      ? 'bg-[#1A202B] text-[#60A7BF] border border-[#60A7BF]/35'
+                      : 'text-[#94A0B2] hover:bg-[#13171F] hover:text-[#EAECEF] border border-transparent'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="mt-4 pt-4 border-t border-[#232A36] flex items-center justify-between">
+            <span className="font-mono text-[12px] text-[#778191]">{ui.nav.langAria}</span>
+            <div className="inline-flex items-center p-0.5 rounded-[6px] bg-[#13171F] border border-[#232A36]">
+              <button
+                type="button"
+                onClick={() => setLang('es')}
+                className={`px-3 py-1 rounded-[6px] font-mono text-[12px] transition-colors duration-[120ms] ease-out ${
+                  lang === 'es' ? 'bg-[#1A202B] text-[#EAECEF]' : 'text-[#778191]'
+                }`}
+              >
+                ES
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`px-3 py-1 rounded-[6px] font-mono text-[12px] transition-colors duration-[120ms] ease-out ${
+                  lang === 'en' ? 'bg-[#1A202B] text-[#EAECEF]' : 'text-[#778191]'
+                }`}
+              >
+                EN
               </button>
             </div>
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 };

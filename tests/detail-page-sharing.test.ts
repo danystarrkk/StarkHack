@@ -54,13 +54,10 @@ describe('filter buttons render from the model (p2 U6b)', () => {
   );
 
   it.each([
-    ['ProjectsScreen', projects, 'PROJECT_FILTER_ACCENT'],
-    ['CertificationsScreen', certifications, 'CERT_FILTER_ACCENT'],
-  ])('%s maps model.filterCategories with its accent map and no static filter click', (_name, source, accent) => {
+    ['ProjectsScreen', projects],
+    ['CertificationsScreen', certifications],
+  ])('%s maps model.filterCategories without static filter buttons', (_name, source) => {
     expect(source).toContain('model.filterCategories.map(');
-    expect(source).toContain(accent);
-    expect(source).toContain('FALLBACK');
-    // No hand-written per-group button with a static filter id remains.
     expect(source).not.toMatch(/onClick=\{\(\) => setActiveFilter\('[^']+'\)\}/);
   });
 });

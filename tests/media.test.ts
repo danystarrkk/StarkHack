@@ -111,7 +111,7 @@ function collectContentRefs(): ContentRefs[] {
     for (const { abs, platform } of mdFiles) {
       const raw = fs.readFileSync(abs, 'utf8');
       const { bodyRefs, frontmatterRefs } = collectDocumentRefs(raw);
-      const slug = path.basename(abs).replace(/\.md$/, '');
+      const slug = path.basename(abs).replace(/(\.en)?\.md$/, '');
 
       const slugDir = platform ? `${platform}/${slug}` : slug;
       docs.push({
@@ -199,9 +199,26 @@ describe('media convention', () => {
     expect(fs.existsSync(IMAGES_DIR)).toBe(false);
   });
 
-  it('UI assets live at public/ui/stark.webp and public/ui/logo.webp', () => {
-    expect(fs.existsSync(path.join(PUBLIC_DIR, 'ui', 'stark.webp'))).toBe(true);
-    expect(fs.existsSync(path.join(PUBLIC_DIR, 'ui', 'logo.webp'))).toBe(true);
+  it('active UI assets live in public/ui/ and retired generic covers are gone', () => {
+    expect(fs.existsSync(path.join(PUBLIC_DIR, 'ui', 'avatar.webp'))).toBe(true);
+    expect(fs.existsSync(path.join(PUBLIC_DIR, 'ui', 'favicon.svg'))).toBe(true);
+    expect(fs.existsSync(path.join(PUBLIC_DIR, 'ui', 'easy.webp'))).toBe(false);
+    expect(fs.existsSync(path.join(PUBLIC_DIR, 'ui', 'medium.webp'))).toBe(false);
+    expect(fs.existsSync(path.join(PUBLIC_DIR, 'ui', 'hard.webp'))).toBe(false);
+    expect(fs.existsSync(path.join(PUBLIC_DIR, 'ui', 'logo-plataformas.webp'))).toBe(false);
+  });
+
+  it('every writeup in public/index.json carries its own cover.webp', () => {
+    const index = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR, 'index.json'), 'utf8')) as Array<{
+      kind: string;
+      slug: string;
+      image?: string;
+    }>;
+    const writeups = index.filter((item) => item.kind === 'writeup');
+    expect(writeups.length).toBeGreaterThan(0);
+    for (const w of writeups) {
+      expect(w.image, `${w.slug} missing own cover.webp`).toMatch(/\/media\/cover\.webp$/);
+    }
   });
 });
 

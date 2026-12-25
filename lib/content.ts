@@ -354,12 +354,20 @@ export const fetchWriteup = async (
 ): Promise<WriteupContent | null> =>
   fetchWriteupDocByPath(`/writeups/${platform}/${slug}.md`, slug, platform);
 
-// Fetch and parse a project markdown file (flat: /projects/<slug>.md)
-export const fetchProject = async (slug: string): Promise<ContentDoc | null> => {
-  const doc = await fetchMarkdownDoc(`/projects/${slug}.md`, slug, 'project');
+// Fetch and parse a project markdown document through an explicit site path
+// (e.g. /projects/<slug>.md or sibling /projects/<slug>.en.md).
+export const fetchProjectDocByPath = async (
+  filePath: string,
+  slug: string
+): Promise<ContentDoc | null> => {
+  const doc = await fetchMarkdownDoc(filePath, slug, 'project');
   // date es obligatorio para projects: mismo fallback de hoy que fetchWriteup.
   return doc ? { ...doc, date: doc.date ?? today() } : null;
 };
+
+// Fetch and parse a project markdown file (flat: /projects/<slug>.md)
+export const fetchProject = async (slug: string): Promise<ContentDoc | null> =>
+  fetchProjectDocByPath(`/projects/${slug}.md`, slug);
 
 // Fetch and parse a certificate markdown file (flat: /certificates/<slug>.md).
 // Certificates do not require `date`: this NEVER fabricates one — a certificate

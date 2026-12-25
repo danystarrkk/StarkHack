@@ -66,7 +66,7 @@ function writeFlat(root: string, filename: string, frontmatterLines: string[], b
 // every project and certificate needs a `group` of its kind and >=1 tag of its
 // kind's vocabulary. Fixtures spread these so each test breaks exactly one rule.
 const projectTaxonomy = ['group: "scripts"', 'tags: ["CLI Utilities", "Recon"]'];
-const certificateTaxonomy = ['group: "hack4u"', 'tags: ["Networking", "Cloud"]'];
+const certificateTaxonomy = ['group: "formacion"', 'tags: ["Networking", "Cloud"]'];
 
 const cliModuleUrl = new URL('../scripts/generate-index.js', import.meta.url).href;
 
@@ -953,9 +953,9 @@ describe('generateIndex project/certificate group and tag validation', () => {
 
     expect(message).toContain(filePath);
     expect(message).toContain('otro');
-    expect(message).toContain('universidad');
-    expect(message).toContain('hack4u');
-    expect(message).toContain('cisco');
+    expect(message).toContain('certificaciones');
+    expect(message).toContain('formacion');
+    expect(message).toContain('eventos');
   });
 
   it('throws when a certificate has no tags or an empty tags list', () => {
@@ -965,7 +965,7 @@ describe('generateIndex project/certificate group and tag validation', () => {
       'order: 1',
       'image: "/x.webp"',
       'description: "d"',
-      'group: "hack4u"',
+      'group: "formacion"',
     ]);
 
     let message = '';
@@ -983,7 +983,7 @@ describe('generateIndex project/certificate group and tag validation', () => {
       'order: 1',
       'image: "/x.webp"',
       'description: "d"',
-      'group: "hack4u"',
+      'group: "formacion"',
       'tags: []',
     ]);
 
@@ -1004,7 +1004,7 @@ describe('generateIndex project/certificate group and tag validation', () => {
       'order: 1',
       'image: "/x.webp"',
       'description: "d"',
-      'group: "hack4u"',
+      'group: "formacion"',
       'tags: ["Not A Certificate Tag"]',
     ]);
 
@@ -1068,7 +1068,7 @@ describe('generateIndex project/certificate group and tag validation', () => {
       'order: 1',
       'image: "/certificates/oscp/media/cover.webp"',
       'description: "Offensive Security"',
-      'group: "hack4u"',
+      'group: "formacion"',
       'tags:',
       '  - Web Security',
       '  - Systems',
@@ -1078,7 +1078,7 @@ describe('generateIndex project/certificate group and tag validation', () => {
 
     expect(index).toHaveLength(1);
     expect(index[0].kind).toBe('certificate');
-    expect(index[0].group).toBe('hack4u');
+    expect(index[0].group).toBe('formacion');
     expect(index[0].tags).toEqual(['Web Security', 'Systems']);
     expect(index[0].slug).toBe('oscp');
   });

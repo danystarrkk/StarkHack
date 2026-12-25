@@ -41,7 +41,7 @@ const GRADO: ContentIndexItem = {
   path: '/certifications/grado-informatica.md',
   title: 'Cursando Grado en Ingeniería Informática',
   order: 1,
-  group: 'universidad',
+  group: 'certificaciones',
   description: 'Especialización en arquitectura de sistemas, seguridad de redes y criptografía aplicada.',
   tags: ['Redes', 'C/C++', 'Linux'],
   date: '2025-09-01',
@@ -53,7 +53,7 @@ const HACKING: ContentIndexItem = {
   path: '/certifications/hacking-etico.md',
   title: 'Introducción al Hacking Ético',
   order: 2,
-  group: 'hack4u',
+  group: 'formacion',
   description: 'Metodologías ofensivas de reconocimiento y explotación web.',
   tags: ['Web Exploitation', 'Burp Suite'],
   date: '2024-02-24',
@@ -65,7 +65,7 @@ const CCNA: ContentIndexItem = {
   path: '/certifications/ccna.md',
   title: 'CCNA: Introduction to Networks',
   order: 3,
-  group: 'cisco',
+  group: 'eventos',
   tags: ['Redes', 'TCP/IP'],
 };
 
@@ -75,7 +75,7 @@ const LINUX: ContentIndexItem = {
   path: '/certifications/linux-hardening.md',
   title: 'Linux Security & Hardening',
   order: 4,
-  group: 'hack4u',
+  group: 'formacion',
 };
 
 // Minimum a validated certificate can be: no group, no date, no description,
@@ -105,7 +105,7 @@ const UPPER: ContentIndexItem = {
   path: '/certifications/upper.md',
   title: 'Upper',
   order: 7,
-  group: 'HACK4U',
+  group: 'FORMACION',
 };
 
 const ENTRIES: ContentIndexItem[] = [GRADO, HACKING, CCNA, LINUX, MINIMAL, UDEMYG, UPPER];
@@ -138,27 +138,21 @@ describe('buildCertificationsModel — filter categories from the REAL groups', 
     const model = buildCertificationsModel(ENTRIES, EMPTY_CERTIFICATIONS_FILTERS);
     expect(model.filterCategories.map((c) => c.id)).toEqual([
       'TODOS',
-      'UNIVERSIDAD',
-      'HACK4U',
-      'CISCO',
-      'HACKER-MENTOR',
-      'CTF',
+      'CERTIFICACIONES',
+      'FORMACION',
+      'EVENTOS',
     ]);
     expect(model.filterCategories.map((c) => c.group)).toEqual([
       null,
-      'universidad',
-      'hack4u',
-      'cisco',
-      'hacker-mentor',
-      'ctf',
+      'certificaciones',
+      'formacion',
+      'eventos',
     ]);
     expect(model.filterCategories.map((c) => c.count)).toEqual([
       ENTRIES.length, // TODOS
-      1, // universidad: grado-informatica
-      3, // hack4u: hacking-etico, linux-hardening, upper (case-insensitive)
-      1, // cisco: ccna
-      0,
-      0,
+      1, // certificaciones: grado-informatica
+      3, // formacion: hacking-etico, linux-hardening, upper (case-insensitive)
+      1, // eventos: ccna
     ]);
   });
 
@@ -181,31 +175,29 @@ describe('buildCertificationsModel — filter categories from the REAL groups', 
     const model = buildCertificationsModel([GRADO], EMPTY_CERTIFICATIONS_FILTERS);
     expect(model.filterCategories.map((c) => c.id)).toEqual([
       'TODOS',
-      'UNIVERSIDAD',
-      'HACK4U',
-      'CISCO',
-      'HACKER-MENTOR',
-      'CTF',
+      'CERTIFICACIONES',
+      'FORMACION',
+      'EVENTOS',
     ]);
-    expect(model.filterCategories.map((c) => c.count)).toEqual([1, 1, 0, 0, 0, 0]);
+    expect(model.filterCategories.map((c) => c.count)).toEqual([1, 1, 0, 0]);
   });
 });
 
 describe('buildCertificationsModel — category filter is driven by the real group field', () => {
   it('matches the pipeline group case-insensitively, never tags or template labels', () => {
     expect(
-      buildCertificationsModel(ENTRIES, filters({ category: 'UNIVERSIDAD' })).certificates.map((c) => c.id)
+      buildCertificationsModel(ENTRIES, filters({ category: 'CERTIFICACIONES' })).certificates.map((c) => c.id)
     ).toEqual(['grado-informatica']);
     expect(
-      buildCertificationsModel(ENTRIES, filters({ category: 'HACK4U' })).certificates.map((c) => c.id)
+      buildCertificationsModel(ENTRIES, filters({ category: 'FORMACION' })).certificates.map((c) => c.id)
     ).toEqual(['hacking-etico', 'linux-hardening', 'upper']);
     expect(
-      buildCertificationsModel(ENTRIES, filters({ category: 'CISCO' })).certificates.map((c) => c.id)
+      buildCertificationsModel(ENTRIES, filters({ category: 'EVENTOS' })).certificates.map((c) => c.id)
     ).toEqual(['ccna']);
   });
 
   it('entries with a missing or non-canonical group only ever appear under TODOS', () => {
-    for (const category of ['UNIVERSIDAD', 'HACK4U', 'CISCO', 'HACKER-MENTOR', 'CTF'] as const) {
+    for (const category of ['CERTIFICACIONES', 'FORMACION', 'EVENTOS'] as const) {
       const ids = buildCertificationsModel(ENTRIES, filters({ category })).certificates.map((c) => c.id);
       expect(ids).not.toContain('minimal');
       expect(ids).not.toContain('udemy-linux');
@@ -218,8 +210,8 @@ describe('buildCertificationsModel — category filter is driven by the real gro
   it('preserves the caller order (getCertificates canonical order) in every filter', () => {
     const model = buildCertificationsModel(ENTRIES, EMPTY_CERTIFICATIONS_FILTERS);
     expect(model.certificates.map((c) => c.id)).toEqual(ENTRIES.map((e) => e.slug));
-    const hack4u = buildCertificationsModel(ENTRIES, filters({ category: 'HACK4U' }));
-    expect(hack4u.certificates.map((c) => c.id)).toEqual([
+    const formacion = buildCertificationsModel(ENTRIES, filters({ category: 'FORMACION' }));
+    expect(formacion.certificates.map((c) => c.id)).toEqual([
       'hacking-etico',
       'linux-hardening',
       'upper',
@@ -233,9 +225,9 @@ describe('buildCertificationsModel — counts and number positions', () => {
     expect(model.totalCount).toBe(ENTRIES.length);
     expect(model.filteredCount).toBe(model.certificates.length);
     expect(model.filteredCount).toBe(ENTRIES.length); // TODOS filters nothing
-    const hack4u = buildCertificationsModel(ENTRIES, filters({ category: 'HACK4U' }));
-    expect(hack4u.filteredCount).toBe(3);
-    expect(hack4u.totalCount).toBe(ENTRIES.length); // totals never shrink with filters
+    const formacion = buildCertificationsModel(ENTRIES, filters({ category: 'FORMACION' }));
+    expect(formacion.filteredCount).toBe(3);
+    expect(formacion.totalCount).toBe(ENTRIES.length); // totals never shrink with filters
   });
 
   it('number positions derive from the loaded list order (#01, #02, ...), kept across filters', () => {
@@ -251,8 +243,8 @@ describe('buildCertificationsModel — counts and number positions', () => {
     ]);
     // Filtering keeps the GLOBAL positions of the loaded list (the screen's
     // display order), never renumbers the filtered subset.
-    const hack4u = buildCertificationsModel(ENTRIES, filters({ category: 'HACK4U' }));
-    expect(hack4u.certificates.map((c) => c.number)).toEqual(['#02', '#04', '#07']);
+    const formacion = buildCertificationsModel(ENTRIES, filters({ category: 'FORMACION' }));
+    expect(formacion.certificates.map((c) => c.number)).toEqual(['#02', '#04', '#07']);
   });
 });
 
@@ -287,17 +279,15 @@ describe('buildCertificationsModel — honest mapping', () => {
       buildCertificationsModel(ENTRIES, EMPTY_CERTIFICATIONS_FILTERS).certificates.map((c) => [c.id, c])
     );
     expect(CERTIFICATE_GROUP_LABELS).toEqual({
-      universidad: 'UNIVERSIDAD',
-      hack4u: 'HACK4U',
-      cisco: 'CISCO',
-      'hacker-mentor': 'HACKER-MENTOR',
-      ctf: 'CTF',
+      certificaciones: 'CERTIFICACIONES',
+      formacion: 'FORMACION',
+      eventos: 'EVENTOS',
     });
-    expect(byId.get('grado-informatica')!.category).toBe('UNIVERSIDAD');
-    expect(byId.get('hacking-etico')!.category).toBe('HACK4U');
-    expect(byId.get('ccna')!.category).toBe('CISCO');
-    expect(byId.get('upper')!.group).toBe('hack4u'); // normalized canonical group
-    expect(byId.get('upper')!.category).toBe('HACK4U');
+    expect(byId.get('grado-informatica')!.category).toBe('CERTIFICACIONES');
+    expect(byId.get('hacking-etico')!.category).toBe('FORMACION');
+    expect(byId.get('ccna')!.category).toBe('EVENTOS');
+    expect(byId.get('upper')!.group).toBe('formacion'); // normalized canonical group
+    expect(byId.get('upper')!.category).toBe('FORMACION');
     // Missing/unknown group → no category and no group, never invented.
     for (const id of ['minimal', 'udemy-linux']) {
       expect(byId.get(id)!).not.toHaveProperty('category');
@@ -307,7 +297,7 @@ describe('buildCertificationsModel — honest mapping', () => {
 
   it('is pure and synchronous', () => {
     const before = structuredClone(ENTRIES);
-    const f = filters({ category: 'HACK4U' });
+    const f = filters({ category: 'FORMACION' });
     const first = buildCertificationsModel(ENTRIES, f);
     const second = buildCertificationsModel(ENTRIES, f);
     expect(first).not.toBeInstanceOf(Promise);
@@ -335,13 +325,11 @@ describe('real public/index.json entries', () => {
     // All canonical categories stay rendered with honest count 0.
     expect(model.filterCategories.map((c) => c.id)).toEqual([
       'TODOS',
-      'UNIVERSIDAD',
-      'HACK4U',
-      'CISCO',
-      'HACKER-MENTOR',
-      'CTF',
+      'CERTIFICACIONES',
+      'FORMACION',
+      'EVENTOS',
     ]);
-    expect(model.filterCategories.map((c) => c.count)).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(model.filterCategories.map((c) => c.count)).toEqual([0, 0, 0, 0]);
   });
 
   it('counts and numbers always agree with the index, whatever it contains', () => {
@@ -354,11 +342,10 @@ describe('real public/index.json entries', () => {
     );
   });
 
-  it('associates every certificate with its real group category (CTF included)', () => {
+  it('associates every certificate with its real group category (EVENTOS included)', () => {
     const model = buildCertificationsModel(certificates, EMPTY_CERTIFICATIONS_FILTERS);
     // The real index only holds canonical groups, so NO certificate may be
-    // left without its group/category (a new registered group such as `ctf`
-    // must flow into the card pill and the filter count).
+    // left without its group/category.
     const unknown = certificates.filter(
       (c) => !(CERTIFICATE_GROUPS as readonly string[]).includes(String(c.group ?? '').toLowerCase())
     );
@@ -367,13 +354,13 @@ describe('real public/index.json entries', () => {
       expect(cert.group, `${cert.id} keeps its normalized group`).toBeDefined();
       expect(cert.category, `${cert.id} carries its category pill`).toBeDefined();
     }
-    // The CTF filter counts every real `ctf` entry …
-    const ctfEntries = certificates.filter((c) => c.group === 'ctf');
-    expect(ctfEntries.length).toBeGreaterThan(0);
-    expect(model.filterCategories.find((c) => c.id === 'CTF')!.count).toBe(ctfEntries.length);
+    // The EVENTOS filter counts every real `eventos` entry …
+    const eventosEntries = certificates.filter((c) => c.group === 'eventos');
+    expect(eventosEntries.length).toBeGreaterThan(0);
+    expect(model.filterCategories.find((c) => c.id === 'EVENTOS')!.count).toBe(eventosEntries.length);
     // … and selecting it really lists them.
-    const filtered = buildCertificationsModel(certificates, filters({ category: 'CTF' }));
-    expect(filtered.certificates.map((c) => c.id)).toEqual(ctfEntries.map((c) => c.slug));
-    expect(filtered.certificates.every((c) => c.category === 'CTF')).toBe(true);
+    const filtered = buildCertificationsModel(certificates, filters({ category: 'EVENTOS' }));
+    expect(filtered.certificates.map((c) => c.id)).toEqual(eventosEntries.map((c) => c.slug));
+    expect(filtered.certificates.every((c) => c.category === 'EVENTOS')).toBe(true);
   });
 });

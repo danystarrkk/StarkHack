@@ -28,7 +28,7 @@ describe('GlobalErrorBoundary — app shell contract', () => {
 
   it('the fallback is an honest panel with a way back home', () => {
     const markup = renderToStaticMarkup(createElement(GlobalErrorFallback, null));
-    expect(markup).toContain('ERROR');
+    expect(markup.toUpperCase()).toContain('ERROR');
     expect(markup).toContain('href="/"');
   });
 });

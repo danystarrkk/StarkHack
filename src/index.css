@@ -1,146 +1,356 @@
 @import "tailwindcss";
-@config "../tailwind.config.js";
-
-/* Tokens de la pasada de elegancia (elegance pass): Tailwind v4 solo emite
-   utilidades que el content scan encuentra, y estos tokens todavía no tienen
-   consumidores. Este safelist garantiza que las sombras y el easing aparezcan
-   en el CSS compilado para las pasadas siguientes. */
-@source inline("shadow-card shadow-card-hover shadow-elevated shadow-glow-accent ease-elegant duration-350 duration-450");
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --color-background: #0C0F14;
+  --color-surface: #13171F;
+  --color-surface-elevated: #1A202B;
+  --color-surface-console: #090C10;
+  --color-outline: #232A36;
+  --color-on-surface: #EAECEF;
+  --color-on-surface-secondary: #94A0B2;
+  --color-on-surface-muted: #778191;
+  --color-primary: #60A7BF;
+  --color-on-primary: #001F28;
+  --color-primary-container: #003543;
+  --color-on-primary-container: #B5EBFF;
+  --color-status-easy: #7BB07E;
+  --color-on-status-easy: #002108;
+  --color-status-warning: #C8A96A;
+  --color-on-status-warning: #261A00;
+  --color-status-alert: #C87F84;
+  --color-on-status-alert: #390B12;
+
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-headline: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-title: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-card: 8px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 64px;
 }
 
-:root {
-  color-scheme: dark;
-}
-
-/* Sistema tipográfico (elegance pass, S1): DOS familias — Inter = cuerpo Y
-   todos los títulos (H1 = Inter semibold, jerarquía por tamaño); JetBrains
-   Mono SOLO para labels en mayúsculas, badges, telemetría, fechas, contadores
-   y código. Instrument Serif se retiró (L1). */
-/* Base del sitio (elegance pass): azul-negro ~32% más oscura que #0b0e15,
-   sin volverse negro puro y aún distinta de las tarjetas (#10141c). */
-body {
-  font-family: var(--font-sans);
-  background-color: #05070a;
-  color: #e1e1e1;
-  overflow-x: hidden;
-}
-
-/* Custom terminal scanline & subtle dot grid backgrounds */
-.bg-grid-dots {
-  background-image: radial-gradient(rgba(96,167,191, 0.07) 1px, transparent 1px);
-  background-size: 16px 16px;
-}
-
-.bg-blueprint-grid {
-  background-image: 
-    linear-gradient(to right, rgba(96,167,191, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(96,167,191, 0.03) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #05070a;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #242936;
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #60a7bf;
-}
-
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-.cursor-blink {
-  animation: blink 1s step-start infinite;
-}
-
-/* Movimiento sutil (site-motion): reveals al hacer scroll, polvo de datos
-   flotante de fondo (dos capas de puntos que derivan exactamente un tile por
-   ciclo, en direcciones opuestas), glows que respiran solo con transform y,
-   desde background-streaks, cuatro estelas de acento (cian, cian claro, verde
-   y ámbar): bandas de luz borrosas que barren el fondo en diagonal, con la
-   rotación fija dentro del keyframe y ambos extremos del recorrido fuera de
-   pantalla para que el salto del loop no se note. Ritmo acelerado a propósito
-   (el ambiente se sentía estático): los bucles de polvo y glow van ahora a un
-   ritmo bastante más rápido y las estelas se desfasan entre sí con delays
-   negativos para que nunca crucen las cuatro el mismo punto.
-   El latido de opacidad del grid (su keyframe borrado) se eliminó a propósito:
-   aclarar/oscurecer TODO el fondo se leía como una pantalla dañada, no como
-   ambiente. Solo movimiento: nada de layout, color ni estructura cambia, y las
-   estelas son transform-only (nunca opacidad animada: se leería como parpadeo).
-   Regla de degradación: el estado oculto del reveal SOLO aplica bajo la clase
-   .reveal-ready en <html>, que agrega src/lib/reveal.ts únicamente si existe
-   IntersectionObserver; sin JS o sin soporte el contenido queda visible.
-   Accesibilidad: prefers-reduced-motion: reduce anula toda animación y deja
-   los reveals en su estado final visible. */
-@keyframes reveal-in { from { opacity: 0; transform: translate3d(0,18px,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
-@keyframes glow-breathe { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(0,-40px,0) scale(1.08); } }
-@keyframes dust-drift-a { from { transform: translate3d(0,0,0); } to { transform: translate3d(-96px,-96px,0); } }
-@keyframes dust-drift-b { from { transform: translate3d(0,0,0); } to { transform: translate3d(148px,148px,0); } }
-@keyframes streak-drift-a { from { transform: translate3d(-60vw, 62vh, 0) rotate(-16deg); } to { transform: translate3d(145vw, -34vh, 0) rotate(-16deg); } }
-@keyframes streak-drift-b { from { transform: translate3d(-60vw, 20vh, 0) rotate(-12deg); } to { transform: translate3d(145vw, -70vh, 0) rotate(-12deg); } }
-@keyframes streak-drift-c { from { transform: translate3d(-65vw, 78vh, 0) rotate(-20deg); } to { transform: translate3d(140vw, -20vh, 0) rotate(-20deg); } }
-@keyframes streak-drift-d { from { transform: translate3d(-60vw, 44vh, 0) rotate(-14deg); } to { transform: translate3d(145vw, -52vh, 0) rotate(-14deg); } }
-@keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
-.motion-glow-a { animation: glow-breathe 18s ease-in-out infinite; }
-.motion-glow-b { animation: glow-breathe 24s ease-in-out infinite; animation-delay: -8s; }
-.motion-dust-a { position: absolute; inset: -160px; background-image: radial-gradient(rgba(96,167,191,0.09) 1px, transparent 1.5px); background-size: 96px 96px; animation: dust-drift-a 30s linear infinite; }
-.motion-dust-b { position: absolute; inset: -200px; background-image: radial-gradient(rgba(140,198,221,0.06) 1px, transparent 1.5px); background-size: 148px 148px; animation: dust-drift-b 48s linear infinite; }
-.motion-streak-a, .motion-streak-b, .motion-streak-c, .motion-streak-d {
-  position: absolute; top: 0; left: 0; width: 46vw; height: 2px; filter: blur(1.5px); pointer-events: none;
-}
-.motion-streak-a { background: linear-gradient(90deg, transparent, rgba(96,167,191,0.26), transparent); animation: streak-drift-a 14s linear infinite; }
-.motion-streak-b { background: linear-gradient(90deg, transparent, rgba(140,198,221,0.21), transparent); animation: streak-drift-b 18s linear infinite; animation-delay: -5s; }
-.motion-streak-c { background: linear-gradient(90deg, transparent, rgba(145,196,139,0.16), transparent); animation: streak-drift-c 22s linear infinite; animation-delay: -11s; }
-.motion-streak-d { background: linear-gradient(90deg, transparent, rgba(196,169,114,0.15), transparent); animation: streak-drift-d 26s linear infinite; animation-delay: -3s; }
-.motion-modal-in { animation: fade-in .2s ease-out both; }
-.reveal-ready [data-reveal] { opacity: 0; transform: translate3d(0,18px,0); }
-.reveal-ready [data-reveal].is-visible { animation: reveal-in .55s cubic-bezier(.16,.84,.44,1) both; animation-delay: var(--reveal-delay, 0ms); }
-@media (prefers-reduced-motion: reduce) {
-  .reveal-ready [data-reveal], .reveal-ready [data-reveal].is-visible, .motion-glow-a, .motion-glow-b, .motion-dust-a, .motion-dust-b, .motion-streak-a, .motion-streak-b, .motion-streak-c, .motion-streak-d, .motion-modal-in, .route-enter {
-    animation: none !important; transition: none !important;
+@layer base {
+  html {
+    background-color: #0C0F14;
+    color: #EAECEF;
+    scroll-behavior: smooth;
+    color-scheme: dark;
   }
-  .reveal-ready [data-reveal], .reveal-ready [data-reveal].is-visible { opacity: 1 !important; transform: none !important; }
+
+  body {
+    background-color: #0C0F14;
+    color: #EAECEF;
+    font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+    overflow-x: hidden;
+  }
 }
 
-/* ── animation-pass T1 + T2 ────────────────────────────────────────────────
-   T1 — transición de ruta keyed sobre <Outlet /> (src/App.tsx): el wrapper se
-   remonta en cada cambio de pathname y la pantalla nueva entra con fade +
-   12px de subida, 280 ms (rango 200–320 ms de L4), SOLO transform + opacity,
-   con la curva ease-elegant del proyecto cubic-bezier(0.22, 1, 0.36, 1): sin
-   rebote ni overshoot. El estado final es `transform: none` para que el
-   wrapper no siga actuando como bloqueador de contención de los
-   `position: fixed` (barra de progreso de lectura) al terminar la entrada.
-   .route-enter está añadido al guard prefers-reduced-motion de arriba; sin
-   animación el wrapper queda visible por sus estilos base. */
-@keyframes route-enter { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
-.route-enter { animation: route-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.film-grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  pointer-events: none;
+  opacity: 0.025;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+}
 
-/* T2 — red de seguridad del cuerpo de artículo de detalle (WriteupPage /
-   ProjectPage): el artículo es UN solo [data-reveal] de miles de px de alto, y
-   el IntersectionObserver pide ratio 0.12 con rootMargin -8% (≈6400 px máx. en
-   un viewport de 800 px); los writeups reales llegan a 9000–15000 px, así que
-   esa intersección nunca llegaría y el artículo quedaría en opacity:0 para
-   siempre. Regla NUEVA (no toca las reglas de reveal existentes): reproduce
-   exactamente la misma entrada del reveal — reveal-in, .55s,
-   cubic-bezier(.16,.84,.44,1), --reveal-delay por hermano — pero desde el
-   montaje en vez de esperar una intersección imposible. Los bloques acotados
-   (hero, laterales, Home, 404) siguen con el reveal por scroll normal. */
-.reveal-ready .detail-article[data-reveal] { animation: reveal-in .55s cubic-bezier(.16,.84,.44,1) both; animation-delay: var(--reveal-delay, 0ms); }
+.hero-dot-grid {
+  background-image: radial-gradient(rgba(234, 236, 239, 0.085) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
 
+.hero-dot-grid-mask {
+  -webkit-mask-image: radial-gradient(
+    ellipse 72% 70% at 52% 46%,
+    #000 26%,
+    rgba(0, 0, 0, 0.45) 62%,
+    transparent 96%
+  );
+  mask-image: radial-gradient(
+    ellipse 72% 70% at 52% 46%,
+    #000 26%,
+    rgba(0, 0, 0, 0.45) 62%,
+    transparent 96%
+  );
+}
+
+.btn-primary-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-primary-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    108deg,
+    transparent 28%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 72%
+  );
+  transform: translateX(-140%);
+  transition: transform 600ms ease-out;
+  pointer-events: none;
+}
+
+.btn-primary-sheen:hover::after {
+  transform: translateX(140%);
+}
+
+.hero-ambient-glow {
+  background: radial-gradient(circle at 75% 45%, rgba(96, 167, 191, 0.075) 0%, rgba(96, 167, 191, 0.022) 45%, transparent 72%);
+}
+
+/* 1. Breathing radial glow behind Dossier card (~9% #60A7BF depth) */
+@keyframes dossier-glow-breathe {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+.dossier-ambient-glow {
+  background: radial-gradient(circle at 50% 50%, rgba(96, 167, 191, 0.095) 0%, rgba(96, 167, 191, 0.036) 46%, transparent 74%);
+  animation: dossier-glow-breathe 14s infinite ease-in-out;
+  will-change: transform, opacity;
+}
+
+/* 2. Soft blinking terminal cursor (1.1s ease-in-out) */
+@keyframes terminal-cursor-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.12;
+  }
+}
+
+.terminal-cursor {
+  animation: terminal-cursor-blink 1.1s ease-in-out infinite;
+}
+
+/* 3. Spotlight Card border & hover lift */
+.spotlight-card {
+  position: relative;
+  transition:
+    transform 180ms ease-out,
+    border-color 120ms ease-out,
+    box-shadow 180ms ease-out,
+    background-color 120ms ease-out;
+}
+
+.spotlight-card:hover {
+  transform: translateY(-2px);
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    260px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
+    rgba(96, 167, 191, 0.42),
+    rgba(96, 167, 191, 0.18) 38%,
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    320px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
+    rgba(96, 167, 191, 0.13),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.spotlight-card:hover::after {
+  opacity: 0.32;
+}
+
+/* 4. Scroll Reveal utility */
+.reveal-item {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 450ms ease-out, transform 450ms ease-out;
+  will-change: opacity, transform;
+}
+
+.reveal-item.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Modern borderless editorial matte card surface */
+.matte-aluminum {
+  background-color: #13171F;
+  box-shadow: 0 4px 18px -4px rgba(0, 0, 0, 0.22);
+}
+
+.spotlight-card.matte-aluminum:hover,
+.matte-aluminum-interactive:hover {
+  background-color: #1A202B;
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.34);
+}
+
+.matte-aluminum-interactive {
+  transition:
+    transform 180ms ease-out,
+    border-color 120ms ease-out,
+    box-shadow 180ms ease-out,
+    background-color 120ms ease-out;
+}
+
+.matte-aluminum-interactive:hover {
+  transform: translateY(-2px);
+}
+
+.crisp-title {
+  color: #EAECEF;
+}
+
+.crisp-body {
+  color: #94A0B2;
+}
+
+.crisp-meta {
+  color: #778191;
+}
+
+.crisp-hover:hover {
+  color: #EAECEF;
+}
+
+.code-surface {
+  background-color: #090C10;
+}
+
+.prose-reading {
+  line-height: 1.625;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom nocturnal matte scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0C0F14;
+}
+::-webkit-scrollbar-thumb {
+  background: #232A36;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(96, 167, 191, 0.4);
+}
+
+/* Thin matte scrollbar for terminal console */
+.terminal-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #232A36 transparent;
+}
+.terminal-scrollbar::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+.terminal-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.terminal-scrollbar::-webkit-scrollbar-thumb {
+  background: #232A36;
+  border-radius: 9999px;
+}
+.terminal-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(96, 167, 191, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .dossier-ambient-glow,
+  .terminal-cursor {
+    animation: none !important;
+  }
+
+  .spotlight-card,
+  .spotlight-card:hover,
+  .matte-aluminum-interactive,
+  .matte-aluminum-interactive:hover {
+    transform: none !important;
+  }
+
+  .spotlight-card::before,
+  .spotlight-card::after,
+  .btn-primary-sheen::after {
+    transition: none !important;
+  }
+
+  .btn-primary-sheen::after {
+    display: none;
+  }
+
+  .reveal-item,
+  .reveal-item.is-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

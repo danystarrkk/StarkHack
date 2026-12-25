@@ -32,15 +32,18 @@ export interface ToolLinkFm {
 
 export interface Frontmatter {
   title: string;
+  title_en?: string;
   date: string;
   draft?: boolean;
   description?: string;
+  description_en?: string;
   categories?: string[];
   tags?: string[];
   group?: string; // Projects/certificates: one classifier of the kind's closed group list
   cve?: string; // CVE identifier, moved out of tags into its own key
   image?: string;
   imageHires?: string; // Certificates: high-resolution original (media/hires.webp) shown by the lightbox; auto-set when the ingest plan produces the hires entry (certificate-hires)
+  issuer?: string; // Certificates: explicit issuing organization/platform
   githubUrl?: string; // Projects: optional repository URL, feeds the detail GITHUB REPO link
   level?: 'Easy' | 'Medium' | 'Hard';
   platform?: string; // Often inferred from folder, but can be explicit
@@ -59,6 +62,7 @@ export interface ContentIndexItem extends Partial<Frontmatter> {
   kind: ContentKind;
   slug: string;
   path: string; // Site path to the .md file
+  pathEn?: string; // Optional site path to the sibling .en.md translation file
   title: string;
   order?: number; // Certificates only: real integer, unique across certificates
 }

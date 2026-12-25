@@ -1,31 +1,13 @@
-// Detail route elements for /writeups/:platformId/:slug and /projects/:slug.
-//
-// Data contract (per task): entries are resolved ONLY from the real content
-// pipeline — public/index.json via lib/content.ts (fetchIndex,
-// fetchWriteupDocByPath, fetchProject, getProjects) — and mapped with the pure adapters in
-// src/lib/contentAdapter.ts. Nothing is fabricated: fields the pipeline does
-// not supply stay absent.
-//
-// Writeup detail (real markdown):
-// WriteupPage renders the REAL markdown body (writeup.markdownContent = the
-// pipeline doc.content) through the pure view-model builder in
-// src/lib/writeupView.ts. Every writeup that resolves from the pipeline gets
-// the full detail page — there is no template-content gate and no curated
-// template source anymore: the sidebar links come from the writeup's own
-// frontmatter alone (wave's curated links were migrated there verbatim).
-//
-// Project detail (real readme, mirrors the writeup port):
-// ProjectPage renders the REAL markdown body (project.readme = the pipeline
-// doc.content) through the pure view-model builder in src/lib/projectView.ts.
-// Every project that resolves from the pipeline gets the full detail page —
-// there is no template-content gate anymore (the retired template content map
-// and its availability report were deleted as dead code). Loading, missing
-// and error states are always honest, and a
-// render error boundary converts any residual render crash into an honest
-// visible state instead of crashing the app.
 import React from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { fetchIndex, fetchProject, fetchWriteupDocByPath, getProjects } from '../../lib/content';
+import {
+  fetchIndex,
+  fetchProject,
+  fetchProjectDocByPath,
+  fetchWriteupDocByPath,
+  getProjects,
+} from '../../lib/content';
+import { isSafeUrl } from '../../lib/url-safety.js';
 import { toUiProject, toUiWriteup } from '../lib/contentAdapter';
 import { ProjectPage } from '../components/ProjectPage';
 import { WriteupPage } from '../components/WriteupPage';
@@ -33,61 +15,126 @@ import type { ProjectViewSource, Writeup } from '../types';
 import type { ContentDoc, ContentIndexItem, WriteupContent, WriteupIndexItem } from '../../types';
 import { projectDetailPath, writeupDetailPath } from '../lib/paths';
 import { useContentQuery } from '../lib/useContentQuery';
+import { useI18n } from '../app/i18n';
+import type { Language } from '../lib/i18n';
+import { localizeText } from '../lib/localize';
 
-// ---------------------------------------------------------------------------
-// Real pipeline resolution
-// ---------------------------------------------------------------------------
+export interface AdjacentLink {
+  title: string;
+  titleEn?: string;
+  path: string;
+}
 
 export interface ResolvedWriteupDetail {
   entry: WriteupIndexItem;
   doc: WriteupContent;
+  isLocalizedDoc?: boolean;
+  prev?: AdjacentLink;
+  next?: AdjacentLink;
 }
 
 export interface ResolvedProjectDetail {
   entry: ContentIndexItem;
   doc: ContentDoc;
-  /** 1-based display position inside the real project listing (ordering data
-   * the caller really has — same contract as toUiProject). */
   position: number;
+  isLocalizedDoc?: boolean;
+  prev?: AdjacentLink;
+  next?: AdjacentLink;
 }
 
-// Resolve a writeup detail route from the real pipeline: the index entry (the
-// authority on existence) plus the real markdown document. The entry is
-// matched case-insensitively (platform AND slug); the document is fetched
-// through the matched entry's CANONICAL `path` (writeup-detail-casing), never
-// through URL-derived casing, so a wrong-casing URL serves the real document.
-// Resolves null when either side is missing (honest not-found); rejects on
-// infrastructure failure (ContentIndexError from the index, ContentDocError
-// from the document fetch) so callers can show an honest error state instead
-// of "not found".
 export const resolveWriteupDetail = async (
   platformId: string,
-  slug: string
+  slug: string,
+  lang: Language = 'es'
 ): Promise<ResolvedWriteupDetail | null> => {
   const index = await fetchIndex();
-  const entry = index.find(
+  const idx = index.findIndex(
     (item) =>
       item.platform.toLowerCase() === platformId.toLowerCase() &&
       item.slug.toLowerCase() === slug.toLowerCase()
   );
-  if (!entry) return null;
-  const doc = await fetchWriteupDocByPath(entry.path, slug, platformId);
+  if (idx === -1) return null;
+  const entry = index[idx];
+
+  let doc: WriteupContent | null = null;
+  let isLocalizedDoc = false;
+  if (lang === 'en' && entry.pathEn && isSafeUrl(entry.pathEn)) {
+    doc = await fetchWriteupDocByPath(entry.pathEn, slug, platformId);
+    if (doc) isLocalizedDoc = true;
+  }
+  if (!doc) {
+    doc = await fetchWriteupDocByPath(entry.path, slug, platformId);
+  }
   if (!doc) return null;
-  return { entry, doc };
+
+  const prevItem = idx > 0 ? index[idx - 1] : undefined;
+  const nextItem = idx < index.length - 1 ? index[idx + 1] : undefined;
+
+  return {
+    entry,
+    doc,
+    ...(isLocalizedDoc ? { isLocalizedDoc: true } : {}),
+    prev: prevItem
+      ? {
+          title: prevItem.title,
+          ...(prevItem.title_en !== undefined ? { titleEn: prevItem.title_en } : {}),
+          path: writeupDetailPath(prevItem.platform, prevItem.slug),
+        }
+      : undefined,
+    next: nextItem
+      ? {
+          title: nextItem.title,
+          ...(nextItem.title_en !== undefined ? { titleEn: nextItem.title_en } : {}),
+          path: writeupDetailPath(nextItem.platform, nextItem.slug),
+        }
+      : undefined,
+  };
 };
 
-// Resolve a project detail route from the real pipeline (flat kind:
-// /projects/<slug>). Resolves null when the entry or the document is missing.
-export const resolveProjectDetail = async (slug: string): Promise<ResolvedProjectDetail | null> => {
-  const [projects, doc] = await Promise.all([getProjects(), fetchProject(slug)]);
-  const index = projects.findIndex((item) => item.slug === slug);
-  if (index === -1 || !doc) return null;
-  return { entry: projects[index], doc, position: index + 1 };
-};
+export const resolveProjectDetail = async (
+  slug: string,
+  lang: Language = 'es'
+): Promise<ResolvedProjectDetail | null> => {
+  const projects = await getProjects();
+  const idx = projects.findIndex((item) => item.slug === slug);
+  if (idx === -1) return null;
+  const entry = projects[idx];
 
-// ---------------------------------------------------------------------------
-// Honest async states (same aesthetic as the Home loading/error panels)
-// ---------------------------------------------------------------------------
+  let doc: ContentDoc | null = null;
+  let isLocalizedDoc = false;
+  if (lang === 'en' && entry.pathEn && isSafeUrl(entry.pathEn)) {
+    doc = await fetchProjectDocByPath(entry.pathEn, slug);
+    if (doc) isLocalizedDoc = true;
+  }
+  if (!doc) {
+    doc = await fetchProject(slug);
+  }
+  if (!doc) return null;
+
+  const prevItem = idx > 0 ? projects[idx - 1] : undefined;
+  const nextItem = idx < projects.length - 1 ? projects[idx + 1] : undefined;
+
+  return {
+    entry,
+    doc,
+    position: idx + 1,
+    ...(isLocalizedDoc ? { isLocalizedDoc: true } : {}),
+    prev: prevItem
+      ? {
+          title: prevItem.title,
+          ...(prevItem.title_en !== undefined ? { titleEn: prevItem.title_en } : {}),
+          path: projectDetailPath(prevItem.slug),
+        }
+      : undefined,
+    next: nextItem
+      ? {
+          title: nextItem.title,
+          ...(nextItem.title_en !== undefined ? { titleEn: nextItem.title_en } : {}),
+          path: projectDetailPath(nextItem.slug),
+        }
+      : undefined,
+  };
+};
 
 const StatePanel: React.FC<{ children: React.ReactNode; tone?: 'default' | 'error' | 'pending' }> = ({
   children,
@@ -95,67 +142,85 @@ const StatePanel: React.FC<{ children: React.ReactNode; tone?: 'default' | 'erro
 }) => {
   const toneClass =
     tone === 'error'
-      ? 'border-[#d38e91]/30 bg-[#d38e91]/5'
+      ? 'border-[#C87F84]/35 bg-[#C87F84]/10'
       : tone === 'pending'
-      ? 'border-[#c4a972]/30 bg-[#c4a972]/5'
-      : 'border-[#1b1f29] bg-[#10141c]';
+      ? 'border-[#C8A96A]/35 bg-[#C8A96A]/10'
+      : 'border-[#232A36]/55 matte-aluminum';
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-12 flex-1">
-      <div className={`rounded-lg border px-6 py-10 text-center ${toneClass}`}>{children}</div>
-    </div>
+    <main className="flex-1">
+      <div className="max-w-[1120px] mx-auto px-4 md:px-6 pt-10 pb-16">
+        <div className={`rounded-[8px] border px-6 py-10 text-center ${toneClass}`}>
+          {children}
+        </div>
+      </div>
+    </main>
   );
 };
 
-export const DetailLoading: React.FC<{ requestedPath: string }> = ({ requestedPath }) => (
-  <StatePanel>
-    <p className="font-mono text-xs text-[#879299]">
-      <span className="text-[#60a7bf]">&gt;</span> CARGANDO CONTENIDO DESDE EL PIPELINE ...
-    </p>
-    <p className="mt-2 break-all font-mono text-[11px] text-[#5a6673]">{requestedPath}</p>
-  </StatePanel>
-);
+export const DetailLoading: React.FC<{ requestedPath: string }> = ({ requestedPath }) => {
+  const { ui } = useI18n();
+  return (
+    <StatePanel>
+      <p className="font-mono text-[12px] crisp-body">
+        <span className="text-[#60A7BF]">&gt;</span> {ui.status.loadingPipeline}
+      </p>
+      <p className="mt-2 break-all font-mono text-[11px] crisp-meta">{requestedPath}</p>
+    </StatePanel>
+  );
+};
 
 export const DetailMissing: React.FC<{
   kind: string;
   identifier: string;
   backTo: string;
   backLabel: string;
-}> = ({ kind, identifier, backTo, backLabel }) => (
-  <StatePanel>
-    <p className="font-mono text-sm font-bold tracking-wider text-[#e1e1e1]">
-      {kind} NO ENCONTRADO
-    </p>
-    <p className="mt-2 break-all font-mono text-[11px] text-[#879299]">
-      <span className="text-[#d38e91]">&gt;</span> {identifier} NO EXISTE EN EL PIPELINE DE
-      CONTENIDO (/index.json)
-    </p>
-    <Link
-      to={backTo}
-      className="mt-6 inline-flex items-center gap-2 rounded border border-[#242936] bg-[#141821] px-4 py-2 font-mono text-xs font-semibold tracking-wider text-[#bdc8cf] transition-all hover:border-[#60a7bf] hover:text-[#8cc6dd]"
-    >
-      <span>&lt;</span> VOLVER A {backLabel}
-    </Link>
-  </StatePanel>
-);
+}> = ({ kind, identifier, backTo, backLabel }) => {
+  const { ui } = useI18n();
+  return (
+    <StatePanel>
+      <p className="font-mono text-[14px] font-semibold tracking-wider text-[#EAECEF]">
+        {kind} {ui.status.notFoundKind}
+      </p>
+      <p className="mt-2 break-all font-mono text-[12px] crisp-meta">
+        <span className="text-[#C87F84]">&gt;</span> {identifier} {ui.status.notFoundInPipeline}
+      </p>
+      <Link
+        to={backTo}
+        className="mt-6 inline-flex items-center gap-2 rounded-[6px] border border-[#232A36] bg-[#1A202B] px-4 py-2 font-mono text-[12px] font-medium text-[#EAECEF] transition-colors duration-[120ms] ease-out hover:border-[#60A7BF]/50 hover:text-[#60A7BF]"
+      >
+        <span>←</span>
+        <span>
+          {ui.status.backTo} {backLabel}
+        </span>
+      </Link>
+    </StatePanel>
+  );
+};
 
 export const DetailProblem: React.FC<{ message: string; backTo: string; backLabel: string }> = ({
   message,
   backTo,
   backLabel,
-}) => (
-  <StatePanel tone="error">
-    <p className="font-mono text-xs text-[#d38e91]">
-      <span className="text-[#60a7bf]">&gt;</span> ERROR: NO SE PUDO CARGAR EL CONTENIDO
-    </p>
-    <p className="mt-2 break-words text-[11px] font-mono text-[#879299]">{message}</p>
-    <Link
-      to={backTo}
-      className="mt-6 inline-flex items-center gap-2 rounded border border-[#242936] bg-[#141821] px-4 py-2 font-mono text-xs font-semibold tracking-wider text-[#bdc8cf] transition-all hover:border-[#60a7bf] hover:text-[#8cc6dd]"
-    >
-      <span>&lt;</span> VOLVER A {backLabel}
-    </Link>
-  </StatePanel>
-);
+}) => {
+  const { ui } = useI18n();
+  return (
+    <StatePanel tone="error">
+      <p className="font-mono text-[12px] text-[#C87F84]">
+        <span className="text-[#60A7BF]">&gt;</span> {ui.status.errorContent}
+      </p>
+      <p className="mt-2 break-words text-[11px] font-mono crisp-meta">{message}</p>
+      <Link
+        to={backTo}
+        className="mt-6 inline-flex items-center gap-2 rounded-[6px] border border-[#232A36] bg-[#1A202B] px-4 py-2 font-mono text-[12px] font-medium text-[#EAECEF] transition-colors duration-[120ms] ease-out hover:border-[#60A7BF]/50 hover:text-[#60A7BF]"
+      >
+        <span>←</span>
+        <span>
+          {ui.status.backTo} {backLabel}
+        </span>
+      </Link>
+    </StatePanel>
+  );
+};
 
 export interface ContenidoPendienteProps {
   kind: 'WRITEUP' | 'PROYECTO';
@@ -169,11 +234,7 @@ export interface ContenidoPendienteProps {
   backLabel: string;
 }
 
-// Honest fallback for a detail render crash: the error boundary swaps the
-// broken page for this panel. Shows the REAL resolved metadata (never
-// invented fields) and states plainly that the viewer failed.
 export const ContenidoPendiente: React.FC<ContenidoPendienteProps> = ({
-  kind,
   requestedPath,
   title,
   platformName,
@@ -182,63 +243,65 @@ export const ContenidoPendiente: React.FC<ContenidoPendienteProps> = ({
   summary,
   backTo,
   backLabel,
-}) => (
-  <StatePanel tone="pending">
-    <p className="font-mono text-sm font-bold tracking-wider text-[#c4a972]">
-      CONTENIDO NO DISPONIBLE
-    </p>
-    <p className="mx-auto mt-3 max-w-2xl font-mono text-[11px] leading-relaxed text-[#879299]">
-      <span className="text-[#60a7bf]">&gt;</span> EL VISOR DE DETALLE FALLÓ AL RENDERIZAR ESTE{' '}
-      {kind} CON LOS DATOS DEL PIPELINE. SE MUESTRAN ABAJO LOS DATOS REALES DISPONIBLES — SIN
-      DATOS INVENTADOS.
-    </p>
-    <div className="mx-auto mt-6 max-w-2xl space-y-2 text-left">
-      {title !== undefined && (
-        <p className="font-mono text-xs text-[#bdc8cf]">
-          <span className="text-[#5a6673]">TÍTULO:</span> {title}
-        </p>
-      )}
-      {platformName !== undefined && (
-        <p className="font-mono text-xs text-[#bdc8cf]">
-          <span className="text-[#5a6673]">PLATAFORMA:</span> {platformName}
-        </p>
-      )}
-      {date !== undefined && (
-        <p className="font-mono text-xs text-[#bdc8cf]">
-          <span className="text-[#5a6673]">FECHA:</span> {date}
-        </p>
-      )}
-      {summary !== undefined && (
-        <p className="font-mono text-xs text-[#bdc8cf]">
-          <span className="text-[#5a6673]">RESUMEN:</span> {summary}
-        </p>
-      )}
-      {tags !== undefined && tags.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="font-mono text-[11px] text-[#5a6673]">TAGS:</span>
-          {tags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded border border-[#242936] bg-[#141821] px-2.5 py-1 text-[11px] font-mono text-[#879299]"
-            >
-              {tag.replace(/^#/, '')}
-            </span>
-          ))}
-        </div>
-      )}
-      <p className="break-all font-mono text-[11px] text-[#5a6673]">{requestedPath}</p>
-    </div>
-    <Link
-      to={backTo}
-      className="mt-6 inline-flex items-center gap-2 rounded border border-[#242936] bg-[#141821] px-4 py-2 font-mono text-xs font-semibold tracking-wider text-[#bdc8cf] transition-all hover:border-[#60a7bf] hover:text-[#8cc6dd]"
-    >
-      <span>&lt;</span> VOLVER A {backLabel}
-    </Link>
-  </StatePanel>
-);
+}) => {
+  const { ui } = useI18n();
+  return (
+    <StatePanel tone="pending">
+      <p className="font-mono text-[14px] font-semibold tracking-wider text-[#C8A96A]">
+        {ui.status.unavailableTitle}
+      </p>
+      <p className="mx-auto mt-3 max-w-2xl font-mono text-[12px] leading-relaxed crisp-body">
+        <span className="text-[#60A7BF]">&gt;</span> {ui.status.unavailableBody}
+      </p>
+      <div className="mx-auto mt-6 max-w-2xl space-y-2 text-left">
+        {title !== undefined && (
+          <p className="font-mono text-[12px] crisp-title">
+            <span className="crisp-meta">{ui.status.fieldTitle}</span> {title}
+          </p>
+        )}
+        {platformName !== undefined && (
+          <p className="font-mono text-[12px] crisp-title">
+            <span className="crisp-meta">{ui.status.fieldPlatform}</span> {platformName}
+          </p>
+        )}
+        {date !== undefined && (
+          <p className="font-mono text-[12px] crisp-title">
+            <span className="crisp-meta">{ui.status.fieldDate}</span> {date}
+          </p>
+        )}
+        {summary !== undefined && (
+          <p className="font-mono text-[12px] crisp-title">
+            <span className="crisp-meta">{ui.status.fieldSummary}</span> {summary}
+          </p>
+        )}
+        {tags !== undefined && tags.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <span className="font-mono text-[11px] crisp-meta">{ui.status.fieldTags}</span>
+            {tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-[6px] border border-[#232A36] bg-[#1A202B] px-2.5 py-1 text-[11px] font-mono crisp-body"
+              >
+                {tag.replace(/^#/, '')}
+              </span>
+            ))}
+          </div>
+        )}
+        <p className="break-all font-mono text-[11px] crisp-meta">{requestedPath}</p>
+      </div>
+      <Link
+        to={backTo}
+        className="mt-6 inline-flex items-center gap-2 rounded-[6px] border border-[#232A36] bg-[#1A202B] px-4 py-2 font-mono text-[12px] font-medium text-[#EAECEF] transition-colors duration-[120ms] ease-out hover:border-[#60A7BF]/50 hover:text-[#60A7BF]"
+      >
+        <span>←</span>
+        <span>
+          {ui.status.backTo} {backLabel}
+        </span>
+      </Link>
+    </StatePanel>
+  );
+};
 
-// Converts a residual detail-render crash into an honest visible state
-// ("must fail visibly and honestly ... not crash").
 class DetailErrorBoundary extends React.Component<
   { fallback: React.ReactNode; children: React.ReactNode },
   { hasError: boolean }
@@ -258,69 +321,87 @@ class DetailErrorBoundary extends React.Component<
   }
 }
 
-// ---------------------------------------------------------------------------
-// Route elements
-// ---------------------------------------------------------------------------
-
 export const WriteupDetailRoute: React.FC = () => {
   const { platformId = '', slug = '' } = useParams();
   const navigate = useNavigate();
+  const { lang, ui } = useI18n();
   const requestedPath = writeupDetailPath(platformId, slug);
 
-  // Honest loading/error through the shared state machine (p2 U1); `ready`
-  // with null data is the honest not-found (the resolver resolves null when
-  // the entry or the document is missing).
   const {
     data: detail,
     status: queryStatus,
     error: errorMessage,
-  } = useContentQuery(() => resolveWriteupDetail(platformId, slug), [platformId, slug]);
+  } = useContentQuery(
+    () => resolveWriteupDetail(platformId, slug, lang),
+    [platformId, slug, lang]
+  );
   const status =
     queryStatus === 'error'
       ? 'error'
       : queryStatus === 'loading'
-        ? 'loading'
-        : detail === null
-          ? 'missing'
-          : 'ready';
+      ? 'loading'
+      : detail === null
+      ? 'missing'
+      : 'ready';
 
   if (status === 'loading') return <DetailLoading requestedPath={requestedPath} />;
   if (status === 'error') {
-    return <DetailProblem message={errorMessage} backTo="/writeups" backLabel="WRITEUPS" />;
+    return (
+      <DetailProblem message={errorMessage} backTo="/writeups" backLabel={ui.nav.writeups} />
+    );
   }
   if (status === 'missing' || detail === null) {
     return (
       <DetailMissing
-        kind="WRITEUP"
+        kind="Writeup"
         identifier={`${platformId}/${slug}`}
         backTo="/writeups"
-        backLabel="WRITEUPS"
+        backLabel={ui.nav.writeups}
       />
     );
   }
 
-  // Real mapped data ONLY (toUiWriteup); the real markdown body rides along on
-  // markdownContent (detail.doc.content) and is what WriteupPage renders as its
-  // body through the pure view-model builder (src/lib/writeupView.ts).
   const writeup: Writeup = {
     ...toUiWriteup(detail.entry),
+    ...(detail.isLocalizedDoc && detail.doc.title.trim() !== '' ? { titleEn: detail.doc.title } : {}),
+    ...(detail.isLocalizedDoc && detail.doc.description?.trim()
+      ? { summaryEn: detail.doc.description }
+      : {}),
     markdownContent: detail.doc.content,
   };
 
-  // Any writeup that resolves from the real pipeline renders the full detail
-  // page — no template-content gate. A render crash becomes the honest error
-  // state below instead of crashing the app.
   return (
     <DetailErrorBoundary
       fallback={
         <DetailProblem
-          message="EL VISOR DE DETALLE FALLÓ AL RENDERIZAR ESTE WRITEUP CON LOS DATOS DEL PIPELINE."
+          message={ui.status.renderFallbackWriteup}
           backTo="/writeups"
-          backLabel="WRITEUPS"
+          backLabel={ui.nav.writeups}
         />
       }
     >
-      <WriteupPage writeup={writeup} onBack={() => navigate('/writeups')} />
+      <WriteupPage
+        writeup={writeup}
+        level={detail.entry.level}
+        prevLink={
+          detail.prev
+            ? {
+                title: localizeText(detail.prev.title, detail.prev.titleEn, lang),
+                path: detail.prev.path,
+              }
+            : undefined
+        }
+        nextLink={
+          detail.next
+            ? {
+                title: localizeText(detail.next.title, detail.next.titleEn, lang),
+                path: detail.next.path,
+              }
+            : undefined
+        }
+        onNavigate={(path) => navigate(path)}
+        onBack={() => navigate('/writeups')}
+      />
     </DetailErrorBoundary>
   );
 };
@@ -328,54 +409,50 @@ export const WriteupDetailRoute: React.FC = () => {
 export const ProjectDetailRoute: React.FC = () => {
   const { slug = '' } = useParams();
   const navigate = useNavigate();
+  const { lang, ui } = useI18n();
   const requestedPath = projectDetailPath(slug);
 
-  // Honest loading/error through the shared state machine (p2 U1); `ready`
-  // with null data is the honest not-found (the resolver resolves null when
-  // the entry or the document is missing).
   const {
     data: detail,
     status: queryStatus,
     error: errorMessage,
-  } = useContentQuery(() => resolveProjectDetail(slug), [slug]);
+  } = useContentQuery(() => resolveProjectDetail(slug, lang), [slug, lang]);
   const status =
     queryStatus === 'error'
       ? 'error'
       : queryStatus === 'loading'
-        ? 'loading'
-        : detail === null
-          ? 'missing'
-          : 'ready';
+      ? 'loading'
+      : detail === null
+      ? 'missing'
+      : 'ready';
 
   if (status === 'loading') return <DetailLoading requestedPath={requestedPath} />;
   if (status === 'error') {
-    return <DetailProblem message={errorMessage} backTo="/projects" backLabel="PROYECTOS" />;
+    return (
+      <DetailProblem message={errorMessage} backTo="/projects" backLabel={ui.nav.projects} />
+    );
   }
   if (status === 'missing' || detail === null) {
     return (
       <DetailMissing
-        kind="PROYECTO"
+        kind={ui.nav.projects}
         identifier={slug}
         backTo="/projects"
-        backLabel="PROYECTOS"
+        backLabel={ui.nav.projects}
       />
     );
   }
 
-  // Real mapped data ONLY (toUiProject); the real group and the real markdown
-  // body ride along (detail.entry.group / detail.doc.content) and are what
-  // ProjectPage renders through the pure view-model builder
-  // (src/lib/projectView.ts). The source type is ProjectViewSource = the
-  // pipeline Project + its real raw group (src/types/index.ts).
   const project: ProjectViewSource = {
     ...toUiProject(detail.entry, detail.position),
+    ...(detail.isLocalizedDoc && detail.doc.title.trim() !== '' ? { titleEn: detail.doc.title } : {}),
+    ...(detail.isLocalizedDoc && detail.doc.description?.trim()
+      ? { descriptionEn: detail.doc.description }
+      : {}),
     ...(detail.entry.group !== undefined ? { group: detail.entry.group } : {}),
     readme: detail.doc.content,
   };
 
-  // Honest fallback kept for the error boundary below (and reusable for
-  // missing/error states): shows the REAL resolved metadata, never invented
-  // fields.
   const pendingFallback = (
     <ContenidoPendiente
       kind="PROYECTO"
@@ -385,16 +462,33 @@ export const ProjectDetailRoute: React.FC = () => {
       tags={detail.entry.tags}
       summary={detail.entry.description}
       backTo="/projects"
-      backLabel="PROYECTOS"
+      backLabel={ui.nav.projects}
     />
   );
 
-  // Any project that resolves from the real pipeline renders the full detail
-  // page — no template-content gate. A render crash becomes the honest
-  // CONTENIDO NO DISPONIBLE state below instead of crashing the app.
   return (
     <DetailErrorBoundary fallback={pendingFallback}>
-      <ProjectPage project={project} onBack={() => navigate('/projects')} />
+      <ProjectPage
+        project={project}
+        prevLink={
+          detail.prev
+            ? {
+                title: localizeText(detail.prev.title, detail.prev.titleEn, lang),
+                path: detail.prev.path,
+              }
+            : undefined
+        }
+        nextLink={
+          detail.next
+            ? {
+                title: localizeText(detail.next.title, detail.next.titleEn, lang),
+                path: detail.next.path,
+              }
+            : undefined
+        }
+        onNavigate={(path) => navigate(path)}
+        onBack={() => navigate('/projects')}
+      />
     </DetailErrorBoundary>
   );
 };

@@ -91,7 +91,7 @@ const CERTIFICATE_ENTRY: ContentIndexItem = {
   title: 'Introducción al Hacking',
   order: 1,
   description: 'Curso de Introducción al Hacking',
-  group: 'hack4u',
+  group: 'formacion',
   tags: ['OWASP Top 10', 'Linux', 'Escalada de privilegios', 'Pivoting'],
   image: '/certificates/certificado/media/cover.webp',
   path: '/certificates/certificado.md',
@@ -174,17 +174,15 @@ describe('toUiWriteup', () => {
       releaseDate: '2026-09-15',
       platformId: 'hackmyvm',
       tags: ['File Upload', 'Information Disclosure', 'Privilege Escalation'],
-      // Level-derived generic cover (documented map): the pipeline `level`
-      // decides the cover automatically — no manual markdown reference.
-      image: '/ui/medium.webp',
+      image: '/writeups/hackmyvm/wave/media/cover.webp',
       iconType: 'wave',
     });
   });
 
-  it('derives the generic cover from level (documented map, all levels)', () => {
-    expect(toUiWriteup({ ...BARE_ENTRY, level: 'Easy' }).image).toBe('/ui/easy.webp');
-    expect(toUiWriteup({ ...BARE_ENTRY, level: 'Medium' }).image).toBe('/ui/medium.webp');
-    expect(toUiWriteup({ ...BARE_ENTRY, level: 'Hard' }).image).toBe('/ui/hard.webp');
+  it('uses item.image directly and never synthesizes generic level covers', () => {
+    expect(toUiWriteup({ ...BARE_ENTRY, level: 'Easy' }).image).toBeUndefined();
+    expect(toUiWriteup({ ...BARE_ENTRY, level: 'Medium' }).image).toBeUndefined();
+    expect(toUiWriteup({ ...BARE_ENTRY, level: 'Hard' }).image).toBeUndefined();
   });
 
   it('falls back to the real per-writeup cover when the entry has no level', () => {

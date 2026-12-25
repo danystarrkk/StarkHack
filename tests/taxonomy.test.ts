@@ -62,7 +62,7 @@ function readRealWriteups(): RealWriteup[] {
   for (const entry of fs.readdirSync(writeupsDir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     const platformDir = path.join(writeupsDir, entry.name);
-    for (const name of fs.readdirSync(platformDir).filter((f) => f.endsWith('.md'))) {
+    for (const name of fs.readdirSync(platformDir).filter((f) => f.endsWith('.md') && !f.endsWith('.en.md'))) {
       const abs = path.join(platformDir, name);
       const { data } = parseFrontmatter(fs.readFileSync(abs, 'utf8'));
       writeups.push({
@@ -194,6 +194,13 @@ const APPROVED_PROJECT_TAGS = [
   'Linux',
   'Automation',
   'Virtualization',
+  'Docker',
+  'Offensive Security',
+  'Bash',
+  'QEMU/KVM',
+  'libguestfs',
+  'Arch',
+  'Kali',
 ];
 
 const APPROVED_CERTIFICATE_TAGS = [
@@ -226,7 +233,7 @@ const APPROVED_CERTIFICATE_TAGS = [
 ];
 
 const APPROVED_PROJECT_GROUPS = ['scripts', 'automatizaciones', 'herramientas'];
-const APPROVED_CERTIFICATE_GROUPS = ['universidad', 'hack4u', 'cisco', 'hacker-mentor', 'ctf'];
+const APPROVED_CERTIFICATE_GROUPS = ['certificaciones', 'formacion', 'eventos'];
 
 const NEW_LISTS: Array<[string, readonly string[]]> = [
   ['PROJECT_TAGS', PROJECT_TAGS],
@@ -281,7 +288,7 @@ describe('per-kind group lists and tag vocabularies', () => {
     // NOTE: the two approved vocabularies legitimately share the words
     // 'Networking' and 'Cryptography'; that overlap is pinned verbatim below.
     // They are still independent lists (own order, own length, own identity).
-    expect(valuesInCommon(PROJECT_TAGS, CERTIFICATE_TAGS)).toEqual(['Networking', 'Cryptography', 'Linux', 'Automation']);
+    expect(valuesInCommon(PROJECT_TAGS, CERTIFICATE_TAGS)).toEqual(['Networking', 'Cryptography', 'Linux', 'Automation', 'Bash']);
     expect(PROJECT_TAGS).not.toEqual(CERTIFICATE_TAGS);
     expect(PROJECT_TAGS).not.toBe(CERTIFICATE_TAGS);
   });

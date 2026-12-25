@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Copy,
@@ -11,6 +11,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { isSafeUrl } from '../../lib/url-safety.js';
+import { useI18n } from '../app/i18n';
 
 export interface TocHeading {
   id: string;
@@ -24,7 +25,6 @@ interface MarkdownRendererProps {
   onHeadingsExtracted?: (headings: TocHeading[]) => void;
 }
 
-// Helper to slugify heading text for anchor IDs
 export function slugify(text: string): string {
   return text
     .toLowerCase()
@@ -33,17 +33,11 @@ export function slugify(text: string): string {
     .replace(/\s+/g, '-');
 }
 
-// Shared anchor registration for the TOC extractor and the renderer: both call
-// it with the same deterministic inputs (raw heading text, 1-based heading
-// ordinal, seen ids) so every TOC entry's `id` always matches the `id` the
-// renderer puts on the heading — duplicates and punctuation-only headings
-// included.
 function registerHeadingAnchor(
   rawText: string,
   ordinal: number,
   seenIds: Set<string>
 ): { id: string; cleanText: string } {
-  // Remove basic markdown inside headings like ** or *
   const cleanText = rawText.replace(/[*_~`]/g, '');
   const baseId = slugify(cleanText) || `heading-${ordinal}`;
   let id = baseId;
@@ -55,9 +49,6 @@ function registerHeadingAnchor(
   return { id, cleanText };
 }
 
-// Extract headings directly from markdown content. Fenced code blocks are
-// skipped: shell `#` comments inside them are NOT headings (GFM), so the TOC
-// holds exactly the sections the renderer shows.
 export function extractHeadingsFromMarkdown(markdown: string): TocHeading[] {
   const lines = markdown.split('\n');
   const headings: TocHeading[] = [];
@@ -89,99 +80,101 @@ export function extractHeadingsFromMarkdown(markdown: string): TocHeading[] {
   return headings;
 }
 
-export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
-  content,
-}) => {
+export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) => {
+  const { ui } = useI18n();
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
-  const [zoomedImage, setZoomedImage] = useState<{ src: string; alt: string; caption?: string } | null>(null);
+  const [zoomedImage, setZoomedImage] = useState<{
+    src: string;
+    alt: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!zoomedImage) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomedImage(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [zoomedImage]);
 
   const copyToClipboard = (text: string, id: string) => {
-    navigator.clipboard.writeText(text);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
     setCopiedCodeId(id);
-    setTimeout(() => setCopiedCodeId(null), 2200);
+    window.setTimeout(() => setCopiedCodeId(null), 1800);
   };
 
-  // Helper to parse inline markdown (bold, italic, underline, inline code, strike, links)
   const renderInlineFormatted = (text: string): React.ReactNode => {
-    // Regex for inline elements
-    // Tokens: `code`, **bold**, *italic*, <u>underline</u>, __underline__, ~~strike~~, [text](url)
-    const regex = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|<u>.*?<\/u>|__[^_]+__|~~[^~]+~~|\[[^\]]+\]\([^)]+\))/g;
+    const regex =
+      /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|<u>.*?<\/u>|__[^_]+__|~~[^~]+~~|\[[^\]]+\]\([^)]+\))/g;
     const parts = text.split(regex);
 
     return parts.map((part, index) => {
       if (!part) return null;
 
-      // Inline code
       if (part.startsWith('`') && part.endsWith('`') && part.length > 1) {
         return (
           <code
             key={index}
-            className="rounded border border-[#60a7bf]/30 bg-[#0a0d14] px-1.5 py-0.5 font-mono text-[12px] font-semibold text-[#8cc6dd] shadow-inner"
+            className="font-mono text-[12px] px-1.5 py-0.5 rounded-[6px] bg-[#13171F] border border-[#232A36] text-[#60A7BF]"
           >
             {part.slice(1, -1)}
           </code>
         );
       }
 
-      // Bold
       if (part.startsWith('**') && part.endsWith('**') && part.length > 3) {
         return (
-          <strong key={index} className="font-sans font-bold text-white tracking-wide">
+          <strong key={index} className="font-semibold text-[#EAECEF]">
             {part.slice(2, -2)}
           </strong>
         );
       }
 
-      // Underline via <u>...</u>
       if (part.startsWith('<u>') && part.endsWith('</u>') && part.length > 6) {
         return (
           <span
             key={index}
-            className="underline decoration-[#60a7bf] decoration-2 underline-offset-4 text-[#e1e1e1] font-medium"
+            className="underline decoration-[#60A7BF] decoration-2 underline-offset-4 text-[#EAECEF] font-medium"
           >
             {part.slice(3, -4)}
           </span>
         );
       }
 
-      // Underline via __...__
       if (part.startsWith('__') && part.endsWith('__') && part.length > 3) {
         return (
           <span
             key={index}
-            className="underline decoration-[#60a7bf] decoration-2 underline-offset-4 text-[#e1e1e1] font-medium"
+            className="underline decoration-[#60A7BF] decoration-2 underline-offset-4 text-[#EAECEF] font-medium"
           >
             {part.slice(2, -2)}
           </span>
         );
       }
 
-      // Italic
       if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
         return (
-          <em key={index} className="italic text-[#bdc8cf]">
+          <em key={index} className="italic text-[#EAECEF]/90">
             {part.slice(1, -1)}
           </em>
         );
       }
 
-      // Strikethrough
       if (part.startsWith('~~') && part.endsWith('~~') && part.length > 3) {
         return (
-          <span key={index} className="line-through text-[#879299]">
+          <span key={index} className="line-through text-[#778191]">
             {part.slice(2, -2)}
           </span>
         );
       }
 
-      // Link [text](url)
       const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       if (linkMatch) {
-        // Security guard (url-scheme-hardening S4): an unsafe scheme never
-        // becomes an href — the visible text still renders as plain text.
         if (!isSafeUrl(linkMatch[2])) {
           return (
-            <span key={index} className="text-[#bdc8cf]">
+            <span key={index} className="text-[#94A0B2]">
               {linkMatch[1]}
             </span>
           );
@@ -192,10 +185,10 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
             href={linkMatch[2]}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-semibold text-[#60a7bf] underline decoration-[#60a7bf]/40 underline-offset-4 hover:decoration-[#60a7bf] transition-colors"
+            className="inline-flex items-center gap-1 font-medium text-[#60A7BF] underline decoration-[#60A7BF]/45 underline-offset-4 hover:text-[#B5EBFF] hover:decoration-[#60A7BF] transition-colors duration-[120ms] ease-out"
           >
             <span>{linkMatch[1]}</span>
-            <ExternalLink className="h-3 w-3 inline-block" />
+            <ExternalLink className="h-3 w-3 inline-block" aria-hidden="true" />
           </a>
         );
       }
@@ -204,7 +197,6 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     });
   };
 
-  // Parse blocks
   const lines = content.split('\n');
   const renderedElements: React.ReactNode[] = [];
   const seenHeadingIds = new Set<string>();
@@ -215,7 +207,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     const line = lines[i];
     const trimmed = line.trim();
 
-    // 1. Code blocks: ```lang ... ``` (or ~~~ fences)
+    // 1. Code blocks
     if (trimmed.startsWith('```') || trimmed.startsWith('~~~')) {
       const langHeader = trimmed.slice(3).trim();
       const codeLines: string[] = [];
@@ -228,92 +220,89 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
         codeLines.push(lines[i]);
         i++;
       }
-      i++; // skip closing ```
+      i++;
 
       const codeString = codeLines.join('\n');
       const blockId = `code-block-${renderedElements.length}`;
 
-      // Check if lang header has custom filename like `bash:scan_network.sh`
-      let lang = langHeader || 'bash';
+      let codeLang = langHeader || 'bash';
       let filename = '';
-      if (lang.includes(':')) {
-        const parts = lang.split(':');
-        lang = parts[0];
+      if (codeLang.includes(':')) {
+        const parts = codeLang.split(':');
+        codeLang = parts[0];
         filename = parts[1];
-      } else if (lang.includes('//')) {
-        const parts = lang.split('//');
-        lang = parts[0].trim();
+      } else if (codeLang.includes('//')) {
+        const parts = codeLang.split('//');
+        codeLang = parts[0].trim();
         filename = parts[1].trim();
       }
 
-      const isTerminal = ['bash', 'sh', 'zsh', 'terminal', 'shell', 'console'].includes(lang.toLowerCase());
+      const isTerminal = ['bash', 'sh', 'zsh', 'terminal', 'shell', 'console'].includes(
+        codeLang.toLowerCase()
+      );
 
       renderedElements.push(
         <div
           key={`block-${blockId}`}
-          className="my-5 overflow-hidden rounded-lg border border-[#242936] bg-[#0b0e15] shadow-card transition-all duration-350 ease-elegant hover:border-[#60a7bf]/40"
+          className="my-5 overflow-hidden rounded-[8px] border border-[#232A36]/75 bg-[#090C10]"
         >
-          {/* Code block console top bar */}
-          <div className="flex items-center justify-between border-b border-[#1b1f29] bg-[#121620] px-4 py-2.5">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]/80" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]/80" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]/80" />
-              </div>
-
-              <div className="flex items-center gap-2 font-mono text-[11px] text-[#879299]">
-                <span className="rounded bg-[#1a202c] px-1.5 py-0.5 text-[10px] font-bold text-[#8cc6dd] uppercase tracking-wider">
-                  {lang.toUpperCase()}
-                </span>
-                {filename ? (
-                  <span className="text-[#e1e1e1] font-semibold">{filename}</span>
-                ) : (
-                  <span className="text-[#5a6673]">{isTerminal ? 'stark@defensive-station:~$' : 'payload.source'}</span>
-                )}
+          {/* Matte console top bar */}
+          <div className="flex items-center justify-between border-b border-[#232A36] bg-[#13171F] px-4 py-2">
+            <div className="flex items-center gap-2.5">
+              <span className="h-2 w-2 rounded-full bg-[#60A7BF]/70" aria-hidden="true" />
+              <div className="flex items-center gap-2 font-mono text-[12px] text-[#94A0B2]">
+                <span className="text-[#EAECEF] font-medium">{codeLang.toLowerCase()}</span>
+                {filename && <span className="text-[#778191]">· {filename}</span>}
               </div>
             </div>
 
             <button
+              type="button"
               onClick={() => copyToClipboard(codeString, blockId)}
-              className="flex items-center gap-1.5 rounded border border-[#242936] bg-[#191e2b] px-2.5 py-1 text-[11px] font-mono text-[#879299] transition-all duration-350 ease-elegant hover:border-[#60a7bf] hover:bg-[#202738] hover:text-[#8cc6dd] active:scale-95"
-              title="Copiar contenido al portapapeles"
+              className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#232A36] bg-[#1A202B]/70 px-2.5 py-1 font-mono text-[11px] text-[#94A0B2] transition-colors duration-[120ms] ease-out hover:border-[#60A7BF]/45 hover:bg-[#1A202B] hover:text-[#EAECEF] cursor-pointer"
+              title={ui.markdown.copyTitle}
             >
               {copiedCodeId === blockId ? (
                 <>
-                  <Check className="h-3 w-3 text-[#91c48b]" />
-                  <span className="text-[#91c48b] font-bold">COPIADO</span>
+                  <Check className="h-3 w-3 text-[#7BB07E]" aria-hidden="true" />
+                  <span className="text-[#7BB07E] font-medium">{ui.markdown.copied}</span>
                 </>
               ) : (
                 <>
-                  <Copy className="h-3 w-3 text-[#60a7bf]" />
-                  <span>COPIAR</span>
+                  <Copy className="h-3 w-3 text-[#60A7BF]" aria-hidden="true" />
+                  <span>{ui.markdown.copy}</span>
                 </>
               )}
             </button>
           </div>
 
-          {/* Code content */}
-          <div className="relative overflow-x-auto p-4 font-mono text-[12.5px] leading-relaxed">
-            <pre className="text-[#bdc8cf]">
+          <div className="relative overflow-x-auto p-4 font-mono text-[12.5px] leading-[1.65] terminal-scrollbar">
+            <pre className="text-[#EAECEF]">
               {codeLines.map((cLine, cIdx) => (
-                <div key={cIdx} className="flex group/line hover:bg-[#151b27]/40 -mx-2 px-2 rounded">
-                  <span className="w-8 select-none text-[11px] text-[#424d57] text-right pr-3 font-mono">
+                <div
+                  key={cIdx}
+                  className="flex hover:bg-[#1A202B]/40 -mx-2 px-2 rounded-[4px]"
+                >
+                  <span className="w-8 select-none text-[11px] text-[#778191]/60 text-right pr-3 font-mono tabular-nums">
                     {cIdx + 1}
                   </span>
                   <span
                     className={
                       cLine.startsWith('#') || cLine.startsWith('//')
-                        ? 'text-[#5a6673] italic'
-                        : cLine.startsWith('[+]') || cLine.includes('PWNED') || cLine.includes('SUCCESS')
-                        ? 'text-[#91c48b] font-semibold'
-                        : cLine.startsWith('[-]') || cLine.includes('ERROR') || cLine.includes('FAILED')
-                        ? 'text-[#ecc3be]'
+                        ? 'text-[#778191] italic'
+                        : cLine.startsWith('[+]') ||
+                          cLine.includes('PWNED') ||
+                          cLine.includes('SUCCESS')
+                        ? 'text-[#7BB07E] font-medium'
+                        : cLine.startsWith('[-]') ||
+                          cLine.includes('ERROR') ||
+                          cLine.includes('FAILED')
+                        ? 'text-[#C87F84]'
                         : cLine.startsWith('[*]') || cLine.includes('INFO')
-                        ? 'text-[#d2b57d]'
+                        ? 'text-[#C8A96A]'
                         : isTerminal && (cLine.startsWith('$ ') || cLine.startsWith('# '))
-                        ? 'text-[#8cc6dd] font-semibold'
-                        : 'text-[#e1e1e1]'
+                        ? 'text-[#60A7BF] font-medium'
+                        : 'text-[#EAECEF]'
                     }
                   >
                     {cLine}
@@ -327,43 +316,42 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       continue;
     }
 
-    // 2. Headings #, ##, ###, ####, #####, ###### (Without ## markers, styled with distinct level colors)
+    // 2. Headings
     const headingMatch = trimmed.match(/^(#{1,6})\s+(.+)$/);
     if (headingMatch) {
       const level = headingMatch[1].length as 1 | 2 | 3 | 4 | 5 | 6;
       const text = headingMatch[2].trim();
-      // Same registration as the TOC extractor: rendered ids === TOC anchors.
       const { id: headingId } = registerHeadingAnchor(text, headingCount + 1, seenHeadingIds);
       headingCount += 1;
 
-      const headingColorClasses: Record<number, string> = {
-        1: 'text-[#8cc6dd] text-2xl sm:text-3xl font-semibold border-b border-[#242936] pb-3 pt-6 mt-8',
-        2: 'text-[#91c48b] text-xl sm:text-2xl font-semibold border-b border-[#1b1f29]/80 pb-2.5 pt-5 mt-7',
-        3: 'text-[#d2b57d] text-lg sm:text-xl font-semibold pt-4 mt-6',
-        4: 'text-[#60a7bf] text-base sm:text-lg font-semibold pt-3 mt-5',
-        5: 'text-[#cbe4f0] text-sm sm:text-base font-medium pt-2 mt-4',
-        6: 'text-[#bdc8cf] text-xs sm:text-sm font-medium uppercase tracking-wider pt-2 mt-3',
+      const headingClassesByLevel: Record<number, string> = {
+        1: 'text-[#EAECEF] text-[26px] md:text-[30px] leading-[34px] font-semibold tracking-[-0.4px] border-b border-[#232A36] pb-3 pt-6 mt-8',
+        2: 'text-[#EAECEF] text-[22px] md:text-[24px] leading-[30px] font-semibold tracking-[-0.25px] border-b border-[#232A36]/70 pb-2.5 pt-5 mt-7',
+        3: 'text-[#EAECEF] text-[18px] md:text-[20px] leading-[26px] font-semibold tracking-[-0.15px] pt-4 mt-6',
+        4: 'text-[#60A7BF] text-[16px] leading-[24px] font-semibold pt-3 mt-5',
+        5: 'text-[#EAECEF]/90 text-[15px] leading-[22px] font-medium pt-2 mt-4',
+        6: 'text-[#94A0B2] text-[13px] leading-[20px] font-mono uppercase tracking-wider pt-2 mt-3',
       };
 
-      // First block in the card: drop the stacked top padding/margin so the
-      // heading sits right below the card's own padding (no ~100px gap).
       const headingClasses =
         renderedElements.length === 0
-          ? headingColorClasses[level].replace(/\b(?:mt|pt)-\d+\b\s*/g, '')
-          : headingColorClasses[level];
+          ? headingClassesByLevel[level].replace(/\b(?:mt|pt)-\d+\b\s*/g, '')
+          : headingClassesByLevel[level];
 
       renderedElements.push(
-        <div key={`heading-${headingId}-${renderedElements.length}`} id={headingId} className="group scroll-mt-24">
-          <h2 className={`font-sans tracking-tight ${headingClasses}`}>
-            {renderInlineFormatted(text)}
-          </h2>
+        <div
+          key={`heading-${headingId}-${renderedElements.length}`}
+          id={headingId}
+          className="scroll-mt-24"
+        >
+          <h2 className={headingClasses}>{renderInlineFormatted(text)}</h2>
         </div>
       );
       i++;
       continue;
     }
 
-    // 3. Notes & Callouts: > [!NOTE], > [!WARNING], > [!TIP], > [!DANGER], > [!INFO]
+    // 3. Callouts & blockquotes
     if (trimmed.startsWith('>')) {
       const calloutLines: string[] = [];
       while (i < lines.length && lines[i].trim().startsWith('>')) {
@@ -376,7 +364,9 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       let title = '';
       let remainingContent = calloutLines;
 
-      const calloutMatch = firstLine.match(/^\[!(NOTE|INFO|WARNING|ALERTA|TIP|CONSEJO|DANGER|CRITICAL|CRÍTICO)\](?:\s+(.*))?$/i);
+      const calloutMatch = firstLine.match(
+        /^\[!(NOTE|INFO|WARNING|ALERTA|TIP|CONSEJO|DANGER|CRITICAL|CRÍTICO)\](?:\s+(.*))?$/i
+      );
       if (calloutMatch) {
         const typeStr = calloutMatch[1].toUpperCase();
         if (['NOTE', 'INFO'].includes(typeStr)) calloutType = 'note';
@@ -384,81 +374,82 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
         else if (['TIP', 'CONSEJO'].includes(typeStr)) calloutType = 'tip';
         else if (['DANGER', 'CRITICAL', 'CRÍTICO'].includes(typeStr)) calloutType = 'danger';
 
-        title = calloutMatch[2] || (calloutType === 'note' ? 'NOTA TÉCNICA // INFO' : calloutType === 'warning' ? 'ADVERTENCIA // SECURITY NOTICE' : calloutType === 'tip' ? 'CONSEJO DE AUDITORÍA' : 'CRITICAL FINDING // CVE ALERT');
+        title =
+          calloutMatch[2] ||
+          (calloutType === 'note'
+            ? ui.markdown.calloutNote
+            : calloutType === 'warning'
+            ? ui.markdown.calloutWarning
+            : calloutType === 'tip'
+            ? ui.markdown.calloutTip
+            : ui.markdown.calloutDanger);
         remainingContent = calloutLines.slice(1);
-      } else {
-        // Simple markdown blockquote
-        calloutType = 'quote';
       }
 
       const calloutStyles = {
         note: {
-          border: 'border-[#60a7bf]/40 bg-[#60a7bf]/5 text-[#8cc6dd]',
-          icon: <Info className="h-4 w-4 text-[#60a7bf] shrink-0" />,
-          titleColor: 'text-[#60a7bf]',
+          border: 'border-l-[#60A7BF]',
+          icon: <Info className="h-4 w-4 text-[#60A7BF] shrink-0" aria-hidden="true" />,
+          titleColor: 'text-[#60A7BF]',
         },
         warning: {
-          border: 'border-[#d2b57d]/40 bg-[#d2b57d]/5 text-[#d2b57d]',
-          icon: <AlertTriangle className="h-4 w-4 text-[#d2b57d] shrink-0" />,
-          titleColor: 'text-[#d2b57d]',
+          border: 'border-l-[#C8A96A]',
+          icon: <AlertTriangle className="h-4 w-4 text-[#C8A96A] shrink-0" aria-hidden="true" />,
+          titleColor: 'text-[#C8A96A]',
         },
         tip: {
-          border: 'border-[#91c48b]/40 bg-[#91c48b]/5 text-[#91c48b]',
-          icon: <Lightbulb className="h-4 w-4 text-[#91c48b] shrink-0" />,
-          titleColor: 'text-[#91c48b]',
+          border: 'border-l-[#7BB07E]',
+          icon: <Lightbulb className="h-4 w-4 text-[#7BB07E] shrink-0" aria-hidden="true" />,
+          titleColor: 'text-[#7BB07E]',
         },
         danger: {
-          border: 'border-[#ecc3be]/40 bg-[#ecc3be]/5 text-[#ecc3be]',
-          icon: <AlertOctagon className="h-4 w-4 text-[#ecc3be] shrink-0" />,
-          titleColor: 'text-[#ecc3be]',
+          border: 'border-l-[#C87F84]',
+          icon: <AlertOctagon className="h-4 w-4 text-[#C87F84] shrink-0" aria-hidden="true" />,
+          titleColor: 'text-[#C87F84]',
         },
         quote: {
-          border: 'border-[#3d484e] bg-[#10131a] text-[#879299]',
-          icon: <span className="font-mono text-[#60a7bf] font-bold">&gt;&gt;</span>,
-          titleColor: 'text-[#879299]',
+          border: 'border-l-[#232A36]',
+          icon: null,
+          titleColor: 'text-[#94A0B2]',
         },
       };
 
       const style = calloutStyles[calloutType];
 
       renderedElements.push(
-        <div
+        <aside
           key={`callout-${renderedElements.length}`}
-          className={`my-4 rounded-lg border-l-4 ${style.border} p-4 font-mono text-xs sm:text-[13px] leading-relaxed shadow-sm`}
+          className={`my-5 rounded-[8px] border border-[#232A36]/55 border-l-[3px] ${style.border} matte-aluminum p-5 flex flex-col gap-1.5`}
         >
           {title && (
-            <div className={`flex items-center gap-2 font-bold mb-2 ${style.titleColor}`}>
+            <div className={`flex items-center gap-1.5 font-mono text-[12px] font-medium tracking-wider uppercase ${style.titleColor}`}>
               {style.icon}
-              <span className="uppercase tracking-wider text-[11px]">{title}</span>
+              <span>{title}</span>
             </div>
           )}
-          <div className="space-y-1 text-[#bdc8cf]">
+          <div className="space-y-1.5 text-[14px] leading-[22px] crisp-body text-pretty">
             {remainingContent.map((rLine, rIdx) => (
               <p key={rIdx}>{renderInlineFormatted(rLine)}</p>
             ))}
           </div>
-        </div>
+        </aside>
       );
       continue;
     }
 
-    // 4. Images: ![alt](url "caption")
+    // 4. Images
     const imageMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]+)")?\)$/);
     if (imageMatch) {
       const alt = imageMatch[1];
       const src = imageMatch[2];
-      const caption = imageMatch[3] || alt;
 
-      // Security guard (url-scheme-hardening S4): an unsafe src never renders
-      // (no <img>, no lightbox). The pipeline rejects it fail-loud at write
-      // time; this guard covers hand-edited bodies/indexes reaching the UI.
       if (!isSafeUrl(src)) {
         renderedElements.push(
           <p
             key={`img-blocked-${renderedElements.length}`}
-            className="my-4 font-mono text-xs text-[#5a6673]"
+            className="my-4 font-mono text-[12px] crisp-meta"
           >
-            [imagen no renderizada: esquema de URL inseguro]
+            {ui.markdown.blockedImage}
           </p>
         );
         i++;
@@ -466,37 +457,36 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       }
 
       renderedElements.push(
-        <div
+        <figure
           key={`img-${renderedElements.length}`}
-          className="group/img relative my-6 overflow-hidden rounded-lg border border-[#242936] bg-[#0c0f16] transition-all duration-350 ease-elegant hover:border-[#60a7bf]/50"
+          className="group/img relative my-6 overflow-hidden rounded-[8px] border border-[#232A36]/55 bg-[#090C10] transition-colors duration-[120ms] ease-out hover:border-[#60A7BF]/45"
         >
           <img
             src={src}
             alt={alt}
-            onClick={() => setZoomedImage({ src, alt, caption })}
-            className="max-h-[480px] w-full cursor-zoom-in object-contain transition-transform duration-300 ease-elegant group-hover/img:scale-[1.01]"
+            onClick={() => setZoomedImage({ src, alt })}
+            className="block max-h-[480px] w-full cursor-zoom-in object-contain transition-transform duration-300 ease-out group-hover/img:scale-[1.01]"
             loading="lazy"
           />
-
-          {/* Minimal label + zoom, overlaid on the frame */}
-          <span className="pointer-events-none absolute bottom-2 left-2 rounded bg-[#0b0e15]/80 px-2 py-0.5 font-mono text-[10px] tracking-wider text-[#879299] opacity-0 transition-opacity group-hover/img:opacity-100">
-            captura
+          <span className="pointer-events-none absolute bottom-2 left-2 rounded-[6px] bg-[#0C0F14]/85 px-2 py-0.5 font-mono text-[10px] tracking-wider crisp-meta opacity-0 transition-opacity group-hover/img:opacity-100">
+            {ui.markdown.captureLabel}
           </span>
           <button
-            onClick={() => setZoomedImage({ src, alt, caption })}
-            className="absolute right-2 top-2 flex items-center gap-1 rounded border border-[#242936] bg-[#0b0e15]/85 px-2 py-1 font-mono text-[10px] text-[#879299] opacity-0 transition-all duration-350 ease-elegant hover:border-[#60a7bf] hover:text-[#8cc6dd] group-hover/img:opacity-100"
-            title="Ampliar captura"
+            type="button"
+            onClick={() => setZoomedImage({ src, alt })}
+            className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-[6px] border border-[#232A36] bg-[#0C0F14]/85 px-2 py-1 font-mono text-[10px] crisp-meta opacity-0 transition-all duration-[120ms] ease-out hover:border-[#60A7BF]/50 hover:text-[#EAECEF] group-hover/img:opacity-100 cursor-pointer"
+            title={ui.markdown.zoomImage}
           >
-            <Maximize2 className="h-3 w-3" />
+            <Maximize2 className="h-3 w-3" aria-hidden="true" />
             <span>ZOOM</span>
           </button>
-        </div>
+        </figure>
       );
       i++;
       continue;
     }
 
-    // 5. Tables: lines starting with |
+    // 5. Tables
     if (trimmed.startsWith('|')) {
       const tableLines: string[] = [];
       while (i < lines.length && lines[i].trim().startsWith('|')) {
@@ -509,7 +499,6 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           .split('|')
           .slice(1, -1)
           .map((c) => c.trim());
-        // row 1 is separator |---|---|
         const bodyRows = tableLines.slice(2).map((rowStr) =>
           rowStr
             .split('|')
@@ -518,22 +507,28 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
         );
 
         renderedElements.push(
-          <div key={`table-${renderedElements.length}`} className="my-5 overflow-x-auto rounded-lg border border-[#242936] bg-[#0c0f16]">
-            <table className="w-full text-left font-mono text-xs">
-              <thead className="border-b border-[#1b1f29] bg-[#121622] text-[#8cc6dd]">
+          <div
+            key={`table-${renderedElements.length}`}
+            className="my-5 overflow-x-auto rounded-[8px] border border-[#232A36]/75 bg-[#090C10]"
+          >
+            <table className="w-full text-left font-mono text-[12px]">
+              <thead className="border-b border-[#232A36] bg-[#13171F] text-[#EAECEF]">
                 <tr>
                   {headerRow.map((th, thIdx) => (
-                    <th key={thIdx} className="px-4 py-3 font-semibold uppercase tracking-wider text-[11px]">
+                    <th
+                      key={thIdx}
+                      className="px-4 py-3 font-medium uppercase tracking-wider text-[11px]"
+                    >
                       {renderInlineFormatted(th)}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1b1f29]">
+              <tbody className="divide-y divide-[#232A36]/60">
                 {bodyRows.map((row, rIdx) => (
-                  <tr key={rIdx} className="hover:bg-[#151924] transition-colors">
+                  <tr key={rIdx} className="hover:bg-[#1A202B]/50 transition-colors">
                     {row.map((cell, cIdx) => (
-                      <td key={cIdx} className="px-4 py-2.5 text-[#bdc8cf]">
+                      <td key={cIdx} className="px-4 py-2.5 text-[#94A0B2]">
                         {renderInlineFormatted(cell)}
                       </td>
                     ))}
@@ -547,7 +542,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       }
     }
 
-    // 6. Checklists / Tasks: - [ ] or - [x]
+    // 6. Checklists
     const taskMatch = trimmed.match(/^-\s+\[([ xX])\]\s+(.+)$/);
     if (taskMatch) {
       const isChecked = taskMatch[1].toLowerCase() === 'x';
@@ -556,18 +551,22 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       renderedElements.push(
         <div
           key={`task-${renderedElements.length}`}
-          className="my-1.5 flex items-center gap-3 rounded border border-[#1b1f29] bg-[#0c0f16] px-3.5 py-2 font-mono text-xs transition-colors hover:border-[#60a7bf]/30"
+          className="my-1.5 flex items-center gap-3 rounded-[6px] border border-[#232A36]/60 bg-[#13171F] px-3.5 py-2 text-[14px]"
         >
           <div
-            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border ${
               isChecked
-                ? 'border-[#91c48b] bg-[#91c48b]/20 text-[#91c48b]'
-                : 'border-[#3d484e] bg-[#10131a] text-transparent'
+                ? 'border-[#7BB07E] bg-[#7BB07E]/15 text-[#7BB07E]'
+                : 'border-[#232A36] bg-[#090C10] text-transparent'
             }`}
           >
-            {isChecked && <Check className="h-3 w-3" />}
+            {isChecked && <Check className="h-3 w-3" aria-hidden="true" />}
           </div>
-          <span className={isChecked ? 'text-[#e1e1e1] line-through decoration-[#91c48b]/40' : 'text-[#bdc8cf]'}>
+          <span
+            className={
+              isChecked ? 'text-[#EAECEF] line-through decoration-[#7BB07E]/45' : 'text-[#94A0B2]'
+            }
+          >
             {renderInlineFormatted(text)}
           </span>
         </div>
@@ -576,7 +575,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       continue;
     }
 
-    // 7. Bullet lists: - item or * item
+    // 7. Bullet lists
     if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
       const listItems: string[] = [];
       while (
@@ -589,11 +588,14 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       }
 
       renderedElements.push(
-        <ul key={`list-${renderedElements.length}`} className="my-3 space-y-1.5 font-mono text-xs sm:text-[13px] text-[#bdc8cf]">
+        <ul
+          key={`list-${renderedElements.length}`}
+          className="my-4 space-y-2 text-[15px] md:text-[16px] leading-[26px] crisp-body prose-reading"
+        >
           {listItems.map((item, idx) => (
             <li key={idx} className="flex items-start gap-2.5">
-              <span className="text-[#60a7bf] select-none mt-0.5">›</span>
-              <div className="flex-1 leading-relaxed">{renderInlineFormatted(item)}</div>
+              <span className="text-[#60A7BF] select-none mt-0.5 font-mono">›</span>
+              <div className="flex-1">{renderInlineFormatted(item)}</div>
             </li>
           ))}
         </ul>
@@ -601,7 +603,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       continue;
     }
 
-    // 8. Numbered lists: 1. item
+    // 8. Numbered lists
     const numMatch = trimmed.match(/^(\d+)\.\s+(.+)$/);
     if (numMatch) {
       const numberedItems: { num: string; text: string }[] = [];
@@ -612,15 +614,16 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       }
 
       renderedElements.push(
-        <ol key={`ol-${renderedElements.length}`} className="my-3 space-y-2 font-mono text-xs sm:text-[13px]">
+        <ol
+          key={`ol-${renderedElements.length}`}
+          className="my-4 space-y-2.5 text-[15px] md:text-[16px] leading-[26px] crisp-body prose-reading"
+        >
           {numberedItems.map((item, idx) => (
             <li key={idx} className="flex items-start gap-3">
-              <span className="rounded border border-[#1b1f29] bg-[#10141c] px-1.5 py-0.5 text-[10px] font-bold text-[#60a7bf] select-none shrink-0">
-                [{item.num.padStart(2, '0')}]
+              <span className="rounded-[6px] border border-[#232A36] bg-[#13171F] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#60A7BF] select-none shrink-0 mt-0.5 tabular-nums">
+                {item.num.padStart(2, '0')}
               </span>
-              <div className="flex-1 text-[#bdc8cf] leading-relaxed pt-0.5">
-                {renderInlineFormatted(item.text)}
-              </div>
+              <div className="flex-1">{renderInlineFormatted(item.text)}</div>
             </li>
           ))}
         </ol>
@@ -628,14 +631,10 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       continue;
     }
 
-    // 9. Horizontal Rule: --- or ***
+    // 9. Horizontal Rule
     if (trimmed === '---' || trimmed === '***' || trimmed === '___') {
       renderedElements.push(
-        <div key={`hr-${renderedElements.length}`} className="my-8 flex items-center gap-3">
-          <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-[#242936] to-transparent" />
-          <span className="font-mono text-[10px] text-[#5a6673] tracking-widest">// SEC_SECTION_DIVIDER //</span>
-          <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent via-[#242936] to-transparent" />
-        </div>
+        <hr key={`hr-${renderedElements.length}`} className="my-8 border-0 border-t border-[#232A36]" />
       );
       i++;
       continue;
@@ -651,7 +650,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     renderedElements.push(
       <p
         key={`p-${renderedElements.length}`}
-        className="my-3 font-mono text-xs sm:text-[13.5px] leading-relaxed text-[#bdc8cf]"
+        className="my-3.5 text-[15px] md:text-[16px] leading-[26px] crisp-body prose-reading text-pretty"
       >
         {renderInlineFormatted(trimmed)}
       </p>
@@ -660,34 +659,32 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
   }
 
   return (
-    <div className="markdown-prose space-y-2 selection:bg-[#60a7bf]/20 selection:text-white">
+    <div className="markdown-prose space-y-2 selection:bg-[#60A7BF]/25 selection:text-[#EAECEF]">
       {renderedElements}
 
-      {/* Image Modal Lightbox — portaled to document.body so the fixed
-          overlay covers the whole viewport (the article card's backdrop-blur
-          would otherwise trap it and misalign the zoom). */}
       {zoomedImage &&
         createPortal(
           <div
             onClick={() => setZoomedImage(null)}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 backdrop-blur-md motion-modal-in"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0C0F14]/92 p-3 sm:p-4 backdrop-blur-md"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[90vh] max-w-5xl rounded-lg border border-[#60a7bf]/40 bg-[#0d1017] p-4 shadow-elevated"
+              className="relative flex max-h-[92vh] max-w-[95vw] flex-col items-end rounded-[12px] border border-[#232A36] matte-aluminum p-2.5 sm:p-3 shadow-[0_18px_46px_-16px_rgba(0,0,0,0.6)]"
             >
-              <div className="flex justify-end border-b border-[#1b1f29] pb-3 mb-3">
+              <div className="mb-2 flex w-full justify-end">
                 <button
+                  type="button"
                   onClick={() => setZoomedImage(null)}
-                  className="rounded border border-[#242936] bg-[#161a24] px-2 py-1 font-mono text-[11px] text-[#879299] hover:text-white"
+                  className="rounded-[6px] border border-[#232A36] bg-[#1A202B] px-2.5 py-1 font-mono text-[11px] crisp-meta crisp-hover hover:border-[#60A7BF]/45 transition-colors duration-[120ms] ease-out cursor-pointer"
                 >
-                  CERRAR [ESC]
+                  {ui.markdown.closeLightbox}
                 </button>
               </div>
               <img
                 src={zoomedImage.src}
                 alt={zoomedImage.alt}
-                className="max-h-[78vh] w-full rounded object-contain"
+                className="block h-auto w-auto max-h-[85vh] max-w-full rounded-[6px] object-contain"
               />
             </div>
           </div>,

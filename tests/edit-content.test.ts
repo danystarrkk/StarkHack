@@ -112,7 +112,7 @@ describe('formatInventory', () => {
         order: 2,
         image: '/certificates/ejpt/media/cover.webp',
         description: 'Certificación eJPT.',
-        group: 'hack4u',
+        group: 'formacion',
         tags: ['Networking'],
       },
       media: ['01.webp', 'cover.webp'],
@@ -131,7 +131,7 @@ describe('formatInventory', () => {
     expect(out).toContain('eJPT');
     expect(out).toContain('Order');
     expect(out).toContain('Group');
-    expect(out).toContain('hack4u');
+    expect(out).toContain('formacion');
     expect(out).toContain('Tags');
     expect(out).toContain('Networking');
     expect(out).toContain('Cover image');
@@ -193,7 +193,7 @@ describe('formatPlan', () => {
     'order: 2',
     'image: "/certificates/ejpt/media/cover.webp"',
     'description: "Certificación eJPT."',
-    'group: hack4u',
+    'group: formacion',
     'tags:',
     '  - Networking',
   ];
@@ -292,7 +292,7 @@ describe('convertImagePlan — magick honors the convert hint (certificate-hires
     'order: 2',
     'image: "/certificates/ejpt/media/cover.webp"',
     'description: Certificación eJPT.',
-    'group: hack4u',
+    'group: formacion',
     'tags:',
     '  - Networking',
   ];

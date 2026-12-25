@@ -25,7 +25,7 @@ function collectMarkdownFiles(dir: string): string[] {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       found.push(...collectMarkdownFiles(full));
-    } else if (entry.isFile() && entry.name.endsWith('.md')) {
+    } else if (entry.isFile() && entry.name.endsWith('.md') && !entry.name.endsWith('.en.md')) {
       found.push(full);
     }
   }
@@ -44,7 +44,7 @@ const allContentFiles: ContentFile[] = Object.entries(KINDS).flatMap(([kind, spe
     ? collectMarkdownFiles(rootDir)
     : fs
         .readdirSync(rootDir, { withFileTypes: true })
-        .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
+        .filter((entry) => entry.isFile() && entry.name.endsWith('.md') && !entry.name.endsWith('.en.md'))
         .map((entry) => path.join(rootDir, entry.name));
 
   const urlRoot = `/${spec.root.replace(/^public\//, '')}`;
