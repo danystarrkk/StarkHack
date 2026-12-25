@@ -13,6 +13,7 @@ tags:
   - Remote Code Execution
   - Steganography
 level: Medium
+image: /writeups/hackmyvm/influencer/media/cover.webp
 ---
 
 # Enumeración

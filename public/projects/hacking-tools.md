@@ -1,5 +1,5 @@
 ---
-title: Colección de Herramientas Personalizadas
+title: Hacking-Tools
 date: '2026-10-09'
 group: scripts
 tags:
@@ -9,9 +9,12 @@ tags:
 description: >-
   Colección de herramientas propias para automatizar tareas de análisis y
   resolución de retos CTF.
+description_en: >-
+  Custom script collection built to automate analysis tasks and CTF challenge
+  workflows.
 githubUrl: https://github.com/danystarrkk/Hacking-Tools
 draft: false
-image: /projects/starktools/media/cover.webp
+image: /projects/hacking-tools/media/cover.webp
 ---
 
 ## Objetivo

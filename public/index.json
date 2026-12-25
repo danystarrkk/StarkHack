@@ -1,5 +1,92 @@
 [
   {
+    "title": "RigForce",
+    "date": "2026-12-25",
+    "group": "automatizaciones",
+    "image": "/projects/rigforce/media/cover.webp",
+    "tags": [
+      "Bash",
+      "Automation",
+      "Linux",
+      "Arch",
+      "Kali",
+      "Virtualization"
+    ],
+    "description": "Framework modular e idempotente en Bash para provisionar entornos de pentesting y escritorio en Arch Linux, Kali Linux y contenedores KaliGhost sobre KVM/QEMU, VMware, VirtualBox o bare-metal.",
+    "description_en": "Modular, idempotent Bash framework for provisioning pentesting and desktop environments across Arch Linux, Kali Linux, and KaliGhost containers on KVM/QEMU, VMware, VirtualBox, or bare-metal.",
+    "githubUrl": "https://github.com/danystarrkk/rigforce",
+    "draft": false,
+    "kind": "project",
+    "slug": "rigforce",
+    "path": "/projects/rigforce.md",
+    "pathEn": "/projects/rigforce.en.md",
+    "title_en": "RigForce"
+  },
+  {
+    "title": "MorphVM",
+    "date": "2026-12-24",
+    "group": "herramientas",
+    "image": "/projects/convertmachines/media/cover.webp",
+    "tags": [
+      "Bash",
+      "Virtualization",
+      "QEMU/KVM",
+      "libguestfs",
+      "Linux"
+    ],
+    "description": "Utilidad CLI/TUI en Bash para migración bidireccional de discos virtuales Linux entre VirtualBox, QEMU/KVM y VMware con validación segura e inspección offline de red.",
+    "description_en": "Bash CLI/TUI utility for bidirectional Linux virtual disk migration across VirtualBox, QEMU/KVM, and VMware with safe validation and offline network inspection.",
+    "githubUrl": "https://github.com/danystarrkk/MorphVM",
+    "draft": false,
+    "kind": "project",
+    "slug": "convertmachines",
+    "path": "/projects/convertmachines.md",
+    "pathEn": "/projects/convertmachines.en.md",
+    "title_en": "MorphVM"
+  },
+  {
+    "title": "Hackatón Código Confianza 2026 — Finalista (IESS)",
+    "title_en": "IESS Código Confianza 2026 Hackathon — Finalist",
+    "order": 1,
+    "date": "2026-11-30",
+    "description": "Reconocimiento como finalista del Hackatón Código Confianza 2026 del IESS integrando el equipo ESPEThreat (ESPE) en el Reto 3: “Inteligencia de amenazas”, sustentando la propuesta técnica ante el jurado del Foro Nacional Código Confianza.",
+    "description_en": "Recognized as a finalist in the IESS Código Confianza 2026 Hackathon with team ESPEThreat (ESPE) in Challenge 3: “Threat Intelligence”, presenting and defending the technical solution before the National Código Confianza Forum jury.",
+    "group": "eventos",
+    "issuer": "IESS",
+    "tags": [
+      "Incident Response",
+      "Security Automation",
+      "Ethical Hacking"
+    ],
+    "draft": false,
+    "image": "/certificates/iess_sentinel_finalista/media/cover.webp",
+    "imageHires": "/certificates/iess_sentinel_finalista/media/hires.webp",
+    "kind": "certificate",
+    "slug": "iess_sentinel_finalista",
+    "path": "/certificates/iess_sentinel_finalista.md"
+  },
+  {
+    "title": "Hackatón Código Confianza 2026 — Participación (IESS)",
+    "title_en": "IESS Código Confianza 2026 Hackathon — Participation",
+    "order": 2,
+    "date": "2026-11-30",
+    "description": "Participación en el Hackatón Código Confianza 2026 organizado por el IESS como integrante del equipo ESPEThreat (ESPE), desarrollando soluciones innovadoras para el Reto 3: “Inteligencia de amenazas” durante 18 horas en Quito.",
+    "description_en": "Participated in the IESS Código Confianza 2026 Hackathon as part of team ESPEThreat (ESPE), developing innovative solutions for Challenge 3: “Threat Intelligence” during an 18-hour competition in Quito.",
+    "group": "eventos",
+    "issuer": "IESS",
+    "tags": [
+      "Incident Response",
+      "Security Automation",
+      "Ethical Hacking"
+    ],
+    "draft": false,
+    "image": "/certificates/iess_sentinel_participacion/media/cover.webp",
+    "imageHires": "/certificates/iess_sentinel_participacion/media/hires.webp",
+    "kind": "certificate",
+    "slug": "iess_sentinel_participacion",
+    "path": "/certificates/iess_sentinel_participacion.md"
+  },
+  {
     "title": "Jackpot",
     "date": "2026-11-08",
     "draft": false,
@@ -14,10 +101,34 @@
       "Information Disclosure"
     ],
     "level": "Medium",
+    "image": "/writeups/tryhackme/jackpot/media/cover.webp",
     "kind": "writeup",
     "platform": "tryhackme",
     "slug": "jackpot",
-    "path": "/writeups/tryhackme/jackpot.md"
+    "path": "/writeups/tryhackme/jackpot.md",
+    "pathEn": "/writeups/tryhackme/jackpot.en.md",
+    "title_en": "Jackpot",
+    "description_en": "Writeup for the Jackpot machine on TryHackMe."
+  },
+  {
+    "title": "Centinela Digital I – Capture the Flag",
+    "title_en": "Centinela Digital I — Capture the Flag",
+    "order": 3,
+    "date": "2026-11-05",
+    "description": "Participación en el evento de captura de bandera CENTINELA DIGITAL I, organizado por la Brigada de Comunicaciones N.º 33 “Rumiñahui” y el Grupo de Ciberdefensa y Guerra Electrónica N.º 97 “Orión”, donde se pusieron a prueba compromiso, habilidades técnicas y trabajo en equipo en el ámbito de la ciberseguridad.",
+    "description_en": "Participated in the CENTINELA DIGITAL I Capture the Flag competition organized by Communications Brigade No. 33 “Rumiñahui” and Cyberdefense and Electronic Warfare Group No. 97 “Orión”, testing technical skills and teamwork in cybersecurity.",
+    "group": "eventos",
+    "issuer": "Brigada Rumiñahui / Grupo Orión",
+    "tags": [
+      "Ethical Hacking",
+      "Pentesting"
+    ],
+    "draft": false,
+    "image": "/certificates/centinela_digital/media/cover.webp",
+    "imageHires": "/certificates/centinela_digital/media/hires.webp",
+    "kind": "certificate",
+    "slug": "centinela_digital",
+    "path": "/certificates/centinela_digital.md"
   },
   {
     "title": "Mr Robot",
@@ -36,6 +147,7 @@
       "Remote Code Execution"
     ],
     "level": "Medium",
+    "image": "/writeups/tryhackme/mrrobot/media/cover.webp",
     "kind": "writeup",
     "platform": "tryhackme",
     "slug": "mrrobot",
@@ -58,63 +170,14 @@
       "Steganography"
     ],
     "level": "Medium",
+    "image": "/writeups/hackmyvm/influencer/media/cover.webp",
     "kind": "writeup",
     "platform": "hackmyvm",
     "slug": "influencer",
     "path": "/writeups/hackmyvm/influencer.md"
   },
   {
-    "title": "VirtualBox to VMware",
-    "date": "2026-10-09",
-    "group": "herramientas",
-    "image": "/projects/convertmachines/media/cover.webp",
-    "tags": [
-      "Linux",
-      "Automation",
-      "Virtualization"
-    ],
-    "description": "Herramienta para preparar máquinas virtuales Linux y adaptar su configuración de red entre entornos de virtualización.",
-    "githubUrl": "https://github.com/danystarrkk/virtualbox-to-vmware",
-    "draft": false,
-    "kind": "project",
-    "slug": "convertmachines",
-    "path": "/projects/convertmachines.md"
-  },
-  {
-    "title": "Docker Hack Environment",
-    "date": "2026-10-09",
-    "group": "automatizaciones",
-    "tags": [
-      "CLI Utilities",
-      "Integrations",
-      "Networking"
-    ],
-    "description": "Entorno de pentesting basado en Docker con Kali Linux e integración de terminal gráfica.",
-    "githubUrl": "https://github.com/danystarrkk/DockerHack-Entorno",
-    "draft": false,
-    "image": "/projects/dockerhack/media/cover.webp",
-    "kind": "project",
-    "slug": "dockerhack",
-    "path": "/projects/dockerhack.md"
-  },
-  {
-    "title": "Entorno",
-    "date": "2026-10-09",
-    "group": "automatizaciones",
-    "tags": [
-      "CLI Utilities",
-      "Integrations"
-    ],
-    "description": "Automatización para instalar y configurar un entorno Linux personalizado orientado al desarrollo y la productividad.",
-    "githubUrl": "https://github.com/danystarrkk/Entorno",
-    "draft": false,
-    "image": "/projects/entorno/media/cover.webp",
-    "kind": "project",
-    "slug": "entorno",
-    "path": "/projects/entorno.md"
-  },
-  {
-    "title": "Colección de Herramientas Personalizadas",
+    "title": "Hacking-Tools",
     "date": "2026-10-09",
     "group": "scripts",
     "tags": [
@@ -123,12 +186,59 @@
       "Scanning"
     ],
     "description": "Colección de herramientas propias para automatizar tareas de análisis y resolución de retos CTF.",
+    "description_en": "Custom script collection built to automate analysis tasks and CTF challenge workflows.",
     "githubUrl": "https://github.com/danystarrkk/Hacking-Tools",
     "draft": false,
-    "image": "/projects/starktools/media/cover.webp",
+    "image": "/projects/hacking-tools/media/cover.webp",
     "kind": "project",
-    "slug": "starktools",
-    "path": "/projects/starktools.md"
+    "slug": "hacking-tools",
+    "path": "/projects/hacking-tools.md",
+    "pathEn": "/projects/hacking-tools.en.md",
+    "title_en": "Hacking-Tools"
+  },
+  {
+    "title": "KaliGhost",
+    "date": "2026-10-09",
+    "group": "herramientas",
+    "tags": [
+      "CLI Utilities",
+      "Networking",
+      "Docker",
+      "Linux",
+      "Offensive Security"
+    ],
+    "description": "Entorno portable de pentesting en Docker con red L2 macvlan sobre Wi-Fi (nftables), soporte multi-distro y passthrough interactivo fail-closed de hardware USB/Wi-Fi.",
+    "description_en": "Portable Docker pentesting environment featuring L2 macvlan networking over Wi-Fi (nftables), multi-distro support, and interactive fail-closed USB/Wi-Fi hardware passthrough.",
+    "githubUrl": "https://github.com/danystarrkk/KaliGhost",
+    "draft": false,
+    "image": "/projects/kalighost/media/cover.webp",
+    "kind": "project",
+    "slug": "kalighost",
+    "path": "/projects/kalighost.md",
+    "pathEn": "/projects/kalighost.en.md",
+    "title_en": "KaliGhost"
+  },
+  {
+    "title": "Ethical Hacking y Pentesting — Training Gratuito",
+    "title_en": "Ethical Hacking & Pentesting — Free Training",
+    "order": 4,
+    "date": "2026-10-06",
+    "description": "Entrenamiento introductorio de tres días en ciberseguridad, centrado en los fundamentos del hacking ético, las metodologías de pentesting y el reconocimiento de sistemas y servicios mediante ejercicios prácticos.",
+    "description_en": "Three-day introductory cybersecurity training focused on ethical hacking fundamentals, penetration testing methodologies, and hands-on system and service reconnaissance.",
+    "group": "formacion",
+    "issuer": "Hacker Mentor",
+    "tags": [
+      "Ethical Hacking",
+      "Pentesting",
+      "Networking",
+      "Linux",
+      "Web Security"
+    ],
+    "draft": false,
+    "image": "/certificates/hacker_mentor/media/cover.webp",
+    "kind": "certificate",
+    "slug": "hacker_mentor",
+    "path": "/certificates/hacker_mentor.md"
   },
   {
     "title": "Wave",
@@ -238,6 +348,49 @@
     "platform": "hackmyvm",
     "slug": "gitdwn",
     "path": "/writeups/hackmyvm/gitdwn.md"
+  },
+  {
+    "title": "Arch Linux desde Cero",
+    "title_en": "Arch Linux from Scratch",
+    "order": 5,
+    "date": "2026-03-19",
+    "description": "Instalación y configuración de Arch Linux desde una base mínima, incluyendo la gestión de paquetes, personalización del entorno y preparación de un sistema adaptado a las necesidades del usuario.",
+    "description_en": "Installation and configuration of Arch Linux from a minimal base, including package management, desktop customization, and tailoring the system to technical workflows.",
+    "group": "formacion",
+    "issuer": "Hack4u",
+    "tags": [
+      "Linux",
+      "Systems",
+      "System Administration"
+    ],
+    "draft": false,
+    "image": "/certificates/arch_cero/media/cover.webp",
+    "imageHires": "/certificates/arch_cero/media/hires.webp",
+    "kind": "certificate",
+    "slug": "arch_cero",
+    "path": "/certificates/arch_cero.md"
+  },
+  {
+    "title": "Hacking Web",
+    "title_en": "Web Hacking",
+    "order": 6,
+    "date": "2026-03-18",
+    "description": "Análisis y evaluación de la seguridad de aplicaciones web mediante la identificación y explotación controlada de vulnerabilidades, pruebas de autenticación y sesiones, inyecciones, fallos de autorización y evaluación de APIs.",
+    "description_en": "Web application security assessment covering controlled vulnerability identification and exploitation, authentication and session testing, injections, broken authorization, and API security testing.",
+    "group": "formacion",
+    "issuer": "Hack4u",
+    "tags": [
+      "Web Security",
+      "OWASP Top 10",
+      "Pentesting",
+      "Burp Suite"
+    ],
+    "draft": false,
+    "image": "/certificates/hack_web/media/cover.webp",
+    "imageHires": "/certificates/hack_web/media/hires.webp",
+    "kind": "certificate",
+    "slug": "hack_web",
+    "path": "/certificates/hack_web.md"
   },
   {
     "title": "Sabulaji",
@@ -485,9 +638,13 @@
   },
   {
     "title": "Introducción al Hacking",
-    "order": 1,
+    "title_en": "Introduction to Ethical Hacking",
+    "order": 7,
+    "date": "2025-09-01",
     "description": "Introducción práctica al hacking ético y al pentesting, abarcando reconocimiento, enumeración de servicios, análisis de redes, vulnerabilidades web, explotación en laboratorios, escalada de privilegios y movimiento entre sistemas.",
-    "group": "hack4u",
+    "description_en": "Hands-on introduction to ethical hacking and penetration testing, covering reconnaissance, service enumeration, network analysis, web vulnerabilities, lab exploitation, privilege escalation, and pivoting.",
+    "group": "formacion",
+    "issuer": "Hack4u",
     "tags": [
       "Ethical Hacking",
       "Pentesting",
@@ -506,62 +663,14 @@
     "path": "/certificates/certificado.md"
   },
   {
-    "title": "Introducción a Linux",
-    "order": 2,
-    "description": "Fundamentos de Linux, administración básica del sistema, navegación por terminal, gestión de archivos, procesos, permisos y uso de herramientas esenciales para entornos técnicos y de ciberseguridad.",
-    "group": "hack4u",
-    "tags": [
-      "Linux",
-      "Systems",
-      "System Administration",
-      "Bash"
-    ],
-    "draft": false,
-    "image": "/certificates/in_linux/media/cover.webp",
-    "imageHires": "/certificates/in_linux/media/hires.webp",
-    "kind": "certificate",
-    "slug": "in_linux",
-    "path": "/certificates/in_linux.md"
-  },
-  {
-    "title": "Personalización de Entorno en Linux",
-    "order": 3,
-    "description": "Configuración y personalización de un entorno Linux de trabajo mediante gestores de ventanas, terminal, atajos de teclado, barras de estado y herramientas que mejoran la productividad en tareas técnicas.",
-    "group": "hack4u",
-    "tags": [
-      "Linux",
-      "Systems",
-      "System Administration"
-    ],
-    "draft": false,
-    "image": "/certificates/per_entorno/media/cover.webp",
-    "imageHires": "/certificates/per_entorno/media/hires.webp",
-    "kind": "certificate",
-    "slug": "per_entorno",
-    "path": "/certificates/per_entorno.md"
-  },
-  {
-    "title": "Arch Linux desde Cero",
-    "order": 4,
-    "description": "Instalación y configuración de Arch Linux desde una base mínima, incluyendo la gestión de paquetes, personalización del entorno y preparación de un sistema adaptado a las necesidades del usuario.",
-    "group": "hack4u",
-    "tags": [
-      "Linux",
-      "Systems",
-      "System Administration"
-    ],
-    "draft": false,
-    "image": "/certificates/arch_cero/media/cover.webp",
-    "imageHires": "/certificates/arch_cero/media/hires.webp",
-    "kind": "certificate",
-    "slug": "arch_cero",
-    "path": "/certificates/arch_cero.md"
-  },
-  {
     "title": "Python Ofensivo",
-    "order": 5,
+    "title_en": "Offensive Python",
+    "order": 8,
+    "date": "2024-06-19",
     "description": "Desarrollo de herramientas de ciberseguridad con Python, desde los fundamentos del lenguaje y la programación orientada a objetos hasta la automatización de tareas, el análisis de redes y la creación de utilidades para pruebas de seguridad.",
-    "group": "hack4u",
+    "description_en": "Building cybersecurity tooling with Python, from language fundamentals and object-oriented programming to task automation, network analysis, and custom security testing utilities.",
+    "group": "formacion",
+    "issuer": "Hack4u",
     "tags": [
       "Python",
       "Programming",
@@ -577,55 +686,46 @@
     "path": "/certificates/pythonofe.md"
   },
   {
-    "title": "Hacking Web",
-    "order": 6,
-    "description": "Análisis y evaluación de la seguridad de aplicaciones web mediante la identificación y explotación controlada de vulnerabilidades, pruebas de autenticación y sesiones, inyecciones, fallos de autorización y evaluación de APIs.",
-    "group": "hack4u",
+    "title": "Introducción a Linux",
+    "title_en": "Introduction to Linux",
+    "order": 9,
+    "date": "2024-05-04",
+    "description": "Fundamentos de Linux, administración básica del sistema, navegación por terminal, gestión de archivos, procesos, permisos y uso de herramientas esenciales para entornos técnicos y de ciberseguridad.",
+    "description_en": "Linux fundamentals, core system administration, terminal navigation, file management, processes, permissions, and essential tools for technical and cybersecurity workflows.",
+    "group": "formacion",
+    "issuer": "Hack4u",
     "tags": [
-      "Web Security",
-      "OWASP Top 10",
-      "Pentesting",
-      "Burp Suite"
-    ],
-    "draft": false,
-    "image": "/certificates/hack_web/media/cover.webp",
-    "imageHires": "/certificates/hack_web/media/hires.webp",
-    "kind": "certificate",
-    "slug": "hack_web",
-    "path": "/certificates/hack_web.md"
-  },
-  {
-    "title": "Ethical Hacking y Pentesting — Training Gratuito",
-    "order": 7,
-    "description": "Entrenamiento introductorio de tres días en ciberseguridad, centrado en los fundamentos del hacking ético, las metodologías de pentesting y el reconocimiento de sistemas y servicios mediante ejercicios prácticos.",
-    "group": "hacker-mentor",
-    "tags": [
-      "Ethical Hacking",
-      "Pentesting",
-      "Networking",
       "Linux",
-      "Web Security"
+      "Systems",
+      "System Administration",
+      "Bash"
     ],
     "draft": false,
-    "image": "/certificates/hacker_mentor/media/cover.webp",
+    "image": "/certificates/in_linux/media/cover.webp",
+    "imageHires": "/certificates/in_linux/media/hires.webp",
     "kind": "certificate",
-    "slug": "hacker_mentor",
-    "path": "/certificates/hacker_mentor.md"
+    "slug": "in_linux",
+    "path": "/certificates/in_linux.md"
   },
   {
-    "title": "Centinela Digital I – Capture the Flag",
-    "order": 8,
-    "description": "Participación en el evento de captura de bandera CENTINELA DIGITAL I, organizado por la Brigada de Comunicaciones N.º 33 “Rumiñahui” y el Grupo de Ciberdefensa y Guerra Electrónica N.º 97 “Orión”, donde se pusieron a prueba compromiso, habilidades técnicas y trabajo en equipo en el ámbito de la ciberseguridad.",
-    "group": "ctf",
+    "title": "Personalización de Entorno en Linux",
+    "title_en": "Linux Environment Customization",
+    "order": 10,
+    "date": "2024-04-27",
+    "description": "Configuración y personalización de un entorno Linux de trabajo mediante gestores de ventanas, terminal, atajos de teclado, barras de estado y herramientas que mejoran la productividad en tareas técnicas.",
+    "description_en": "Configuration and customization of a Linux workspace using tiling window managers, terminal workflows, keybindings, status bars, and productivity tooling for technical work.",
+    "group": "formacion",
+    "issuer": "Hack4u",
     "tags": [
-      "Ethical Hacking",
-      "Pentesting"
+      "Linux",
+      "Systems",
+      "System Administration"
     ],
     "draft": false,
-    "image": "/certificates/centinela_digital/media/cover.webp",
-    "imageHires": "/certificates/centinela_digital/media/hires.webp",
+    "image": "/certificates/per_entorno/media/cover.webp",
+    "imageHires": "/certificates/per_entorno/media/hires.webp",
     "kind": "certificate",
-    "slug": "centinela_digital",
-    "path": "/certificates/centinela_digital.md"
+    "slug": "per_entorno",
+    "path": "/certificates/per_entorno.md"
   }
 ]

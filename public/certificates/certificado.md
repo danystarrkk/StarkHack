@@ -1,12 +1,19 @@
 ---
 title: Introducción al Hacking
-order: 1
+title_en: Introduction to Ethical Hacking
+order: 7
+date: "2025-09-01"
 description: >-
   Introducción práctica al hacking ético y al pentesting, abarcando
   reconocimiento, enumeración de servicios, análisis de redes, vulnerabilidades
   web, explotación en laboratorios, escalada de privilegios y movimiento entre
   sistemas.
-group: hack4u
+description_en: >-
+  Hands-on introduction to ethical hacking and penetration testing, covering
+  reconnaissance, service enumeration, network analysis, web vulnerabilities,
+  lab exploitation, privilege escalation, and pivoting.
+group: formacion
+issuer: Hack4u
 tags:
   - Ethical Hacking
   - Pentesting

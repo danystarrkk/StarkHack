@@ -13,6 +13,7 @@ tags:
   - Privilege Escalation
   - Remote Code Execution
 level: Medium
+image: /writeups/tryhackme/mrrobot/media/cover.webp
 ---
 
 # Enumeración

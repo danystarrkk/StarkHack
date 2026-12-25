@@ -10,6 +10,7 @@ tags:
   - Exposed Service
   - Information Disclosure
 level: Medium
+image: /writeups/tryhackme/jackpot/media/cover.webp
 ---
 
 # Enumeración

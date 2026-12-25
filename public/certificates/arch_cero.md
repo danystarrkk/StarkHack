@@ -1,11 +1,18 @@
 ---
 title: Arch Linux desde Cero
-order: 4
+title_en: Arch Linux from Scratch
+order: 5
+date: "2026-03-19"
 description: >-
   Instalación y configuración de Arch Linux desde una base mínima, incluyendo la
   gestión de paquetes, personalización del entorno y preparación de un sistema
   adaptado a las necesidades del usuario.
-group: hack4u
+description_en: >-
+  Installation and configuration of Arch Linux from a minimal base, including
+  package management, desktop customization, and tailoring the system to
+  technical workflows.
+group: formacion
+issuer: Hack4u
 tags:
   - Linux
   - Systems

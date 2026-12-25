@@ -1,41 +1,53 @@
 ---
-title: VirtualBox to VMware
-date: '2026-10-09'
+title: MorphVM
+date: "2026-12-24"
 group: herramientas
 image: /projects/convertmachines/media/cover.webp
 tags:
-  - Linux
-  - Automation
+  - Bash
   - Virtualization
+  - QEMU/KVM
+  - libguestfs
+  - Linux
 description: >-
-  Herramienta para preparar máquinas virtuales Linux y adaptar su configuración
-  de red entre entornos de virtualización.
-githubUrl: https://github.com/danystarrkk/virtualbox-to-vmware
+  Utilidad CLI/TUI en Bash para migración bidireccional de discos virtuales
+  Linux entre VirtualBox, QEMU/KVM y VMware con validación segura e inspección
+  offline de red.
+description_en: >-
+  Bash CLI/TUI utility for bidirectional Linux virtual disk migration across
+  VirtualBox, QEMU/KVM, and VMware with safe validation and offline network
+  inspection.
+githubUrl: https://github.com/danystarrkk/MorphVM
 draft: false
 ---
 
 ## Objetivo
 
-Desarrollar una herramienta que facilite la preparación de máquinas virtuales Linux para su utilización en distintos entornos de virtualización, reduciendo las tareas manuales necesarias para adaptar sus discos y configuraciones de red.
+Desarrollar una utilidad modular en Bash con interfaz CLI y TUI que automatice la migración bidireccional de máquinas virtuales Linux entre **VirtualBox**, **QEMU/KVM** y **VMware**, reduciendo la intervención manual y evitando daños sobre los discos originales.
 
 ## Problema
 
-La migración de máquinas virtuales entre plataformas puede presentar inconvenientes relacionados con los formatos de disco y la configuración de red del sistema invitado. En particular, los cambios en los nombres de las interfaces de red pueden impedir que una máquina obtenga conectividad después de su importación.
+Al mover máquinas virtuales entre distintos hipervisores suelen aparecer incompatibilidades de formato de disco, paquetes `.ova`/`.ovf` complejos o con múltiples discos, diferencias de gestores de red y cambios en los nombres de las interfaces que impiden que el sistema invitado obtenga conectividad al arrancar.
 
 ## Resolución
 
-Desarrollé un script en Bash que automatiza la extracción de archivos OVA, la localización y conversión de discos virtuales VMDK y la inspección de sus particiones para identificar el sistema de archivos raíz de Linux.
+Diseñé **MorphVM** (`v2.0.0`) con una arquitectura modular (`morphvm.sh` y módulos en `scripts/` para interfaz, preflight, extracción, conversión e inspección del sistema invitado), manteniendo intacto el archivo de origen en todo momento:
 
-Una vez identificada la partición correspondiente, la herramienta permite incorporar configuraciones basadas en DHCP para distintos gestores de red. El proceso incluye una confirmación previa a la modificación del disco, permitiendo verificar el objetivo antes de aplicar los cambios.
+- **Navegación TUI y modo CLI:** menú y asistente interactivo con cursores (`↑/↓`, `j/k`, `Enter`, `Esc`/`q`), selector de archivos opcional con `ranger` y flags para automatización (`--dry-run`, `--no-net`, `-y`, `--skip-preflight`).
+- **Extracción segura de `.ova`/`.ovf`:** validación previa con `tar` (rechaza rutas absolutas, _path traversal_ `..`, enlaces simbólicos/duros y entradas no regulares) y resolución determinista multi-disco desde el descriptor `.ovf`.
+- **Preflight multi-distro:** detección automática desde `/etc/os-release` (Fedora/RHEL `dnf`, Debian/Ubuntu/Kali `apt-get`, Arch `pacman`), reporte `[OK]`/`[FALTA]` e instalación interactiva supervisada.
+- **Conversión atómica con `qemu-img`:** soporte para `.ova`, `.ovf`, `.vdi`, `.qcow2`, `.vmdk` (incluyendo _split VMDK_ desde el descriptor principal) y `.raw` hacia `vdi`, `qcow2` (`preallocation=metadata`) o `vmdk` (`monolithicSparse,compat6`).
+- **Inspección offline y parcheo idempotente de red:** sesión `--ro` con `guestfish` para localizar la raíz Linux (MBR/GPT, `ext2/3/4`, `xfs`, LVM, subvolúmenes `btrfs` dinámicos y detección de `crypto_LUKS`) y parcheo `--rw` selectivo para **NetworkManager**, **Netplan**, **systemd-networkd** e **ifupdown** (además de respaldo de `70-persistent-net.rules`).
+- **Guía post-migración:** generación automática de `next-steps.txt` con pasos e instrucciones adaptadas al hipervisor de destino (incluyendo recomendaciones de controlador SATA y UEFI/Secure Boot).
 
 ## Conocimientos aplicados
 
-- Automatización de tareas mediante Bash.
-- Administración y conversión de discos virtuales.
-- Inspección de sistemas de archivos Linux.
-- Configuración de redes y asignación dinámica de direcciones IP.
-- Integración de herramientas de virtualización y sistemas Linux.
+- Arquitectura modular y desarrollo defensivo en Bash (`set -euo pipefail`, limpieza por señales y validación de entradas).
+- Diseño de interfaces TUI en terminal y compatibilidad multi-distro en Linux.
+- Conversión atómica y gestión de formatos de disco virtual con `qemu-img`.
+- Inspección offline de sistemas de archivos y parches idempotentes de red con `libguestfs`/`guestfish`.
+- Pruebas reales de migración bidireccional (_round-trip_) entre VirtualBox, VMware y QEMU/KVM.
 
 ## Resultado
 
-Una herramienta orientada a simplificar la preparación de máquinas virtuales para laboratorios de ciberseguridad y entornos CTF, reduciendo la intervención manual necesaria para adaptar sus configuraciones antes de utilizarlas en otra plataforma.
+Una herramienta validada en vivo con una matriz de compatibilidad **6/6** entre VirtualBox, QEMU/KVM y VMware (incluyendo **Parrot Security 7.5** con `btrfs`/UEFI y **Kali Linux** con `ext4`), que simplifica el traslado de laboratorios de ciberseguridad y entornos CTF entre hipervisores.
