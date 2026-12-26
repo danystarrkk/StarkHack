@@ -31,7 +31,7 @@ describe('matte editorial design system (src/index.css)', () => {
 });
 
 describe('detail hero background', () => {
-  it.each(['src/components/WriteupPage.tsx', 'src/components/ProjectPage.tsx'])(
+  it.each(['src/screens/WriteupPage.tsx', 'src/screens/ProjectPage.tsx'])(
     '%s renders the full-width hero background scrim without the full artwork lightbox',
     (file) => {
       const src = read(file);
@@ -46,7 +46,7 @@ describe('detail hero background', () => {
 describe('clean contact links & retired legacy files', () => {
   it('contains no YouTube links or placeholders in AboutScreen, Footer, or i18n', () => {
     for (const file of [
-      'src/components/AboutScreen.tsx',
+      'src/screens/AboutScreen.tsx',
       'src/components/Footer.tsx',
       'src/lib/i18n.ts',
     ]) {

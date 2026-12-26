@@ -13,7 +13,7 @@ import {
 } from '../lib/directoryModel';
 import { platformDisplayName } from '../lib/writeupView';
 import { toUiWriteup } from '../lib/contentAdapter';
-import { ScrollReveal, SpotlightCard } from './MotionPrimitives';
+import { ScrollReveal, SpotlightCard } from '../components/MotionPrimitives';
 
 interface WriteupsScreenProps {
   onSelectWriteup: (writeup: Writeup) => void;

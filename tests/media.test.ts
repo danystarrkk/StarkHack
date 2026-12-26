@@ -201,7 +201,8 @@ describe('media convention', () => {
 
   it('active UI assets live in public/ui/ and retired generic covers are gone', () => {
     expect(fs.existsSync(path.join(PUBLIC_DIR, 'ui', 'avatar.webp'))).toBe(true);
-    expect(fs.existsSync(path.join(PUBLIC_DIR, 'ui', 'favicon.svg'))).toBe(true);
+    expect(fs.existsSync(path.join(PUBLIC_DIR, 'ui', 'logoStarkHack.svg'))).toBe(true);
+    expect(fs.existsSync(path.join(PUBLIC_DIR, 'ui', 'favicon.svg'))).toBe(false);
     expect(fs.existsSync(path.join(PUBLIC_DIR, 'ui', 'easy.webp'))).toBe(false);
     expect(fs.existsSync(path.join(PUBLIC_DIR, 'ui', 'medium.webp'))).toBe(false);
     expect(fs.existsSync(path.join(PUBLIC_DIR, 'ui', 'hard.webp'))).toBe(false);

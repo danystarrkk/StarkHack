@@ -75,19 +75,6 @@ export interface ProjectLink {
   type?: 'github' | 'demo' | 'docs' | 'crates' | 'pypi';
 }
 
-export interface RichProjectData {
-  markdown: string;
-  projectLinks: ProjectLink[];
-  toolLinks: ToolLink[];
-  technicalSpecs?: {
-    language: string;
-    license: string;
-    architecture: string;
-    buildStatus: string;
-    requirements: string;
-  };
-}
-
 export interface Project {
   id: string;
   // Template-only fields below have NO source in the real content pipeline:

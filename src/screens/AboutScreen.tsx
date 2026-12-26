@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
-import { SocialIcon } from './SocialIcons';
+import { SocialIcon } from '../components/SocialIcons';
 import { useI18n } from '../app/i18n';
 import { useUiChrome } from '../app/uiChrome';
 import {
   ScrollReveal,
   SpotlightCard,
   usePrefersReducedMotion,
-} from './MotionPrimitives';
+} from '../components/MotionPrimitives';
 
 const STACK_GROUPS = [
   {

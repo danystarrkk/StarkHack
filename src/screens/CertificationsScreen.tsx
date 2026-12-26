@@ -8,7 +8,7 @@ import { useI18n } from '../app/i18n';
 import { localizeOptional, localizeText } from '../lib/localize';
 import { useContentQuery } from '../lib/useContentQuery';
 import { buildCertificationsModel, type CertificationFilterId } from '../lib/certificationsModel';
-import { ScrollReveal, SpotlightCard } from './MotionPrimitives';
+import { ScrollReveal, SpotlightCard } from '../components/MotionPrimitives';
 
 const displayDate = (cert: Certification): string | undefined =>
   cert.date ?? cert.issueDate ?? cert.year;

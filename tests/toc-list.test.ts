@@ -2,8 +2,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { TocHeading } from '../src/components/MarkdownRenderer';
-import { WriteupPage } from '../src/components/WriteupPage';
-import { ProjectPage } from '../src/components/ProjectPage';
+import { WriteupPage } from '../src/screens/WriteupPage';
+import { ProjectPage } from '../src/screens/ProjectPage';
 
 const H2_ROOTED_HEADINGS: TocHeading[] = [
   { id: 'objetivo', level: 2, text: 'Objetivo', cleanText: 'Objetivo' },

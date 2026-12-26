@@ -9,9 +9,9 @@ import {
   type SocialIconName,
 } from '../src/components/SocialIcons';
 import { Footer } from '../src/components/Footer';
-import { AboutScreen } from '../src/components/AboutScreen';
-import { ProjectPage } from '../src/components/ProjectPage';
-import { WriteupPage } from '../src/components/WriteupPage';
+import { AboutScreen } from '../src/screens/AboutScreen';
+import { ProjectPage } from '../src/screens/ProjectPage';
+import { WriteupPage } from '../src/screens/WriteupPage';
 
 describe('SocialIcon primitive', () => {
   const icons: SocialIconName[] = [
@@ -125,10 +125,10 @@ describe('social and external link icon integration', () => {
 
   it('uses SocialIcon for GitHub repository links in ProjectsScreen', () => {
     const src = readFileSync(
-      new URL('../src/components/ProjectsScreen.tsx', import.meta.url),
+      new URL('../src/screens/ProjectsScreen.tsx', import.meta.url),
       'utf8'
     );
-    expect(src).toContain("from './SocialIcons'");
+    expect(src).toContain("from '../components/SocialIcons'");
     expect(src).toContain('<SocialIcon name="github"');
     expect(src).toContain('inline-flex items-center gap-2');
   });

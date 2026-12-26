@@ -471,8 +471,8 @@ const SOURCE_FILES = Object.freeze({
   index: 'public/index.json',
   certModel: 'src/lib/certificationsModel.ts',
   projModel: 'src/lib/projectsModel.ts',
-  certScreen: 'src/components/CertificationsScreen.tsx',
-  projScreen: 'src/components/ProjectsScreen.tsx',
+  certScreen: 'src/screens/CertificationsScreen.tsx',
+  projScreen: 'src/screens/ProjectsScreen.tsx',
   certModelTest: 'tests/certifications-model.test.ts',
   projModelTest: 'tests/projects-model.test.ts',
   contentKindsApiTest: 'tests/content-kinds-api.test.ts',
@@ -519,12 +519,12 @@ const OP_SOURCE_KEYS = Object.freeze({
 const UI_FILES_BY_KIND = Object.freeze({
   certificate: Object.freeze([
     'src/lib/certificationsModel.ts',
-    'src/components/CertificationsScreen.tsx',
+    'src/screens/CertificationsScreen.tsx',
     'tests/certifications-model.test.ts',
   ]),
   project: Object.freeze([
     'src/lib/projectsModel.ts',
-    'src/components/ProjectsScreen.tsx',
+    'src/screens/ProjectsScreen.tsx',
     'src/lib/contentAdapter.ts',
     'tests/projects-model.test.ts',
   ]),

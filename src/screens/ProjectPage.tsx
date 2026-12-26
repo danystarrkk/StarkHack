@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo } from 'react';
 import { Check, ExternalLink, Link2 } from 'lucide-react';
-import { SocialIcon, inferSocialIconFromUrl } from './SocialIcons';
+import { SocialIcon, inferSocialIconFromUrl } from '../components/SocialIcons';
 import type { Project } from '../types';
 import { isSafeUrl } from '../../lib/url-safety.js';
 import { buildProjectView } from '../lib/projectView';
-import { MarkdownRenderer } from './MarkdownRenderer';
-import { TocList } from './TocList';
+import { MarkdownRenderer } from '../components/MarkdownRenderer';
+import { TocList } from '../components/TocList';
 import { useDetailScroll } from '../lib/useDetailScroll';
 import { useCopyFlag } from '../lib/useCopyFlag';
 import { useI18n } from '../app/i18n';

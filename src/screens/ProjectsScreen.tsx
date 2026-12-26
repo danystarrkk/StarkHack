@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import { SocialIcon } from './SocialIcons';
+import { SocialIcon } from '../components/SocialIcons';
 import type { Project } from '../types';
 import { getProjects } from '../../lib/content';
 import { isSafeUrl } from '../../lib/url-safety.js';
@@ -12,7 +12,7 @@ import {
   type ProjectFilterId,
   type ProjectGroupLabel,
 } from '../lib/projectsModel';
-import { ScrollReveal, SpotlightCard } from './MotionPrimitives';
+import { ScrollReveal, SpotlightCard } from '../components/MotionPrimitives';
 
 interface ProjectsScreenProps {
   onSelectProject: (project: Project) => void;

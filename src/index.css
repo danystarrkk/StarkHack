@@ -5,38 +5,15 @@
   --color-background: #0C0F14;
   --color-surface: #13171F;
   --color-surface-elevated: #1A202B;
-  --color-surface-console: #090C10;
   --color-outline: #232A36;
-  --color-on-surface: #EAECEF;
-  --color-on-surface-secondary: #94A0B2;
-  --color-on-surface-muted: #778191;
   --color-primary: #60A7BF;
-  --color-on-primary: #001F28;
-  --color-primary-container: #003543;
-  --color-on-primary-container: #B5EBFF;
   --color-status-easy: #7BB07E;
-  --color-on-status-easy: #002108;
   --color-status-warning: #C8A96A;
-  --color-on-status-warning: #261A00;
   --color-status-alert: #C87F84;
-  --color-on-status-alert: #390B12;
 
-  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-headline: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-title: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-label: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-card: 8px;
-
-  --spacing-gutter-xs: 4px;
-  --spacing-gutter-sm: 8px;
-  --spacing-gutter-md: 16px;
-  --spacing-gutter-lg: 24px;
-  --spacing-gutter-xl: 32px;
   --spacing-section: 64px;
 }
 
@@ -264,10 +241,6 @@
 
 .crisp-hover:hover {
   color: #EAECEF;
-}
-
-.code-surface {
-  background-color: #090C10;
 }
 
 .prose-reading {

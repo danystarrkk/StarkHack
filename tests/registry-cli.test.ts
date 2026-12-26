@@ -448,7 +448,7 @@ describe('formatList', () => {
         ready: [],
         pending: [
           { file: 'src/lib/projectsModel.ts', hint: "add 'oscp' to PROJECT_GROUP_LABELS and PROJECT_FILTER_CATEGORIES" },
-          { file: 'src/components/ProjectsScreen.tsx', hint: "add a getCategoryBadgeStyle case for the 'oscp' label" },
+          { file: 'src/screens/ProjectsScreen.tsx', hint: "add a getCategoryBadgeStyle case for the 'oscp' label" },
         ],
       },
       { kind: 'certificate', slug: 'universidad', ready: ['src/lib/certificationsModel.ts'], pending: [] },
@@ -573,7 +573,7 @@ describe('registry CLI (spawned, non-TTY)', () => {
     // …plus every UI wiring target (zero pending work).
     expect(result.stdout).toContain('src/types/index.ts');
     expect(result.stdout).toContain('src/lib/certificationsModel.ts');
-    expect(result.stdout).toContain('src/components/CertificationsScreen.tsx');
+    expect(result.stdout).toContain('src/screens/CertificationsScreen.tsx');
     expect(result.stdout).toContain('tests/certifications-model.test.ts');
     expect(result.stdout).toContain('tests/content-kinds-api.test.ts');
     expect(result.stdout).toContain('Dry run: nothing written.');

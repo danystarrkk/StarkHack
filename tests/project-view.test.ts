@@ -354,7 +354,7 @@ describe('ProjectPage (rendered with real pipeline data)', () => {
   // new builder instead of the template content map (whose generated fallback
   // fabricates data and crashes on pipeline-mapped objects).
   const renderPage = async (source: Project): Promise<string> => {
-    const { ProjectPage } = await import('../src/components/ProjectPage');
+    const { ProjectPage } = await import('../src/screens/ProjectPage');
     return renderToStaticMarkup(
       createElement(ProjectPage, { project: source, onBack: () => undefined })
     );
@@ -421,7 +421,7 @@ describe('ProjectPage (rendered with real pipeline data)', () => {
 
 describe('ProjectPage render — unsafe URL schemes never reach the DOM', () => {
   it('drops repoUrl / projectLinks / toolLinks anchors with an unsafe scheme', async () => {
-    const { ProjectPage } = await import('../src/components/ProjectPage');
+    const { ProjectPage } = await import('../src/screens/ProjectPage');
     const markup = renderToStaticMarkup(
       createElement(ProjectPage, {
         project: {
@@ -439,7 +439,7 @@ describe('ProjectPage render — unsafe URL schemes never reach the DOM', () => 
   });
 
   it('still renders a safe githubUrl as the repo anchor', async () => {
-    const { ProjectPage } = await import('../src/components/ProjectPage');
+    const { ProjectPage } = await import('../src/screens/ProjectPage');
     const markup = renderToStaticMarkup(
       createElement(ProjectPage, {
         project: { ...BARE_SOURCE, githubUrl: 'https://github.com/danystarrkk/StarkHack' },

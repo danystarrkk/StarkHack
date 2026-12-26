@@ -15,9 +15,9 @@ const read = (relative: string): string =>
 
 const CONTAINERS: Array<{ file: string; loader: string }> = [
   { file: 'src/screens/Home.tsx', loader: 'loadHomeContent' },
-  { file: 'src/components/WriteupsScreen.tsx', loader: 'fetchIndex' },
-  { file: 'src/components/ProjectsScreen.tsx', loader: 'getProjects' },
-  { file: 'src/components/CertificationsScreen.tsx', loader: 'getCertificates' },
+  { file: 'src/screens/WriteupsScreen.tsx', loader: 'fetchIndex' },
+  { file: 'src/screens/ProjectsScreen.tsx', loader: 'getProjects' },
+  { file: 'src/screens/CertificationsScreen.tsx', loader: 'getCertificates' },
   { file: 'src/screens/detailRoutes.tsx', loader: 'resolveWriteupDetail' },
   { file: 'src/screens/detailRoutes.tsx', loader: 'resolveProjectDetail' },
 ];

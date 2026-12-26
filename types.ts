@@ -108,8 +108,3 @@ export interface GroupStats {
   id: string;
   count: number;
 }
-
-export interface Section {
-  id: string;
-  title: string;
-}

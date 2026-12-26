@@ -80,23 +80,28 @@ export const Navbar: React.FC<NavbarProps> = ({
     <>
       <header className="sticky top-0 z-40 h-16 bg-[#0C0F14]/85 backdrop-blur-md border-b border-[#232A36]">
         <div className="max-w-[1120px] mx-auto h-full px-4 md:px-6 flex items-center justify-between gap-4 md:gap-6">
-          {/* Brand: ×͜× opens terminal, STARKHACK goes Home */}
+          {/* Brand: logo opens terminal, STARKHACK goes Home */}
           <div className="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
             <button
               type="button"
               onClick={onOpenTerminal}
-              title={lang === 'es' ? 'Abrir terminal' : 'Open terminal'}
-              aria-label={lang === 'es' ? 'Abrir terminal' : 'Open terminal'}
-              className="cursor-pointer font-mono text-[13px] text-[#60A7BF] opacity-85 hover:opacity-100 hover:brightness-125 hover:text-[#B5EBFF] transition-[opacity,filter,color] duration-[120ms] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A7BF] rounded-[6px] px-0.5"
+              title={ui.nav.terminalAria}
+              aria-label={ui.nav.terminalAria}
+              className="inline-flex items-center justify-center shrink-0 cursor-pointer opacity-95 hover:opacity-100 hover:brightness-110 transition-[opacity,filter] duration-[120ms] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A7BF] rounded-[6px]"
             >
-              ×͜×
+              <img
+                src="/ui/logoStarkHack.svg"
+                alt=""
+                aria-hidden="true"
+                className="w-12 h-12 block object-contain shrink-0"
+              />
             </button>
             <button
               type="button"
               onClick={() => handleNavClick('/')}
               className="inline-flex items-center text-[#EAECEF] hover:text-[#60A7BF] transition-colors duration-[120ms] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A7BF] rounded-[6px] cursor-pointer"
             >
-              <span className="font-semibold text-[16px] leading-[22px] tracking-wider text-[#EAECEF]">
+              <span className="font-semibold text-[16px] leading-none tracking-wider text-[#EAECEF]">
                 STARKHACK
               </span>
             </button>
@@ -105,7 +110,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Desktop Navigation */}
           <nav
             aria-label={lang === 'es' ? 'Navegación principal' : 'Primary navigation'}
-            className="hidden md:flex items-center h-full gap-7 lg:gap-8"
+            className="hidden md:flex items-center gap-7 lg:gap-8"
           >
             {navItems.map((item) => {
               const active = isActive(item.key);
@@ -115,13 +120,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                   type="button"
                   onClick={() => handleNavClick(item.path)}
                   aria-current={active ? 'page' : undefined}
-                  className={`h-full inline-flex items-center border-b-2 text-[14px] font-medium whitespace-nowrap shrink-0 transition-colors duration-[120ms] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A7BF] cursor-pointer ${
-                    active
-                      ? 'border-[#60A7BF] text-[#EAECEF]'
-                      : 'border-transparent text-[#94A0B2] hover:text-[#EAECEF]'
+                  className={`relative inline-flex items-center py-1.5 text-[14px] font-medium whitespace-nowrap shrink-0 rounded-[6px] transition-colors duration-[120ms] ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60A7BF] cursor-pointer ${
+                    active ? 'text-[#EAECEF]' : 'text-[#94A0B2] hover:text-[#EAECEF]'
                   }`}
                 >
                   {item.label}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 right-0 bottom-0 h-[2px] rounded-full bg-[#60A7BF]"
+                    />
+                  )}
                 </button>
               );
             })}

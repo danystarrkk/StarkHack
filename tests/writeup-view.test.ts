@@ -359,7 +359,7 @@ describe('WriteupPage (rendered with real pipeline data)', () => {
   // Dynamic import keeps the RED failure honest: today the view module does not
   // exist yet, and WriteupPage must consume it instead of template content.
   const renderPage = async (source: Writeup): Promise<string> => {
-    const { WriteupPage } = await import('../src/components/WriteupPage');
+    const { WriteupPage } = await import('../src/screens/WriteupPage');
     return renderToStaticMarkup(
       createElement(WriteupPage, { writeup: source, onBack: () => undefined })
     );
@@ -411,7 +411,7 @@ describe('WriteupPage (rendered with real pipeline data)', () => {
 
 describe('WriteupPage render — unsafe URL schemes never reach the DOM', () => {
   const renderBody = async (markdownContent: string): Promise<string> => {
-    const { WriteupPage } = await import('../src/components/WriteupPage');
+    const { WriteupPage } = await import('../src/screens/WriteupPage');
     return renderToStaticMarkup(
       createElement(WriteupPage, {
         writeup: { ...BARE_SOURCE, markdownContent },
@@ -452,7 +452,7 @@ describe('WriteupPage render — frontmatter link cards with unsafe schemes neve
     machineLinks?: Writeup['machineLinks'];
     toolLinks?: Writeup['toolLinks'];
   }): Promise<string> => {
-    const { WriteupPage } = await import('../src/components/WriteupPage');
+    const { WriteupPage } = await import('../src/screens/WriteupPage');
     return renderToStaticMarkup(
       createElement(WriteupPage, {
         writeup: { ...BARE_SOURCE, markdownContent: '# Título', ...links },
@@ -483,7 +483,7 @@ describe('WriteupPage render — frontmatter link cards with unsafe schemes neve
 
 describe('WriteupPage render — obfuscated schemes never reach the DOM (verifier probes)', () => {
   it('a body link with a TAB-in-scheme never renders an href', async () => {
-    const { WriteupPage } = await import('../src/components/WriteupPage');
+    const { WriteupPage } = await import('../src/screens/WriteupPage');
     const markup = renderToStaticMarkup(
       createElement(WriteupPage, {
         writeup: { ...BARE_SOURCE, markdownContent: '# T\n\n[click](java\tscript:alert(1))' },
@@ -495,7 +495,7 @@ describe('WriteupPage render — obfuscated schemes never reach the DOM (verifie
   });
 
   it('a frontmatter machineLinks backslash-host entry never renders an anchor', async () => {
-    const { WriteupPage } = await import('../src/components/WriteupPage');
+    const { WriteupPage } = await import('../src/screens/WriteupPage');
     const markup = renderToStaticMarkup(
       createElement(WriteupPage, {
         writeup: {

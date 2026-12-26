@@ -19,6 +19,8 @@
     "moduleDetection": "force",
     "allowJs": true,
     "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "noUncheckedSideEffectImports": false,
     "jsx": "react-jsx",
     "allowImportingTsExtensions": true,

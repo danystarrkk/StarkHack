@@ -6,10 +6,10 @@ import {
   type RouteObject,
 } from 'react-router-dom';
 import App from '../App';
-import { AboutScreen } from '../components/AboutScreen';
-import { CertificationsScreen } from '../components/CertificationsScreen';
-import { ProjectsScreen } from '../components/ProjectsScreen';
-import { WriteupsScreen } from '../components/WriteupsScreen';
+import { AboutScreen } from '../screens/AboutScreen';
+import { CertificationsScreen } from '../screens/CertificationsScreen';
+import { ProjectsScreen } from '../screens/ProjectsScreen';
+import { WriteupsScreen } from '../screens/WriteupsScreen';
 import { Home } from '../screens/Home';
 import { NotFoundScreen } from '../screens/NotFound';
 import { ProjectDetailRoute, WriteupDetailRoute } from '../screens/detailRoutes';

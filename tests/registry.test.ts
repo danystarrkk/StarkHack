@@ -53,24 +53,24 @@ const adapterPinSource = read('./ui-content-adapter.test.ts');
 // Real UI wiring targets (planGroupWiring, T5 — "el script lo escribe todo").
 const typesSource = read('../src/types/index.ts');
 const certModelSource = read('../src/lib/certificationsModel.ts');
-const certScreenSource = read('../src/components/CertificationsScreen.tsx');
+const certScreenSource = read('../src/screens/CertificationsScreen.tsx');
 const certModelTestSource = read('./certifications-model.test.ts');
 const contentKindsApiTestSource = read('./content-kinds-api.test.ts');
 const projModelSource = read('../src/lib/projectsModel.ts');
-const projScreenSource = read('../src/components/ProjectsScreen.tsx');
+const projScreenSource = read('../src/screens/ProjectsScreen.tsx');
 const projModelTestSource = read('./projects-model.test.ts');
 
 // planGroupWiring input maps (file name -> real source text).
 const certSources = {
   'src/types/index.ts': typesSource,
   'src/lib/certificationsModel.ts': certModelSource,
-  'src/components/CertificationsScreen.tsx': certScreenSource,
+  'src/screens/CertificationsScreen.tsx': certScreenSource,
   'tests/certifications-model.test.ts': certModelTestSource,
   'tests/content-kinds-api.test.ts': contentKindsApiTestSource,
 };
 const projSources = {
   'src/lib/projectsModel.ts': projModelSource,
-  'src/components/ProjectsScreen.tsx': projScreenSource,
+  'src/screens/ProjectsScreen.tsx': projScreenSource,
   'tests/projects-model.test.ts': projModelTestSource,
   'tests/content-kinds-api.test.ts': contentKindsApiTestSource,
 };
@@ -1382,11 +1382,11 @@ describe('auditGroupUi — pending/ready with one-line hints (rule 6)', () => {
         hint: "add 'oscp' to PROJECT_GROUP_LABELS and PROJECT_FILTER_CATEGORIES",
       },
       {
-        file: 'src/components/CertificationsScreen.tsx',
+        file: 'src/screens/CertificationsScreen.tsx',
         hint: "add an accent entry for 'oscp' to CERT_FILTER_ACCENT (buttons render from the model)",
       },
       {
-        file: 'src/components/ProjectsScreen.tsx',
+        file: 'src/screens/ProjectsScreen.tsx',
         hint: "add an accent entry for 'oscp' to PROJECT_FILTER_ACCENT (buttons render from the model)",
       },
       {
@@ -1420,12 +1420,12 @@ describe('auditGroupUi — pending/ready with one-line hints (rule 6)', () => {
 
     expect(ready).toEqual([
       'src/lib/certificationsModel.ts',
-      'src/components/CertificationsScreen.tsx',
+      'src/screens/CertificationsScreen.tsx',
       'tests/certifications-model.test.ts', // its pins mention the existing group
     ]);
     expect(pending.map((entry) => entry.file)).toEqual([
       'src/lib/projectsModel.ts',
-      'src/components/ProjectsScreen.tsx',
+      'src/screens/ProjectsScreen.tsx',
       'src/lib/contentAdapter.ts', // 'universidad-lab' is a different token
       'tests/projects-model.test.ts',
     ]);

@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="72 71 356 356" width="356" height="356">
+  <defs>
+    
+    <linearGradient id="metalMain" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#B9DEE8" />
+      <stop offset="45%" stop-color="#76AFC0" />
+      <stop offset="100%" stop-color="#4A7E8F" />
+    </linearGradient>
+
+    
+    <linearGradient id="metalLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E7F5F8" />
+      <stop offset="50%" stop-color="#A8D3DF" />
+      <stop offset="100%" stop-color="#6FA7B8" />
+    </linearGradient>
+
+    
+    <linearGradient id="traceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8BC1D0" />
+      <stop offset="55%" stop-color="#5E98A9" />
+      <stop offset="100%" stop-color="#437484" />
+    </linearGradient>
+
+    
+    <linearGradient id="shieldRimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A6D2DF" />
+      <stop offset="50%" stop-color="#69A1B2" />
+      <stop offset="100%" stop-color="#437282" />
+    </linearGradient>
+
+    
+    <linearGradient id="shieldLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F2F9FB" />
+      <stop offset="100%" stop-color="#D2E8EE" />
+    </linearGradient>
+    <linearGradient id="shieldRight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#B9DBE4" />
+      <stop offset="100%" stop-color="#8CBAC8" />
+    </linearGradient>
+
+    
+    <radialGradient id="nodeGlow" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#F2F9FB" />
+      <stop offset="65%" stop-color="#BFE1EB" />
+      <stop offset="100%" stop-color="#7CB3C3" />
+    </radialGradient>
+
+    
+    <filter id="shieldShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#05080B" flood-opacity="0.75" />
+    </filter>
+
+    <style>
+      .rim-dark {
+        fill: none;
+        stroke: #0A0E12;
+        stroke-width: 15;
+        stroke-linejoin: miter;
+        stroke-miterlimit: 10;
+        stroke-linecap: butt;
+      }
+      .rail-outer {
+        fill: none;
+        stroke: url(#metalMain);
+        stroke-width: 9;
+        stroke-linejoin: miter;
+        stroke-miterlimit: 10;
+        stroke-linecap: butt;
+      }
+      .rail-gap {
+        fill: none;
+        stroke: #0A0E12;
+        stroke-width: 4.5;
+        stroke-linejoin: miter;
+        stroke-miterlimit: 10;
+        stroke-linecap: butt;
+      }
+      .rail-inner {
+        fill: none;
+        stroke: url(#metalLight);
+        stroke-width: 2.2;
+        stroke-linejoin: miter;
+        stroke-miterlimit: 10;
+        stroke-linecap: butt;
+      }
+      .trace-dark {
+        fill: none;
+        stroke: #0A0E12;
+        stroke-width: 8.5;
+        stroke-linejoin: miter;
+        stroke-miterlimit: 10;
+        stroke-linecap: butt;
+      }
+      .trace-line {
+        fill: none;
+        stroke: url(#traceGrad);
+        stroke-width: 4.5;
+        stroke-linejoin: miter;
+        stroke-miterlimit: 10;
+        stroke-linecap: butt;
+      }
+      .node-ring-dark {
+        fill: #0A0E12;
+        stroke: #0A0E12;
+        stroke-width: 4;
+      }
+      .node-ring {
+        fill: none;
+        stroke: url(#metalMain);
+        stroke-width: 4;
+      }
+    </style>
+  </defs>
+
+  
+  <g id="dark-outline">
+    
+    <path class="rim-dark" d="M 278 206 L 278 132 L 196 84.7 L 114 132 L 114 226 L 232 294.1 L 232 340 L 196 360.8 L 160 340 L 160 294" />
+    <path class="rim-dark" d="M 232 208 L 232 160 L 196 139.2 L 160 160 L 160 204 L 256 259.4" />
+    <path class="rim-dark" d="M 114 274 L 114 366 L 196 413.3 L 278 366 L 278 290" />
+
+    
+    <path class="rim-dark" d="M 278 232 L 330 232 L 330 132 L 386 99.7 L 386 226" />
+    <path class="rim-dark" d="M 278 268 L 330 268 L 330 368 L 386 400.3 L 386 264" />
+
+    
+    <path class="trace-dark" d="M 114 162.5 L 173 128.4 L 196 141.7" />
+    <path class="trace-dark" d="M 196 113 L 252 145.3 L 252 175.5" />
+    <path class="trace-dark" d="M 139 183.5 L 139 214 L 189.4 243.1" />
+    <path class="trace-dark" d="M 139 321.5 L 139 351 L 196 383.9 L 255 349.8 L 255 274" />
+    <path class="trace-dark" d="M 358 162.5 L 358 236 L 372 250" />
+    <path class="trace-dark" d="M 290 250 L 342 250 L 358 266 L 358 337.5" />
+  </g>
+
+  
+  <g id="circuit-traces">
+    <path class="trace-line" d="M 114 162.5 L 173 128.4 L 196 141.7" />
+    <path class="trace-line" d="M 196 113 L 252 145.3 L 252 175.5" />
+    <path class="trace-line" d="M 139 183.5 L 139 214 L 189.4 243.1" />
+    <path class="trace-line" d="M 139 321.5 L 139 351 L 196 383.9 L 255 349.8 L 255 274" />
+    <path class="trace-line" d="M 358 162.5 L 358 236 L 372 250" />
+    <path class="trace-line" d="M 290 250 L 342 250 L 358 266 L 358 337.5" />
+  </g>
+
+  
+  <g id="letter-s">
+    <path class="rail-outer" d="M 278 206 L 278 132 L 196 84.7 L 114 132 L 114 226 L 232 294.1 L 232 340 L 196 360.8 L 160 340 L 160 294" />
+    <path class="rail-gap" d="M 278 206 L 278 132 L 196 84.7 L 114 132 L 114 226 L 232 294.1 L 232 340 L 196 360.8 L 160 340 L 160 294" />
+    <path class="rail-inner" d="M 278 206 L 278 132 L 196 84.7 L 114 132 L 114 226 L 232 294.1 L 232 340 L 196 360.8 L 160 340 L 160 294" />
+
+    <path class="rail-outer" d="M 232 208 L 232 160 L 196 139.2 L 160 160 L 160 204 L 256 259.4" />
+    <path class="rail-gap" d="M 232 208 L 232 160 L 196 139.2 L 160 160 L 160 204 L 256 259.4" />
+    <path class="rail-inner" d="M 232 208 L 232 160 L 196 139.2 L 160 160 L 160 204 L 256 259.4" />
+
+    <path class="rail-outer" d="M 114 274 L 114 366 L 196 413.3 L 278 366 L 278 290" />
+    <path class="rail-gap" d="M 114 274 L 114 366 L 196 413.3 L 278 366 L 278 290" />
+    <path class="rail-inner" d="M 114 274 L 114 366 L 196 413.3 L 278 366 L 278 290" />
+  </g>
+
+  
+  <g id="letter-h">
+    <path class="rail-outer" d="M 278 232 L 330 232 L 330 132 L 386 99.7 L 386 226" />
+    <path class="rail-gap" d="M 278 232 L 330 232 L 330 132 L 386 99.7 L 386 226" />
+    <path class="rail-inner" d="M 278 232 L 330 232 L 330 132 L 386 99.7 L 386 226" />
+
+    <path class="rail-outer" d="M 278 268 L 330 268 L 330 368 L 386 400.3 L 386 264" />
+    <path class="rail-gap" d="M 278 268 L 330 268 L 330 368 L 386 400.3 L 386 264" />
+    <path class="rail-inner" d="M 278 268 L 330 268 L 330 368 L 386 400.3 L 386 264" />
+  </g>
+
+  
+  <g id="nodes">
+    <circle cx="252" cy="182" r="8" class="node-ring-dark" />
+    <circle cx="252" cy="182" r="6.5" class="node-ring" />
+
+    <circle cx="139" cy="177" r="8" class="node-ring-dark" />
+    <circle cx="139" cy="177" r="6.5" class="node-ring" />
+
+    <circle cx="195" cy="246.3" r="8" class="node-ring-dark" />
+    <circle cx="195" cy="246.3" r="6.5" class="node-ring" />
+
+    <circle cx="139" cy="315" r="8" class="node-ring-dark" />
+    <circle cx="139" cy="315" r="6.5" class="node-ring" />
+
+    <circle cx="358" cy="156" r="8" class="node-ring-dark" />
+    <circle cx="358" cy="156" r="6.5" class="node-ring" />
+
+    <circle cx="358" cy="344" r="8" class="node-ring-dark" />
+    <circle cx="358" cy="344" r="6.5" class="node-ring" />
+
+    <circle cx="114" cy="272" r="12.5" fill="#0A0E12" />
+    <circle cx="114" cy="272" r="9.5" fill="#5D96A7" />
+    <circle cx="114" cy="272" r="6" fill="url(#nodeGlow)" />
+
+    <circle cx="386" cy="226" r="12.5" fill="#0A0E12" />
+    <circle cx="386" cy="226" r="9.5" fill="#5D96A7" />
+    <circle cx="386" cy="226" r="6" fill="url(#nodeGlow)" />
+  </g>
+
+  
+  <g id="center-shield" filter="url(#shieldShadow)">
+    <path fill="#0A0E12" d="
+      M 278 207
+      L 314 220
+      L 314 246
+      C 314 269 296 285 278 293
+      C 260 285 242 269 242 246
+      L 242 220
+      Z" />
+    <path fill="url(#shieldRimGrad)" d="
+      M 278 212
+      L 309 223
+      L 309 246
+      C 309 266 294 280 278 287
+      C 262 280 247 266 247 246
+      L 247 223
+      Z" />
+    <path fill="#0E151A" d="
+      M 278 218
+      L 303 227
+      L 303 246
+      C 303 262 291 274 278 280
+      C 265 274 253 262 253 246
+      L 253 227
+      Z" />
+    <path fill="url(#shieldLeft)" d="
+      M 278 223
+      L 258 230
+      L 258 246
+      C 258 259 268 269 278 274
+      Z" />
+    <path fill="url(#shieldRight)" d="
+      M 278 223
+      L 298 230
+      L 298 246
+      C 298 259 288 269 278 274
+      Z" />
+  </g>
+</svg>

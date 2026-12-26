@@ -9,8 +9,8 @@ import {
 } from '../../lib/content';
 import { isSafeUrl } from '../../lib/url-safety.js';
 import { toUiProject, toUiWriteup } from '../lib/contentAdapter';
-import { ProjectPage } from '../components/ProjectPage';
-import { WriteupPage } from '../components/WriteupPage';
+import { ProjectPage } from './ProjectPage';
+import { WriteupPage } from './WriteupPage';
 import type { ProjectViewSource, Writeup } from '../types';
 import type { ContentDoc, ContentIndexItem, WriteupContent, WriteupIndexItem } from '../../types';
 import { projectDetailPath, writeupDetailPath } from '../lib/paths';

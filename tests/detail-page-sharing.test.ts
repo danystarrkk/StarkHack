@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest';
 const read = (relative: string): string =>
   readFileSync(new URL(`../${relative}`, import.meta.url), 'utf8');
 
-const PAGES = ['src/components/WriteupPage.tsx', 'src/components/ProjectPage.tsx'];
+const PAGES = ['src/screens/WriteupPage.tsx', 'src/screens/ProjectPage.tsx'];
 
 describe('detail pages share the scroll/copy machinery (p2 U2)', () => {
   it('exports the shared hooks contract', () => {
@@ -45,11 +45,11 @@ describe('detail pages share the scroll/copy machinery (p2 U2)', () => {
 
 describe('filter buttons render from the model (p2 U6b)', () => {
   const projects = readFileSync(
-    new URL('../src/components/ProjectsScreen.tsx', import.meta.url),
+    new URL('../src/screens/ProjectsScreen.tsx', import.meta.url),
     'utf8'
   );
   const certifications = readFileSync(
-    new URL('../src/components/CertificationsScreen.tsx', import.meta.url),
+    new URL('../src/screens/CertificationsScreen.tsx', import.meta.url),
     'utf8'
   );
 
